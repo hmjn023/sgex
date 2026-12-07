@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": ["QGQ", "ERE", "QGQ"],
+  "key": {"Q": {"item": "apotheosis:gem"}, "G": {"item": "minecraft:gold_block"}, "E": {"item": "minecraft:enchanted_book"}, "R": {"item": "sgex:reconstruction_core"}},
+  "result": {"id": "sgex:overload_core"},
+  "neoforge:conditions": [{"type": "neoforge:mod_loaded", "modid": "apotheosis"}]
+}

@@ -1,0 +1,28 @@
+{
+  "replace": false,
+  "values": [
+    "sgex:etheric_ingot",
+    "sgex:od_ingot",
+    "sgex:astral_ingot",
+    {
+      "id": "sgex:draconium_crystal",
+      "required": false
+    },
+    {
+      "id": "sgex:wyvern_crystal",
+      "required": false
+    },
+    {
+      "id": "sgex:draconic_crystal",
+      "required": false
+    },
+    {
+      "id": "sgex:chaotic_crystal",
+      "required": false
+    },
+    {
+      "id": "avaritia:infinity_ingot",
+      "required": false
+    }
+  ]
+}

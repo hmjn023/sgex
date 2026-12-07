@@ -1,0 +1,32 @@
+{
+  "neoforge:conditions": [
+    {"type": "neoforge:mod_loaded", "modid": "avaritia"}
+  ],
+  "type": "avaritia:shaped_table",
+  "category": "misc",
+  "tier": 4,
+  "pattern": [
+    "  NNNNN  ",
+    " N     N ",
+    "N   D   N",
+    "N  I I  N",
+    "N E C E N",
+    "N  I I  N",
+    "N   P   N",
+    " N     N ",
+    "  NNNNN  "
+  ],
+  "key": {
+    "N": {"item": "avaritia:neutron_ingot"},
+    "I": {"item": "avaritia:infinity_catalyst"},
+    "C": {"item": "sgex:reconstruction_core"},
+    "D": {"item": "minecraft:dragon_head"},
+    "E": {"item": "minecraft:elytra"},
+    "P": {"item": "avaritia:endest_pearl"}
+  },
+  "result": {
+    "id": "sgex:celestial_core",
+    "count": 1
+  },
+  "show_notification": true
+}

@@ -1,0 +1,21 @@
+{
+  "type": "silentgear:alloy_making/metal",
+  "ingredients": [
+    {
+      "tag": "c:ingots/crimson_iron"
+    },
+    {
+      "tag": "c:ingots/azure_silver"
+    },
+    {
+      "item": "minecraft:magma_cream"
+    },
+    {
+      "item": "sgex:reconstruction_core"
+    }
+  ],
+  "result": {
+    "count": 3,
+    "item": "sgex:astral_ingot"
+  }
+}

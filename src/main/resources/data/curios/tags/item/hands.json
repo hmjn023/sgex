@@ -1,0 +1,13 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "sgex:exhausted_glove",
+      "required": false
+    },
+    {
+      "id": "sgex:resonance_gauntlet",
+      "required": false
+    }
+  ]
+}

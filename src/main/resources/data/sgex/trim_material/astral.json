@@ -1,0 +1,9 @@
+{
+  "asset_name": "sgex_astral",
+  "description": {
+    "color": "#60A5FA",
+    "translate": "trim_material.sgex.astral"
+  },
+  "ingredient": "sgex:astral_ingot",
+  "item_model_index": 0.9
+}

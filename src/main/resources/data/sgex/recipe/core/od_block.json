@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "###",
+    "###",
+    "###"
+  ],
+  "key": {
+    "#": {
+      "item": "sgex:od_ingot"
+    }
+  },
+  "result": {
+    "id": "sgex:od_block",
+    "count": 1
+  }
+}

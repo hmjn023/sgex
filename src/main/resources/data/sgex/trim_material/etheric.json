@@ -1,0 +1,9 @@
+{
+  "asset_name": "sgex_etheric",
+  "description": {
+    "color": "#6AEF3C",
+    "translate": "trim_material.sgex.etheric"
+  },
+  "ingredient": "sgex:etheric_ingot",
+  "item_model_index": 0.7
+}

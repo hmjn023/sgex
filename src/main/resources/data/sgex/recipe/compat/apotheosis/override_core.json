@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": ["QGQ", "EOR", "QGQ"],
+  "key": {"Q": {"item": "apotheosis:gem"}, "G": {"item": "minecraft:nether_star"}, "E": {"item": "minecraft:enchanted_book"}, "O": {"item": "sgex:overload_core"}, "R": {"item": "minecraft:experience_bottle"}},
+  "result": {"id": "sgex:override_core"},
+  "neoforge:conditions": [{"type": "neoforge:mod_loaded", "modid": "apotheosis"}]
+}

@@ -1,0 +1,53 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "sgex:catalyst_irons_spellbook",
+      "required": false
+    },
+    {
+      "id": "sgex:catalyst_meka_edge",
+      "required": false
+    },
+    {
+      "id": "sgex:catalyst_mekaplate_helmet",
+      "required": false
+    },
+    {
+      "id": "sgex:catalyst_mekaplate_chestplate",
+      "required": false
+    },
+    {
+      "id": "sgex:catalyst_mekaplate_leggings",
+      "required": false
+    },
+    {
+      "id": "sgex:catalyst_mekaplate_boots",
+      "required": false
+    },
+    {
+      "id": "sgex:catalyst_gem_head",
+      "required": false
+    },
+    {
+      "id": "sgex:catalyst_gem_chest",
+      "required": false
+    },
+    {
+      "id": "sgex:catalyst_gem_legs",
+      "required": false
+    },
+    {
+      "id": "sgex:catalyst_gem_feet",
+      "required": false
+    },
+    {
+      "id": "sgex:catalyst_slashblade",
+      "required": false
+    },
+    {
+      "id": "sgex:catalyst_kinetic_gun",
+      "required": false
+    }
+  ]
+}

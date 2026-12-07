@@ -1,0 +1,11 @@
+{
+    "neoforge:conditions": [
+        {"type": "neoforge:mod_loaded", "modid": "productivemetalworks"},
+        {"type": "neoforge:mod_loaded", "modid": "irons_spellbooks"}
+    ],
+    "type": "productivemetalworks:item_casting",
+    "cast": {"item": "irons_spellbooks:spell_book"},
+    "consume_cast": true,
+    "fluid": {"amount": 1000, "ingredient": "sgex:molten_reconstruction_core"},
+    "result": {"id": "sgex:catalyst_irons_spellbook", "count": 1}
+}

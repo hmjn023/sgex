@@ -1,0 +1,17 @@
+{
+  "neoforge:conditions": [
+    {"type": "neoforge:mod_loaded", "modid": "irons_spellbooks"}
+  ],
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    {"item": "sgex:revival_spellbook_blueprint"},
+    {"item": "sgex:catalyst_irons_spellbook"},
+    {"item": "minecraft:leather"},
+    {"item": "silentgear:crimson_steel_ingot"}
+  ],
+  "result": {
+    "id": "sgex:revival_spellbook",
+    "count": 1
+  }
+}

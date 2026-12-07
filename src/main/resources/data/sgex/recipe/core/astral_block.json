@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "###",
+    "###",
+    "###"
+  ],
+  "key": {
+    "#": {
+      "item": "sgex:astral_ingot"
+    }
+  },
+  "result": {
+    "id": "sgex:astral_block",
+    "count": 1
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "type": "create:mechanical_crafting",
+  "pattern": [
+    "CCCCC",
+    "CCCCC",
+    "CCRCC",
+    "CCCCC",
+    "CCCCC"
+  ],
+  "key": {
+    "C": {
+      "item": "create:cardboard"
+    },
+    "R": {
+      "item": "sgex:reconstruction_core"
+    }
+  },
+  "result": {
+    "id": "sgex:cardboard_core",
+    "count": 1
+  },
+  "acceptMirrored": false,
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "create"
+    }
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "asset_name": "sgex_infinity",
+  "description": {
+    "color": "#FFFFFF",
+    "translate": "trim_material.sgex.infinity"
+  },
+  "ingredient": "avaritia:infinity_ingot",
+  "item_model_index": 0.8,
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "avaritia"
+    }
+  ]
+}

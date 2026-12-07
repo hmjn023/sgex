@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": ["III", "I I"],
+  "key": {"I": {"item": "mekanism:ingot_refined_obsidian"}},
+  "result": {"id": "sgex:mekaplate_helmet"},
+  "neoforge:conditions": [{"type": "neoforge:mod_loaded", "modid": "mekanism"}]
+}

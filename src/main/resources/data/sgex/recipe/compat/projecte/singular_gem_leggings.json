@@ -1,0 +1,17 @@
+{
+  "neoforge:conditions": [
+    {"type": "neoforge:mod_loaded", "modid": "projecte"}
+  ],
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    {"item": "sgex:singular_gem_blueprint"},
+    {"item": "sgex:catalyst_gem_legs"},
+    {"item": "projecte:red_matter"},
+    {"item": "silentgear:etheric_ingot"}
+  ],
+  "result": {
+    "id": "sgex:singular_gem_leggings",
+    "count": 1
+  }
+}

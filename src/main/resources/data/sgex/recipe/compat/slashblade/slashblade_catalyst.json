@@ -1,0 +1,11 @@
+{
+  "neoforge:conditions": [
+    {"type": "neoforge:mod_loaded", "modid": "slashblade"}
+  ],
+  "type": "sgex:catalyst_smithing",
+  "template": {"item": "sgex:reconstruction_template"},
+  "base": {"item": "slashblade:slashblade"},
+  "addition": {"item": "sgex:reconstruction_core"},
+  "result": {"id": "sgex:catalyst_slashblade", "count": 1},
+  "slashblade_rule": true
+}

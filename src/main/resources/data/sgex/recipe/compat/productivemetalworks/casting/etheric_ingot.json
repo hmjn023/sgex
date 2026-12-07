@@ -1,0 +1,10 @@
+{
+    "neoforge:conditions": [
+        {"type": "neoforge:mod_loaded", "modid": "productivemetalworks"}
+    ],
+    "type": "productivemetalworks:item_casting",
+    "cast": {"item": "productivemetalworks:ingot_cast"},
+    "consume_cast": false,
+    "fluid": {"amount": 90, "ingredient": "sgex:molten_etheric"},
+    "result": {"id": "sgex:etheric_ingot", "count": 1}
+}

@@ -1,0 +1,7 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [{"item": "draconicevolution:draconium_ingot"}, {"item": "sgex:reconstruction_core"}],
+  "result": {"id": "sgex:draconium_crystal"},
+  "neoforge:conditions": [{"type": "neoforge:mod_loaded", "modid": "draconicevolution"}]
+}

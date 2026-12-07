@@ -1,0 +1,7 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [{"item": "avaritia:blazing_ingot"}, {"item": "minecraft:lava_bucket"}],
+  "result": {"id": "sgex:molten_blazing_bucket"},
+  "neoforge:conditions": [{"type": "neoforge:mod_loaded", "modid": "avaritia"}]
+}

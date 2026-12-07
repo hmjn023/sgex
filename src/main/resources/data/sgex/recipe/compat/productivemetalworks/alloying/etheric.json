@@ -1,0 +1,14 @@
+{
+    "neoforge:conditions": [
+        {"type": "neoforge:mod_loaded", "modid": "productivemetalworks"}
+    ],
+    "type": "productivemetalworks:fluid_alloying",
+    "fluids": [
+        {"amount": 250, "id": "sgex:molten_reconstruction_core"},
+        {"amount": 90, "tag": "c:molten_crimson_steel"},
+        {"amount": 90, "tag": "c:molten_azure_electrum"},
+        {"amount": 90, "tag": "c:molten_gold"}
+    ],
+    "result": {"amount": 270, "id": "sgex:molten_etheric"},
+    "speed": 10
+}

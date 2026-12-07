@@ -1,0 +1,30 @@
+{
+    "neoforge:conditions": [
+        {
+            "type": "neoforge:mod_loaded",
+            "modid": "psi"
+        }
+    ],
+    "type": "minecraft:crafting_shaped",
+    "category": "misc",
+    "pattern": [
+        " P ",
+        "SCS",
+        " P "
+    ],
+    "key": {
+        "P": {
+            "tag": "silentgear:blueprint_paper"
+        },
+        "S": {
+            "item": "psi:cad_socket_basic"
+        },
+        "C": {
+            "item": "sgex:reconstruction_core"
+        }
+    },
+    "result": {
+        "id": "sgex:psionizing_radiation_core",
+        "count": 1
+    }
+}

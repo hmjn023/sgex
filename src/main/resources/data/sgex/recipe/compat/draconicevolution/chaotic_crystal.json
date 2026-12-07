@@ -1,0 +1,7 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [{"item": "draconicevolution:chaotic_core"}, {"item": "sgex:draconic_crystal"}],
+  "result": {"id": "sgex:chaotic_crystal"},
+  "neoforge:conditions": [{"type": "neoforge:mod_loaded", "modid": "draconicevolution"}]
+}

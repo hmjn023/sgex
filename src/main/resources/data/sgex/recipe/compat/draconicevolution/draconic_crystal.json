@@ -1,0 +1,7 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [{"item": "draconicevolution:draconic_core"}, {"item": "sgex:wyvern_crystal"}],
+  "result": {"id": "sgex:draconic_crystal"},
+  "neoforge:conditions": [{"type": "neoforge:mod_loaded", "modid": "draconicevolution"}]
+}

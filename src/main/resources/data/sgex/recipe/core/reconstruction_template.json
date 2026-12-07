@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " P ",
+    "PCP",
+    " D "
+  ],
+  "key": {
+    "P": {
+      "tag": "silentgear:blueprint_paper"
+    },
+    "C": {
+      "item": "sgex:reconstruction_core"
+    },
+    "D": {
+      "item": "minecraft:diamond"
+    }
+  },
+  "result": {
+    "id": "sgex:reconstruction_template",
+    "count": 1
+  }
+}

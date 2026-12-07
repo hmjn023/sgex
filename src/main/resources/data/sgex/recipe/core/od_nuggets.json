@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "sgex:od_ingot"
+    }
+  ],
+  "result": {
+    "id": "sgex:od_nugget",
+    "count": 9
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "asset_name": "sgex_od",
+  "description": {
+    "color": "#D63384",
+    "translate": "trim_material.sgex.od"
+  },
+  "ingredient": "sgex:od_ingot",
+  "item_model_index": 0.4
+}

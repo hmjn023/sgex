@@ -1,0 +1,7 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [{"item": "avaritia:crystal_matrix_ingot"}, {"item": "minecraft:water_bucket"}],
+  "result": {"id": "sgex:molten_crystal_matrix_bucket"},
+  "neoforge:conditions": [{"type": "neoforge:mod_loaded", "modid": "avaritia"}]
+}

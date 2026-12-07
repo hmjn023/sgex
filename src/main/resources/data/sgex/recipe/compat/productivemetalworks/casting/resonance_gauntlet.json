@@ -1,0 +1,11 @@
+{
+  "neoforge:conditions": [
+    {"type": "neoforge:mod_loaded", "modid": "productivemetalworks"},
+    {"type": "neoforge:mod_loaded", "modid": "curios"}
+  ],
+  "type": "productivemetalworks:item_casting",
+  "cast": {"item": "sgex:exhausted_glove"},
+  "consume_cast": true,
+  "fluid": {"amount": 720, "tag": "c:molten_iron"},
+  "result": {"id": "sgex:resonance_gauntlet", "count": 1}
+}

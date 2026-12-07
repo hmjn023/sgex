@@ -1,0 +1,23 @@
+{
+  "neoforge:conditions": [
+    {"type": "neoforge:mod_loaded", "modid": "draconicevolution"}
+  ],
+  "type": "draconicevolution:fusion_crafting",
+  "catalyst": {
+    "item": "sgex:draconium_evolved_core"
+  },
+  "ingredients": [
+    {"item": "draconicevolution:wyvern_core"},
+    {"item": "draconicevolution:draconium_core"},
+    {"item": "draconicevolution:draconium_core"},
+    {"item": "minecraft:nether_star"},
+    {"item": "minecraft:nether_star"},
+    {"item": "draconicevolution:module_core"}
+  ],
+  "result": {
+    "id": "sgex:wyvern_evolved_core",
+    "count": 1
+  },
+  "tier": "WYVERN",
+  "total_energy": 64000000
+}

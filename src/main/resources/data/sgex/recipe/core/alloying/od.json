@@ -1,0 +1,24 @@
+{
+  "type": "silentgear:alloy_making/metal",
+  "ingredients": [
+    {
+      "tag": "c:ingots/crimson_steel"
+    },
+    {
+      "item": "minecraft:amethyst_shard"
+    },
+    {
+      "item": "minecraft:amethyst_shard"
+    },
+    {
+      "item": "minecraft:blaze_rod"
+    },
+    {
+      "item": "sgex:reconstruction_core"
+    }
+  ],
+  "result": {
+    "count": 3,
+    "item": "sgex:od_ingot"
+  }
+}

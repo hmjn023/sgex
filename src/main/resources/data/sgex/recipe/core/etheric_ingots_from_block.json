@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "ingredients": [
+    {
+      "item": "sgex:etheric_block"
+    }
+  ],
+  "result": {
+    "id": "sgex:etheric_ingot",
+    "count": 9
+  }
+}

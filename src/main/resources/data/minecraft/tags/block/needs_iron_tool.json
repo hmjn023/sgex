@@ -1,0 +1,9 @@
+{
+    "replace": false,
+    "values": [
+        "sgex:etheric_block",
+        "sgex:od_block",
+        "sgex:astral_block",
+        "sgex:fluid_transmuter"
+    ]
+}

@@ -1,0 +1,11 @@
+{
+    "neoforge:conditions": [{"type": "neoforge:mod_loaded", "modid": "slashblade"}],
+    "type": "minecraft:crafting_shapeless",
+    "category": "misc",
+    "ingredients": [
+        {"item": "sgex:reconstruction_core"},
+        {"tag": "slashblade:proudsouls"},
+        {"item": "minecraft:gold_ingot"}
+    ],
+    "result": {"id": "sgex:koshirae_core", "count": 1}
+}

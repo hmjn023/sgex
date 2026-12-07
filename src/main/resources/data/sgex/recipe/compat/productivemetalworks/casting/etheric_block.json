@@ -1,0 +1,10 @@
+{
+  "neoforge:conditions": [
+    {"type": "neoforge:mod_loaded", "modid": "productivemetalworks"}
+  ],
+  "type": "productivemetalworks:block_casting",
+  "cast": [],
+  "consume_cast": false,
+  "fluid": {"amount": 810, "ingredient": "sgex:molten_etheric"},
+  "result": {"id": "sgex:etheric_block", "count": 1}
+}

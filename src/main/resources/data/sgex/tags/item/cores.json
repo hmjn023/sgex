@@ -1,0 +1,127 @@
+{
+  "replace": false,
+  "values": [
+    "sgex:reconstruction_core",
+    "sgex:celestial_core",
+    {
+      "id": "sgex:overload_core",
+      "required": false
+    },
+    {
+      "id": "sgex:override_core",
+      "required": false
+    },
+    {
+      "id": "sgex:reactive_core",
+      "required": false
+    },
+    {
+      "id": "sgex:alterative_core",
+      "required": false
+    },
+    {
+      "id": "sgex:eternity_core",
+      "required": false
+    },
+    {
+      "id": "sgex:nectar_core",
+      "required": false
+    },
+    {
+      "id": "sgex:ahrim_core",
+      "required": false
+    },
+    {
+      "id": "sgex:dharok_core",
+      "required": false
+    },
+    {
+      "id": "sgex:guthan_core",
+      "required": false
+    },
+    {
+      "id": "sgex:torag_core",
+      "required": false
+    },
+    {
+      "id": "sgex:verac_core",
+      "required": false
+    },
+    {
+      "id": "sgex:karil_core",
+      "required": false
+    },
+    {
+      "id": "sgex:modem_core",
+      "required": false
+    },
+    {
+      "id": "sgex:cardboard_core",
+      "required": false
+    },
+    {
+      "id": "sgex:draconium_evolved_core",
+      "required": false
+    },
+    {
+      "id": "sgex:wyvern_evolved_core",
+      "required": false
+    },
+    {
+      "id": "sgex:draconic_evolved_core",
+      "required": false
+    },
+    {
+      "id": "sgex:chaotic_evolved_core",
+      "required": false
+    },
+    {
+      "id": "sgex:inject_core",
+      "required": false
+    },
+    {
+      "id": "sgex:radiation_shielding_core",
+      "required": false
+    },
+    {
+      "id": "sgex:abyssal_core",
+      "required": false
+    },
+    {
+      "id": "sgex:infernal_core",
+      "required": false
+    },
+    {
+      "id": "sgex:gravity_core",
+      "required": false
+    },
+    {
+      "id": "sgex:hurricane_core",
+      "required": false
+    },
+    {
+      "id": "sgex:psionizing_radiation_core",
+      "required": false
+    },
+    {
+      "id": "sgex:sensor_core",
+      "required": false
+    },
+    {
+      "id": "sgex:konpaku_core",
+      "required": false
+    },
+    {
+      "id": "sgex:koshirae_core",
+      "required": false
+    },
+    {
+      "id": "sgex:hidden_proud_core",
+      "required": false
+    },
+    {
+      "id": "sgex:mekanic_core",
+      "required": false
+    }
+  ]
+}

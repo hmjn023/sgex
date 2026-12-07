@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "###",
+    "###",
+    "###"
+  ],
+  "key": {
+    "#": {
+      "item": "sgex:astral_nugget"
+    }
+  },
+  "result": {
+    "id": "sgex:astral_ingot",
+    "count": 1
+  }
+}

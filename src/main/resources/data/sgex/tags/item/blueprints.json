@@ -1,0 +1,25 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "sgex:revival_spellbook_blueprint",
+      "required": false
+    },
+    {
+      "id": "sgex:singular_gem_blueprint",
+      "required": false
+    },
+    {
+      "id": "sgex:reforged_slashblade_blueprint",
+      "required": false
+    },
+    {
+      "id": "sgex:blitz_gun_blueprint",
+      "required": false
+    },
+    {
+      "id": "sgex:resonance_gauntlet_blueprint",
+      "required": false
+    }
+  ]
+}

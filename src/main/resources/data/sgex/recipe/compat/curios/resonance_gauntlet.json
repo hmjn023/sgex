@@ -1,0 +1,15 @@
+{
+  "neoforge:conditions": [{"type": "neoforge:mod_loaded", "modid": "curios"}],
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "III",
+    "IGI",
+    "III"
+  ],
+  "key": {
+    "I": {"tag": "c:ingots"},
+    "G": {"item": "sgex:exhausted_glove"}
+  },
+  "result": {"id": "sgex:resonance_gauntlet", "count": 1}
+}

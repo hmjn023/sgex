@@ -1,0 +1,11 @@
+{
+  "neoforge:conditions": [
+    {"type": "neoforge:mod_loaded", "modid": "productivemetalworks"},
+    {"type": "neoforge:mod_loaded", "modid": "mekanism"}
+  ],
+  "type": "productivemetalworks:item_casting",
+  "cast": {"item": "mekanism:mekasuit_boots"},
+  "consume_cast": true,
+  "fluid": {"amount": 1000, "ingredient": "sgex:molten_reconstruction_core"},
+  "result": {"id": "sgex:catalyst_mekaplate_boots", "count": 1}
+}

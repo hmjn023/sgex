@@ -1,0 +1,8 @@
+{
+    "neoforge:conditions": [{"type": "neoforge:mod_loaded", "modid": "projecte"}],
+    "type": "sgex:catalyst_smithing",
+    "template": {"item": "sgex:reconstruction_template"},
+    "base": {"item": "projecte:gem_leggings"},
+    "addition": {"item": "sgex:reconstruction_core"},
+    "result": {"id": "sgex:catalyst_gem_legs", "count": 1}
+}

@@ -1,0 +1,27 @@
+{
+  "neoforge:conditions": [
+    {"type": "neoforge:mod_loaded", "modid": "mekanism"}
+  ],
+  "type": "mekanism:reaction",
+  "chemical_input": {
+    "amount": 1000,
+    "chemical": "mekanism:polonium"
+  },
+  "chemical_output": {
+    "amount": 1000,
+    "id": "mekanism:spent_nuclear_waste"
+  },
+  "duration": 100,
+  "fluid_input": {
+    "amount": 1000,
+    "fluid": "minecraft:water"
+  },
+  "item_input": {
+    "count": 1,
+    "item": "sgex:reconstruction_core"
+  },
+  "item_output": {
+    "count": 1,
+    "id": "sgex:radiation_shielding_core"
+  }
+}

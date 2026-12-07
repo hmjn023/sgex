@@ -1,0 +1,15 @@
+{
+  "asset_name": "sgex_draconium",
+  "description": {
+    "color": "#7B2CBF",
+    "translate": "trim_material.sgex.draconium"
+  },
+  "ingredient": "sgex:draconium_crystal",
+  "item_model_index": 0.2,
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "draconicevolution"
+    }
+  ]
+}

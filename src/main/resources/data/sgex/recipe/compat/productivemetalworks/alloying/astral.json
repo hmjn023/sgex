@@ -1,0 +1,14 @@
+{
+    "neoforge:conditions": [
+        {"type": "neoforge:mod_loaded", "modid": "productivemetalworks"}
+    ],
+    "type": "productivemetalworks:fluid_alloying",
+    "fluids": [
+        {"amount": 250, "id": "sgex:molten_reconstruction_core"},
+        {"amount": 90, "tag": "c:molten_crimson_iron"},
+        {"amount": 90, "tag": "c:molten_azure_silver"},
+        {"amount": 250, "tag": "c:molten_magma_cream"}
+    ],
+    "result": {"amount": 270, "id": "sgex:molten_astral"},
+    "speed": 10
+}

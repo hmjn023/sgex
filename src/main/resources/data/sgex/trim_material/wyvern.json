@@ -1,0 +1,15 @@
+{
+  "asset_name": "sgex_wyvern",
+  "description": {
+    "color": "#A855F7",
+    "translate": "trim_material.sgex.wyvern"
+  },
+  "ingredient": "sgex:wyvern_crystal",
+  "item_model_index": 0.3,
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "draconicevolution"
+    }
+  ]
+}

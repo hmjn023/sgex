@@ -1,0 +1,10 @@
+{
+  "neoforge:conditions": [
+    {"type": "neoforge:mod_loaded", "modid": "tacz"}
+  ],
+  "type": "sgex:catalyst_smithing",
+  "template": {"item": "sgex:reconstruction_template"},
+  "base": {"item": "tacz:modern_kinetic_gun"},
+  "addition": {"item": "sgex:reconstruction_core"},
+  "result": {"id": "sgex:catalyst_kinetic_gun", "count": 1}
+}

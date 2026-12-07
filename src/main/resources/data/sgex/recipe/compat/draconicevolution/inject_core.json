@@ -1,0 +1,21 @@
+{
+  "neoforge:conditions": [
+    {"type": "neoforge:mod_loaded", "modid": "draconicevolution"}
+  ],
+  "type": "draconicevolution:fusion_crafting",
+  "catalyst": {
+    "item": "sgex:reconstruction_core"
+  },
+  "ingredients": [
+    {"item": "draconicevolution:draconium_core"},
+    {"item": "draconicevolution:wyvern_core"},
+    {"item": "draconicevolution:awakened_core"},
+    {"item": "draconicevolution:chaotic_core"}
+  ],
+  "result": {
+    "id": "sgex:inject_core",
+    "count": 1
+  },
+  "tier": "DRACONIC",
+  "total_energy": 256000000
+}

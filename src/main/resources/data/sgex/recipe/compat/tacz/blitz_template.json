@@ -1,0 +1,32 @@
+{
+    "neoforge:conditions": [
+        {
+            "type": "neoforge:mod_loaded",
+            "modid": "tacz"
+        }
+    ],
+    "type": "minecraft:crafting_shaped",
+    "category": "misc",
+    "pattern": [
+        "PGP",
+        "ICI"
+    ],
+    "key": {
+        "P": {
+            "tag": "silentgear:blueprint_paper"
+        },
+        "I": {
+            "tag": "c:ingots/iron"
+        },
+        "G": {
+            "item": "minecraft:gunpowder"
+        },
+        "C": {
+            "item": "sgex:reconstruction_core"
+        }
+    },
+    "result": {
+        "id": "sgex:blitz_gun_blueprint",
+        "count": 1
+    }
+}

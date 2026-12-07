@@ -1,0 +1,7 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [{"item": "botania:ancient_will_dharok"}, {"item": "sgex:reconstruction_core"}],
+  "result": {"id": "sgex:dharok_core"},
+  "neoforge:conditions": [{"type": "neoforge:mod_loaded", "modid": "botania"}]
+}

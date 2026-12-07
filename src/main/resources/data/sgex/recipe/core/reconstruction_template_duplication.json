@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "DTD",
+    "DCD",
+    "DDD"
+  ],
+  "key": {
+    "D": {
+      "item": "minecraft:diamond"
+    },
+    "T": {
+      "item": "sgex:reconstruction_template"
+    },
+    "C": {
+      "item": "silentgear:azure_electrum_ingot"
+    }
+  },
+  "result": {
+    "id": "sgex:reconstruction_template",
+    "count": 2
+  }
+}

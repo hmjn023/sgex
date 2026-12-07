@@ -1,0 +1,7 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [{"item": "sgex:reconstruction_core"}, {"item": "sgex:mekaplate_chestplate"}, {"item": "mekanism:energy_tablet"}],
+  "result": {"id": "sgex:catalyst_mekaplate_chestplate"},
+  "neoforge:conditions": [{"type": "neoforge:mod_loaded", "modid": "mekanism"}]
+}

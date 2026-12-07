@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "###",
+    "###",
+    "###"
+  ],
+  "key": {
+    "#": {
+      "item": "sgex:od_nugget"
+    }
+  },
+  "result": {
+    "id": "sgex:od_ingot",
+    "count": 1
+  }
+}

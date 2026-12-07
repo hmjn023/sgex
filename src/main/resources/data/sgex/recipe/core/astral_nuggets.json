@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "sgex:astral_ingot"
+    }
+  ],
+  "result": {
+    "id": "sgex:astral_nugget",
+    "count": 9
+  }
+}

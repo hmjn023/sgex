@@ -1,0 +1,30 @@
+{
+    "neoforge:conditions": [
+        {
+            "type": "neoforge:mod_loaded",
+            "modid": "irons_spellbooks"
+        }
+    ],
+    "type": "minecraft:crafting_shaped",
+    "category": "misc",
+    "pattern": [
+        " P ",
+        "ACA",
+        " P "
+    ],
+    "key": {
+        "P": {
+            "tag": "silentgear:blueprint_paper"
+        },
+        "A": {
+            "item": "irons_spellbooks:arcane_essence"
+        },
+        "C": {
+            "item": "sgex:reconstruction_core"
+        }
+    },
+    "result": {
+        "id": "sgex:revival_spellbook_blueprint",
+        "count": 1
+    }
+}

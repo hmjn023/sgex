@@ -1,0 +1,7 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [{"item": "avaritia:neutron_ingot"}, {"item": "minecraft:water_bucket"}],
+  "result": {"id": "sgex:molten_neutron_bucket"},
+  "neoforge:conditions": [{"type": "neoforge:mod_loaded", "modid": "avaritia"}]
+}

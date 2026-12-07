@@ -1,0 +1,11 @@
+{
+    "neoforge:conditions": [
+        {"type": "neoforge:mod_loaded", "modid": "productivemetalworks"},
+        {"type": "neoforge:mod_loaded", "modid": "slashblade"}
+    ],
+    "type": "productivemetalworks:item_casting",
+    "cast": {"item": "slashblade:slashblade"},
+    "consume_cast": false,
+    "fluid": {"amount": 1000, "ingredient": "sgex:molten_reconstruction_core"},
+    "result": {"id": "sgex:catalyst_slashblade", "count": 1}
+}

@@ -1,0 +1,7 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [{"item": "botania:ancient_will_torag"}, {"item": "sgex:reconstruction_core"}],
+  "result": {"id": "sgex:torag_core"},
+  "neoforge:conditions": [{"type": "neoforge:mod_loaded", "modid": "botania"}]
+}

@@ -1,0 +1,30 @@
+{
+  "neoforge:conditions": [
+    {"type": "neoforge:mod_loaded", "modid": "avaritia"}
+  ],
+  "type": "avaritia:shaped_table",
+  "category": "misc",
+  "tier": 4,
+  "pattern": [
+    "  IIIII  ",
+    " I     I ",
+    "I  S S  I",
+    "I S K S I",
+    "I  KCK  I",
+    "I S K S I",
+    "I  S S  I",
+    " I     I ",
+    "  IIIII  "
+  ],
+  "key": {
+    "I": {"item": "avaritia:infinity_ingot"},
+    "K": {"item": "avaritia:infinity_catalyst"},
+    "S": {"item": "avaritia:singularity"},
+    "C": {"item": "sgex:reconstruction_core"}
+  },
+  "result": {
+    "id": "sgex:eternity_core",
+    "count": 1
+  },
+  "show_notification": true
+}
