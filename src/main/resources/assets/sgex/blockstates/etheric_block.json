@@ -1,0 +1,5 @@
+{
+    "variants": {
+        "": { "model": "sgex:block/etheric_block" }
+    }
+}

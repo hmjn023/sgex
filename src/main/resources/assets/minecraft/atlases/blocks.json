@@ -1,0 +1,29 @@
+{
+  "sources": [
+    {
+      "type": "paletted_permutations",
+      "textures": [
+        "trims/items/leggings_trim",
+        "trims/items/chestplate_trim",
+        "trims/items/helmet_trim",
+        "trims/items/boots_trim"
+      ],
+      "palette_key": "trims/color_palettes/trim_palette",
+      "permutations": {
+        "sgex_etheric": "sgex:trims/color_palettes/etheric",
+        "sgex_od": "sgex:trims/color_palettes/od",
+        "sgex_astral": "sgex:trims/color_palettes/astral",
+        "sgex_draconium": "sgex:trims/color_palettes/draconium",
+        "sgex_wyvern": "sgex:trims/color_palettes/wyvern",
+        "sgex_draconic": "sgex:trims/color_palettes/draconic",
+        "sgex_chaotic": "sgex:trims/color_palettes/chaotic",
+        "sgex_infinity": "sgex:trims/color_palettes/infinity"
+      }
+    },
+    {
+      "type": "directory",
+      "source": "fluid",
+      "prefix": "fluid/"
+    }
+  ]
+}

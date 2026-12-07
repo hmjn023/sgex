@@ -1,0 +1,5 @@
+{
+    "variants": {
+        "": { "model": "sgex:block/astral_block" }
+    }
+}

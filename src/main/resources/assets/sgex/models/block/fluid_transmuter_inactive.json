@@ -1,0 +1,9 @@
+{
+    "parent": "minecraft:block/cube_bottom_top",
+    "textures": {
+        "top": "sgex:block/fluid_transmuter_inactivate",
+        "bottom": "sgex:block/fluid_transmuter_side",
+        "side": "sgex:block/fluid_transmuter_side",
+        "particle": "sgex:block/fluid_transmuter_side"
+    }
+}

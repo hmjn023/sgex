@@ -1,0 +1,6 @@
+{
+    "variants": {
+        "active=false": { "model": "sgex:block/fluid_transmuter_inactive" },
+        "active=true": { "model": "sgex:block/fluid_transmuter_active" }
+    }
+}
