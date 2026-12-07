@@ -1,0 +1,198 @@
+package hmjn023.sgex.module.compat.arsnouveau;
+
+import com.hollingsworth.arsnouveau.api.perk.PerkAttributes;
+import com.hollingsworth.arsnouveau.api.perk.PerkSlot;
+import com.hollingsworth.arsnouveau.api.registry.PerkRegistry;
+import com.hollingsworth.arsnouveau.api.registry.SpellCasterRegistry;
+import com.hollingsworth.arsnouveau.api.spell.AbstractCaster;
+import com.hollingsworth.arsnouveau.common.capability.ManaCap;
+import com.hollingsworth.arsnouveau.common.items.data.ArmorPerkHolder;
+import com.hollingsworth.arsnouveau.common.items.data.ReactiveCasterData;
+import com.hollingsworth.arsnouveau.setup.registry.CapabilityRegistry;
+import com.hollingsworth.arsnouveau.setup.registry.DataComponentRegistry;
+import hmjn023.sgex.SGEX;
+import hmjn023.sgex.config.SGEXConfig;
+import hmjn023.sgex.core.CoreEffectHandlers;
+import hmjn023.sgex.module.compat.irons.CompatReflection;
+import hmjn023.sgex.util.CoreHelper;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.ai.attributes.AttributeInstance;
+import net.minecraft.world.entity.ai.attributes.AttributeModifier;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
+import net.neoforged.neoforge.event.entity.player.AttackEntityEvent;
+import net.neoforged.neoforge.event.entity.player.CriticalHitEvent;
+import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
+import net.neoforged.neoforge.event.tick.PlayerTickEvent;
+
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
+
+/**
+ * Native 1.21.1 Ars Nouveau API integration.
+ * Only loaded when {@code ars_nouveau} is present.
+ */
+final class ArsNouveauApiBridge {
+    private static final double REPAIR_MANA_COST = 10.0D;
+    private static final ResourceLocation MAX_MANA_MODIFIER =
+            ResourceLocation.fromNamespaceAndPath(SGEX.MODID, "alterative_max_mana");
+    private static final ResourceLocation MANA_REGEN_MODIFIER =
+            ResourceLocation.fromNamespaceAndPath(SGEX.MODID, "alterative_mana_regen");
+    private static final List<List<PerkSlot>> DEFAULT_THREAD_TIERS = List.of(
+            List.of(PerkSlot.ONE),
+            List.of(PerkSlot.ONE, PerkSlot.TWO),
+            List.of(PerkSlot.ONE, PerkSlot.TWO, PerkSlot.THREE)
+    );
+    private static final Map<UUID, Long> REACTIVE_COOLDOWNS = new ConcurrentHashMap<>();
+
+    private ArsNouveauApiBridge() {
+    }
+
+    static void initialize(IEventBus modEventBus, IEventBus neoForgeEventBus) {
+        neoForgeEventBus.addListener(ArsNouveauApiBridge::onCriticalHit);
+        neoForgeEventBus.addListener(ArsNouveauApiBridge::onAttackEntity);
+        neoForgeEventBus.addListener(ArsNouveauApiBridge::onRightClickItem);
+        neoForgeEventBus.addListener(ArsNouveauApiBridge::onLivingDamagePost);
+        neoForgeEventBus.addListener(ArsNouveauApiBridge::onPlayerTick);
+    }
+
+    private static void onCriticalHit(CriticalHitEvent event) {
+        if (!event.isCriticalHit()) {
+            return;
+        }
+        tryReactiveCast(event.getEntity(), event.getEntity().getMainHandItem());
+    }
+
+    private static void onAttackEntity(AttackEntityEvent event) {
+        tryReactiveCast(event.getEntity(), event.getEntity().getMainHandItem());
+    }
+
+    private static void onRightClickItem(PlayerInteractEvent.RightClickItem event) {
+        tryReactiveCast(event.getEntity(), event.getItemStack());
+    }
+
+    private static void onLivingDamagePost(LivingDamageEvent.Post event) {
+        if (!(event.getEntity() instanceof Player player) || player.level().isClientSide()) {
+            return;
+        }
+        for (ItemStack armor : player.getArmorSlots()) {
+            if (CoreHelper.hasCore(armor, ArsNouveauModule.REACTIVE_FAMILY)) {
+                if (tryReactiveCast(player, armor)) {
+                    break;
+                }
+            }
+        }
+    }
+
+    private static boolean tryReactiveCast(Player player, ItemStack gear) {
+        if (player == null || player.level().isClientSide()
+                || !CoreHelper.hasCore(gear, ArsNouveauModule.REACTIVE_FAMILY)) {
+            return false;
+        }
+        long now = player.level().getGameTime();
+        long next = REACTIVE_COOLDOWNS.getOrDefault(player.getUUID(), 0L);
+        if (now < next) {
+            return false;
+        }
+        if (castSpell(player, gear)) {
+            REACTIVE_COOLDOWNS.put(player.getUUID(), now + SGEXConfig.REACTIVE_COOLDOWN.get());
+            return true;
+        }
+        return false;
+    }
+
+    private static boolean castSpell(Player player, ItemStack gear) {
+        ReactiveCasterData reactive = gear.get(DataComponentRegistry.REACTIVE_CASTER.get());
+        if (reactive != null && reactive.getSpell().isValid()) {
+            reactive.castSpell(player.level(), player, InteractionHand.MAIN_HAND, null);
+            return true;
+        }
+        AbstractCaster<?> caster = SpellCasterRegistry.from(gear);
+        if (caster != null && caster.getSpell().isValid()) {
+            caster.castSpell(player.level(), player, InteractionHand.MAIN_HAND, null);
+            return true;
+        }
+        return false;
+    }
+
+    private static void onPlayerTick(PlayerTickEvent.Post event) {
+        Player player = event.getEntity();
+        if (player.level().isClientSide()) {
+            return;
+        }
+        int maxLevel = 0;
+        boolean repairTick = player.tickCount % 20 == 0;
+        for (ItemStack armor : player.getArmorSlots()) {
+            int level = CoreEffectHandlers.level(armor, ArsNouveauModule.ALTERATIVE_FAMILY);
+            if (level <= 0) {
+                continue;
+            }
+            maxLevel = Math.max(maxLevel, level);
+            syncThreadSlots(armor, level);
+            if (repairTick && armor.isDamaged() && consumeMana(player, REPAIR_MANA_COST)) {
+                armor.setDamageValue(armor.getDamageValue() - 1);
+            }
+        }
+        updateManaBonuses(player, maxLevel);
+    }
+
+    private static boolean consumeMana(Player player, double amount) {
+        ManaCap manaCap = CapabilityRegistry.getMana(player);
+        if (manaCap == null || manaCap.getCurrentMana() < amount) {
+            return false;
+        }
+        manaCap.removeMana(amount);
+        return true;
+    }
+
+    private static void syncThreadSlots(ItemStack armor, int alterativeLevel) {
+        if (armor.isEmpty() || alterativeLevel <= 0) {
+            return;
+        }
+        int threadSlots = Math.min(3, alterativeLevel);
+        CompatReflection.setCustomInt(armor, "ars_nouveau", "thread_slots", threadSlots);
+
+        if (PerkRegistry.getPerkProvider(armor.getItem()) == null) {
+            PerkRegistry.registerPerkProvider(armor.getItem(), DEFAULT_THREAD_TIERS);
+        }
+        int targetTier = Math.max(0, threadSlots - 1);
+        ArmorPerkHolder holder = armor.getOrDefault(DataComponentRegistry.ARMOR_PERKS.get(), new ArmorPerkHolder());
+        if (holder.getTier() != targetTier || !armor.has(DataComponentRegistry.ARMOR_PERKS.get())) {
+            armor.set(DataComponentRegistry.ARMOR_PERKS.get(), holder.setTier(targetTier));
+        }
+    }
+
+    private static void updateManaBonuses(Player player, int coreLevel) {
+        AttributeInstance maxMana = player.getAttribute(PerkAttributes.MAX_MANA);
+        AttributeInstance manaRegen = player.getAttribute(PerkAttributes.MANA_REGEN_BONUS);
+        if (coreLevel > 0) {
+            double tier = coreLevel + 1.0D;
+            if (maxMana != null) {
+                maxMana.addOrUpdateTransientModifier(new AttributeModifier(
+                        MAX_MANA_MODIFIER,
+                        30.0D * tier,
+                        AttributeModifier.Operation.ADD_VALUE
+                ));
+            }
+            if (manaRegen != null) {
+                manaRegen.addOrUpdateTransientModifier(new AttributeModifier(
+                        MANA_REGEN_MODIFIER,
+                        tier,
+                        AttributeModifier.Operation.ADD_VALUE
+                ));
+            }
+        } else {
+            if (maxMana != null) {
+                maxMana.removeModifier(MAX_MANA_MODIFIER);
+            }
+            if (manaRegen != null) {
+                manaRegen.removeModifier(MANA_REGEN_MODIFIER);
+            }
+        }
+    }
+}
