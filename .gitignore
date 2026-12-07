@@ -1,0 +1,17 @@
+.gradle/
+build/
+run/
+run-*/
+logs/
+crash-reports/
+*.iml
+.idea/
+.vscode/
+eclipse/
+bin/
+out/
+*.class
+hs_err_pid*
+!gradle/
+!gradle/wrapper/
+!gradle/wrapper/gradle-wrapper.jar
