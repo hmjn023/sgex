@@ -1,0 +1,37 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "sgex:molten_reconstruction_core_bucket",
+      "required": false
+    },
+    {
+      "id": "sgex:molten_astral_bucket",
+      "required": false
+    },
+    {
+      "id": "sgex:molten_etheric_bucket",
+      "required": false
+    },
+    {
+      "id": "sgex:molten_od_bucket",
+      "required": false
+    },
+    {
+      "id": "sgex:molten_blazing_bucket",
+      "required": false
+    },
+    {
+      "id": "sgex:molten_crystal_matrix_bucket",
+      "required": false
+    },
+    {
+      "id": "sgex:molten_neutron_bucket",
+      "required": false
+    },
+    {
+      "id": "sgex:molten_infinity_bucket",
+      "required": false
+    }
+  ]
+}

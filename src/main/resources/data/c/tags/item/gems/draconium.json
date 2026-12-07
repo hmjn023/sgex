@@ -1,0 +1,9 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "sgex:draconium_crystal",
+      "required": false
+    }
+  ]
+}

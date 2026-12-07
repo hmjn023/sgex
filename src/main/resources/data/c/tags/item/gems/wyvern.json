@@ -1,0 +1,9 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "sgex:wyvern_crystal",
+      "required": false
+    }
+  ]
+}

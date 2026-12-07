@@ -1,0 +1,13 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "sgex:molten_neutron",
+      "required": false
+    },
+    {
+      "id": "sgex:molten_neutron_flowing",
+      "required": false
+    }
+  ]
+}

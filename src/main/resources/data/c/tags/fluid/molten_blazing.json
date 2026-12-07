@@ -1,0 +1,13 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "sgex:molten_blazing",
+      "required": false
+    },
+    {
+      "id": "sgex:molten_blazing_flowing",
+      "required": false
+    }
+  ]
+}

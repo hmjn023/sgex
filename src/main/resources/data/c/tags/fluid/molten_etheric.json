@@ -1,0 +1,13 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "sgex:molten_etheric",
+      "required": false
+    },
+    {
+      "id": "sgex:molten_etheric_flowing",
+      "required": false
+    }
+  ]
+}

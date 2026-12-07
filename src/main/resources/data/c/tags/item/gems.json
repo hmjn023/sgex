@@ -1,0 +1,21 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "sgex:draconium_crystal",
+      "required": false
+    },
+    {
+      "id": "sgex:wyvern_crystal",
+      "required": false
+    },
+    {
+      "id": "sgex:draconic_crystal",
+      "required": false
+    },
+    {
+      "id": "sgex:chaotic_crystal",
+      "required": false
+    }
+  ]
+}

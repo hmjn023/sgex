@@ -1,0 +1,13 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "sgex:molten_astral",
+      "required": false
+    },
+    {
+      "id": "sgex:molten_astral_flowing",
+      "required": false
+    }
+  ]
+}
