@@ -1,0 +1,182 @@
+{
+  "type": "silentgear:simple",
+  "parent": "silentgear:empty",
+  "crafting": {
+    "can_salvage": true,
+    "categories": [
+      "metal",
+      "endgame"
+    ],
+    "gear_type_blacklist": [],
+    "ingredient": {
+      "tag": "c:ingots/infinity"
+    },
+    "part_substitutes": {}
+  },
+  "display": {
+    "color": "#FFFFFFFF",
+    "main_texture_type": "HIGH_CONTRAST",
+    "name": {
+      "translate": "material.sgex.infinity"
+    },
+    "name_prefix": ""
+  },
+  "properties": {
+    "silentgear:main": {
+      "durability": 9999,
+      "harvest_speed": 999.0,
+      "attack_damage": 999.0,
+      "attack_speed": 2.0,
+      "magic_damage": 999.0,
+      "ranged_damage": 99.0,
+      "projectile_speed": 2.0,
+      "enchantment_value": 100,
+      "rarity": 250,
+      "charging_value": 3.0,
+      "armor_durability": 999.0,
+      "armor": 64.0,
+      "armor_toughness": 15.0,
+      "knockback_resistance": 1.0,
+      "harvest_tier": {
+        "name": "infinity",
+        "level_hint": "6+",
+        "incorrect_blocks_for_tool": "minecraft:incorrect_for_netherite_tool"
+      },
+      "traits": [
+        {
+          "trait": "sgex:omnipotence",
+          "level": 1,
+          "conditions": []
+        },
+        {
+          "trait": "sgex:cosmic_luck",
+          "level": 1,
+          "conditions": []
+        },
+        {
+          "trait": "sgex:cosmic_unbreakable",
+          "level": 1,
+          "conditions": []
+        },
+        {
+          "trait": "sgex:bedrock_breaker",
+          "level": 1,
+          "conditions": []
+        },
+        {
+          "trait": "sgex:transcendental",
+          "level": 1,
+          "conditions": []
+        }
+      ],
+      "armor/helmet": 10,
+      "armor/chestplate": 24,
+      "armor/leggings": 19,
+      "armor/boots": 11,
+      "magic_armor": 32
+    },
+    "silentgear:rod": {
+      "durability": {
+        "operation": "MULTIPLY_TOTAL",
+        "value": 4.0
+      },
+      "harvest_speed": {
+        "operation": "MULTIPLY_TOTAL",
+        "value": 4.0
+      },
+      "attack_damage": {
+        "operation": "MULTIPLY_TOTAL",
+        "value": 4.0
+      },
+      "attack_speed": {
+        "operation": "ADD",
+        "value": 1.0
+      }
+    },
+    "silentgear:tip": {
+      "durability": {
+        "operation": "ADD",
+        "value": 999.0
+      },
+      "harvest_speed": {
+        "operation": "ADD",
+        "value": 999.0
+      },
+      "attack_damage": {
+        "operation": "ADD",
+        "value": 999.0
+      },
+      "traits": [
+        {
+          "trait": "sgex:bedrock_breaker",
+          "level": 1,
+          "conditions": []
+        }
+      ]
+    },
+    "silentgear:coating": {
+      "armor_durability": {
+        "operation": "MULTIPLY_TOTAL",
+        "value": 4.0
+      },
+      "armor": {
+        "operation": "MULTIPLY_TOTAL",
+        "value": 4.0
+      },
+      "armor_toughness": {
+        "operation": "ADD",
+        "value": 15.0
+      },
+      "knockback_resistance": {
+        "operation": "ADD",
+        "value": 1.0
+      },
+      "traits": [
+        {
+          "trait": "sgex:cosmic_unbreakable",
+          "level": 1,
+          "conditions": []
+        },
+        {
+          "trait": "sgex:transcendental",
+          "level": 1,
+          "conditions": []
+        }
+      ]
+    },
+    "silentgear:setting": {
+      "rarity": {
+        "operation": "ADD",
+        "value": 999.0
+      },
+      "traits": [
+        {
+          "trait": "sgex:cosmic_luck",
+          "level": 1,
+          "conditions": []
+        }
+      ]
+    },
+    "silentgear:lining": {
+      "armor_durability": {
+        "operation": "ADD",
+        "value": 999.0
+      },
+      "armor_toughness": {
+        "operation": "ADD",
+        "value": 15.0
+      },
+      "knockback_resistance": {
+        "operation": "ADD",
+        "value": 1.0
+      },
+      "traits": [
+        {
+          "trait": "sgex:transcendental",
+          "level": 1,
+          "conditions": []
+        }
+      ]
+    }
+  }
+}

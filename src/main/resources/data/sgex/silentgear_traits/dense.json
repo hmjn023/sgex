@@ -1,0 +1,31 @@
+{
+  "conditions": [
+    {
+      "type": "silentgear:gear_type",
+      "gear_type": "silentgear:armor"
+    }
+  ],
+  "description": {
+    "translate": "trait.sgex.dense.desc"
+  },
+  "effects": [
+    {
+      "type": "silentgear:attribute",
+      "attribute_modifiers": {
+        "all/any": [
+          {
+            "attribute": "minecraft:generic.knockback_resistance",
+            "operation": "add_value",
+            "values": [
+              0.25
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "max_level": 1,
+  "name": {
+    "translate": "trait.sgex.dense"
+  }
+}

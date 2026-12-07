@@ -1,0 +1,16 @@
+{
+  "conditions": [],
+  "description": {
+    "translate": "trait.sgex.telescope.desc"
+  },
+  "effects": [
+    {
+      "type": "sgex:material_effect",
+      "effect": "sgex:telescope"
+    }
+  ],
+  "max_level": 5,
+  "name": {
+    "translate": "trait.sgex.telescope"
+  }
+}

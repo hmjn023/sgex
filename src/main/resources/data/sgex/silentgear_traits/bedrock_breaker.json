@@ -1,0 +1,21 @@
+{
+  "conditions": [
+    {
+      "type": "silentgear:gear_type",
+      "gear_type": "silentgear:tool"
+    }
+  ],
+  "description": {
+    "translate": "trait.sgex.bedrock_breaker.desc"
+  },
+  "effects": [
+    {
+      "type": "sgex:material_effect",
+      "effect": "sgex:bedrock_breaker"
+    }
+  ],
+  "max_level": 1,
+  "name": {
+    "translate": "trait.sgex.bedrock_breaker"
+  }
+}

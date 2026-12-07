@@ -1,0 +1,31 @@
+{
+  "conditions": [
+    {
+      "type": "silentgear:gear_type",
+      "gear_type": "silentgear:tool"
+    }
+  ],
+  "description": {
+    "translate": "trait.sgex.cosmic_luck.desc"
+  },
+  "effects": [
+    {
+      "type": "silentgear:enchantment",
+      "enchantments": {
+        "minecraft:fortune": [
+          10
+        ],
+        "minecraft:looting": [
+          10
+        ],
+        "minecraft:lure": [
+          10
+        ]
+      }
+    }
+  ],
+  "max_level": 1,
+  "name": {
+    "translate": "trait.sgex.cosmic_luck"
+  }
+}

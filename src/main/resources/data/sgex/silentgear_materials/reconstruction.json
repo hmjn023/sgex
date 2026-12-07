@@ -1,0 +1,48 @@
+{
+  "type": "silentgear:simple",
+  "parent": "silentgear:empty",
+  "crafting": {
+    "can_salvage": false,
+    "categories": [],
+    "gear_type_blacklist": [
+      "silentgear:all"
+    ],
+    "ingredient": {
+      "item": "sgex:reconstruction_core"
+    },
+    "part_substitutes": {}
+  },
+  "display": {
+    "color": "#FFB879F2",
+    "main_texture_type": "HIGH_CONTRAST",
+    "name": {
+      "translate": "material.sgex.reconstruction"
+    },
+    "name_prefix": ""
+  },
+  "properties": {
+    "silentgear:main": {
+      "durability": 0.0,
+      "harvest_speed": 0.0,
+      "attack_damage": 0.0,
+      "attack_speed": 0.0,
+      "magic_damage": 0.0,
+      "ranged_damage": 0.0,
+      "projectile_speed": 0.0,
+      "enchantment_value": 0.0,
+      "rarity": 50.0,
+      "charging_value": 0.0,
+      "armor_durability": 0.0,
+      "armor": 0.0,
+      "armor_toughness": 0.0,
+      "knockback_resistance": 0.0,
+      "traits": [
+        {
+          "trait": "sgex:rebirth",
+          "level": 1,
+          "conditions": []
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "conditions": [],
+  "description": {
+    "translate": "trait.sgex.dungeon_master.desc"
+  },
+  "effects": [
+    {
+      "type": "sgex:material_effect",
+      "effect": "sgex:dungeon_master"
+    }
+  ],
+  "max_level": 1,
+  "name": {
+    "translate": "trait.sgex.dungeon_master"
+  }
+}

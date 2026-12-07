@@ -1,0 +1,121 @@
+{
+  "type": "silentgear:simple",
+  "parent": "silentgear:empty",
+  "crafting": {
+    "can_salvage": true,
+    "categories": [
+      "metal",
+      "endgame"
+    ],
+    "gear_type_blacklist": [],
+    "ingredient": {
+      "item": "sgex:od_ingot"
+    },
+    "part_substitutes": {
+      "silentgear:rod": {
+        "tag": "c:rods/od"
+      }
+    }
+  },
+  "display": {
+    "color": "#FF8B1A4A",
+    "main_texture_type": "HIGH_CONTRAST",
+    "name": {
+      "translate": "material.sgex.od"
+    },
+    "name_prefix": ""
+  },
+  "properties": {
+    "silentgear:main": {
+      "durability": 2600,
+      "harvest_speed": 7.5,
+      "attack_damage": 4.5,
+      "attack_speed": 0.0,
+      "magic_damage": 3.5,
+      "ranged_damage": 3.0,
+      "projectile_speed": 0.35,
+      "enchantment_value": 20,
+      "rarity": 110,
+      "charging_value": 1.2,
+      "armor_durability": 50,
+      "armor": 24,
+      "armor_toughness": 3.0,
+      "knockback_resistance": 0.2,
+      "harvest_tier": {
+        "name": "netherite",
+        "level_hint": "4",
+        "incorrect_blocks_for_tool": "minecraft:incorrect_for_netherite_tool"
+      },
+      "traits": [
+        {
+          "trait": "sgex:afloat",
+          "level": 1,
+          "conditions": []
+        },
+        {
+          "trait": "sgex:dungeon_master",
+          "level": 1,
+          "conditions": []
+        },
+        {
+          "trait": "sgex:unravel",
+          "level": 1,
+          "conditions": []
+        }
+      ],
+      "armor/helmet": 4,
+      "armor/chestplate": 8,
+      "armor/leggings": 7,
+      "armor/boots": 5,
+      "magic_armor": 12
+    },
+    "silentgear:rod": {
+      "harvest_speed": {
+        "operation": "MULTIPLY_TOTAL",
+        "value": 0.5
+      },
+      "traits": [
+        {
+          "trait": "sgex:afloat",
+          "level": 1,
+          "conditions": []
+        }
+      ]
+    },
+    "silentgear:tip": {
+      "attack_damage": {
+        "operation": "ADD",
+        "value": 1.0
+      },
+      "ranged_damage": {
+        "operation": "ADD",
+        "value": 1.0
+      },
+      "traits": [
+        {
+          "trait": "sgex:unravel",
+          "level": 1,
+          "conditions": []
+        }
+      ]
+    },
+    "silentgear:lining": {
+      "armor_durability": {
+        "operation": "ADD",
+        "value": 8.0
+      },
+      "traits": [
+        {
+          "trait": "sgex:afloat",
+          "level": 1,
+          "conditions": []
+        },
+        {
+          "trait": "sgex:dungeon_master",
+          "level": 1,
+          "conditions": []
+        }
+      ]
+    }
+  }
+}

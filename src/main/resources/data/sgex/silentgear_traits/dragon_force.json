@@ -1,0 +1,21 @@
+{
+  "conditions": [
+    {
+      "type": "silentgear:gear_type",
+      "gear_type": "silentgear:tool"
+    }
+  ],
+  "description": {
+    "translate": "trait.sgex.dragon_force.desc"
+  },
+  "effects": [
+    {
+      "type": "sgex:material_effect",
+      "effect": "sgex:dragon_force"
+    }
+  ],
+  "max_level": 4,
+  "name": {
+    "translate": "trait.sgex.dragon_force"
+  }
+}

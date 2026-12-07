@@ -1,0 +1,21 @@
+{
+  "conditions": [
+    {
+      "type": "silentgear:gear_type",
+      "gear_type": "silentgear:tool"
+    }
+  ],
+  "description": {
+    "translate": "trait.sgex.skullfire.desc"
+  },
+  "effects": [
+    {
+      "type": "sgex:material_effect",
+      "effect": "sgex:skullfire"
+    }
+  ],
+  "max_level": 1,
+  "name": {
+    "translate": "trait.sgex.skullfire"
+  }
+}

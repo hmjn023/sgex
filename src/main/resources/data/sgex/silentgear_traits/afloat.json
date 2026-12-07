@@ -1,0 +1,16 @@
+{
+  "conditions": [],
+  "description": {
+    "translate": "trait.sgex.afloat.desc"
+  },
+  "effects": [
+    {
+      "type": "sgex:material_effect",
+      "effect": "sgex:afloat"
+    }
+  ],
+  "max_level": 1,
+  "name": {
+    "translate": "trait.sgex.afloat"
+  }
+}

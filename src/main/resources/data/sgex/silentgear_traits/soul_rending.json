@@ -1,0 +1,21 @@
+{
+  "conditions": [
+    {
+      "type": "silentgear:gear_type",
+      "gear_type": "silentgear:tool"
+    }
+  ],
+  "description": {
+    "translate": "trait.sgex.soul_rending.desc"
+  },
+  "effects": [
+    {
+      "type": "sgex:material_effect",
+      "effect": "sgex:soul_rending"
+    }
+  ],
+  "max_level": 3,
+  "name": {
+    "translate": "trait.sgex.soul_rending"
+  }
+}

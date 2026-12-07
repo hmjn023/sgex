@@ -1,0 +1,112 @@
+{
+  "type": "silentgear:simple",
+  "parent": "silentgear:empty",
+  "crafting": {
+    "can_salvage": true,
+    "categories": [
+      "metal",
+      "endgame"
+    ],
+    "gear_type_blacklist": [],
+    "ingredient": {
+      "tag": "c:ingots/neutronium"
+    },
+    "part_substitutes": {}
+  },
+  "display": {
+    "color": "#FF6E727C",
+    "main_texture_type": "HIGH_CONTRAST",
+    "name": {
+      "translate": "material.sgex.neutron"
+    },
+    "name_prefix": ""
+  },
+  "properties": {
+    "silentgear:main": {
+      "armor_durability": 120.0,
+      "armor": 34.0,
+      "armor/helmet": 5.0,
+      "armor/chestplate": 12.0,
+      "armor/leggings": 10.0,
+      "armor/boots": 7.0,
+      "armor_toughness": 10.0,
+      "knockback_resistance": 1.0,
+      "enchantment_value": 20.0,
+      "rarity": 135.0,
+      "charging_value": 1.2,
+      "magic_armor": 17.0,
+      "traits": [
+        {
+          "trait": "sgex:condensing",
+          "level": 1,
+          "conditions": []
+        },
+        {
+          "trait": "sgex:dense",
+          "level": 1,
+          "conditions": []
+        }
+      ]
+    },
+    "silentgear:coating": {
+      "armor_durability": {
+        "operation": "ADD",
+        "value": 60.0
+      },
+      "armor": {
+        "operation": "ADD",
+        "value": 4.0
+      },
+      "armor_toughness": {
+        "operation": "ADD",
+        "value": 4.0
+      },
+      "knockback_resistance": {
+        "operation": "ADD",
+        "value": 0.5
+      },
+      "traits": [
+        {
+          "trait": "sgex:condensing",
+          "level": 1,
+          "conditions": []
+        },
+        {
+          "trait": "sgex:dense",
+          "level": 1,
+          "conditions": []
+        }
+      ]
+    },
+    "silentgear:lining": {
+      "armor_durability": {
+        "operation": "ADD",
+        "value": 40.0
+      },
+      "armor": {
+        "operation": "ADD",
+        "value": 2.0
+      },
+      "armor_toughness": {
+        "operation": "ADD",
+        "value": 2.0
+      },
+      "knockback_resistance": {
+        "operation": "ADD",
+        "value": 0.25
+      },
+      "traits": [
+        {
+          "trait": "sgex:condensing",
+          "level": 1,
+          "conditions": []
+        },
+        {
+          "trait": "sgex:dense",
+          "level": 1,
+          "conditions": []
+        }
+      ]
+    }
+  }
+}

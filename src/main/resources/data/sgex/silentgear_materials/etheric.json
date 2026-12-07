@@ -1,0 +1,123 @@
+{
+  "type": "silentgear:simple",
+  "parent": "silentgear:empty",
+  "crafting": {
+    "can_salvage": true,
+    "categories": [
+      "metal",
+      "endgame"
+    ],
+    "gear_type_blacklist": [],
+    "ingredient": {
+      "item": "sgex:etheric_ingot"
+    },
+    "part_substitutes": {
+      "silentgear:rod": {
+        "tag": "c:rods/etheric"
+      }
+    }
+  },
+  "display": {
+    "color": "#FF5CE6C8",
+    "main_texture_type": "HIGH_CONTRAST",
+    "name": {
+      "translate": "material.sgex.etheric"
+    },
+    "name_prefix": ""
+  },
+  "properties": {
+    "silentgear:main": {
+      "durability": 2900,
+      "harvest_speed": 9.5,
+      "attack_damage": 8.5,
+      "attack_speed": 0.2,
+      "magic_damage": 6.0,
+      "ranged_damage": 4.0,
+      "projectile_speed": 0.2,
+      "enchantment_value": 24,
+      "rarity": 120,
+      "charging_value": 1.4,
+      "armor_durability": 54,
+      "armor": 26,
+      "armor_toughness": 3.5,
+      "knockback_resistance": 0.2,
+      "harvest_tier": {
+        "name": "netherite",
+        "level_hint": "4",
+        "incorrect_blocks_for_tool": "minecraft:incorrect_for_netherite_tool"
+      },
+      "traits": [
+        {
+          "trait": "sgex:sassy",
+          "level": 1,
+          "conditions": []
+        },
+        {
+          "trait": "sgex:deflection",
+          "level": 1,
+          "conditions": []
+        }
+      ],
+      "armor/helmet": 4,
+      "armor/chestplate": 9,
+      "armor/leggings": 8,
+      "armor/boots": 5,
+      "magic_armor": 13
+    },
+    "silentgear:rod": {
+      "durability": {
+        "operation": "MULTIPLY_TOTAL",
+        "value": -0.45
+      },
+      "attack_damage": {
+        "operation": "MULTIPLY_TOTAL",
+        "value": 0.35
+      },
+      "attack_speed": {
+        "operation": "MULTIPLY_TOTAL",
+        "value": 0.25
+      },
+      "traits": [
+        {
+          "trait": "sgex:sassy",
+          "level": 1,
+          "conditions": []
+        }
+      ]
+    },
+    "silentgear:tip": {
+      "durability": {
+        "operation": "ADD",
+        "value": 350.0
+      },
+      "attack_damage": {
+        "operation": "ADD",
+        "value": 1.0
+      },
+      "traits": [
+        {
+          "trait": "sgex:deflection",
+          "level": 1,
+          "conditions": []
+        }
+      ]
+    },
+    "silentgear:coating": {
+      "armor_toughness": {
+        "operation": "ADD",
+        "value": 1.0
+      },
+      "knockback_resistance": {
+        "operation": "ADD",
+        "value": 0.1
+      },
+      "traits": [
+        {
+          "trait": "sgex:sassy",
+          "level": 1,
+          "conditions": []
+        }
+      ]
+    }
+  }
+}

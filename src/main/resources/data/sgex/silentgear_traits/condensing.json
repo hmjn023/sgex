@@ -1,0 +1,21 @@
+{
+  "conditions": [
+    {
+      "type": "silentgear:gear_type",
+      "gear_type": "silentgear:armor"
+    }
+  ],
+  "description": {
+    "translate": "trait.sgex.condensing.desc"
+  },
+  "effects": [
+    {
+      "type": "sgex:material_effect",
+      "effect": "sgex:condensing"
+    }
+  ],
+  "max_level": 1,
+  "name": {
+    "translate": "trait.sgex.condensing"
+  }
+}

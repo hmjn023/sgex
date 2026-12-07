@@ -1,0 +1,16 @@
+{
+  "conditions": [],
+  "description": {
+    "translate": "trait.sgex.sassy.desc"
+  },
+  "effects": [
+    {
+      "type": "sgex:material_effect",
+      "effect": "sgex:sassy"
+    }
+  ],
+  "max_level": 1,
+  "name": {
+    "translate": "trait.sgex.sassy"
+  }
+}

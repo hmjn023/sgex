@@ -1,0 +1,16 @@
+{
+  "conditions": [],
+  "description": {
+    "translate": "trait.sgex.lacerating.desc"
+  },
+  "effects": [
+    {
+      "type": "sgex:material_effect",
+      "effect": "sgex:lacerating"
+    }
+  ],
+  "max_level": 3,
+  "name": {
+    "translate": "trait.sgex.lacerating"
+  }
+}

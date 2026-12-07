@@ -1,0 +1,124 @@
+{
+  "type": "silentgear:simple",
+  "parent": "silentgear:empty",
+  "crafting": {
+    "can_salvage": true,
+    "categories": [
+      "gem",
+      "endgame"
+    ],
+    "gear_type_blacklist": [],
+    "ingredient": {
+      "tag": "c:gems/wyvern"
+    },
+    "part_substitutes": {
+      "silentgear:rod": {
+        "tag": "c:rods/wyvern"
+      }
+    }
+  },
+  "display": {
+    "color": "#FF9B26B6",
+    "main_texture_type": "HIGH_CONTRAST",
+    "name": {
+      "translate": "material.sgex.wyvern"
+    },
+    "name_prefix": ""
+  },
+  "properties": {
+    "silentgear:main": {
+      "durability": 2000,
+      "harvest_speed": 10.5,
+      "attack_damage": 6.5,
+      "attack_speed": 0.1,
+      "magic_damage": 4.5,
+      "ranged_damage": 3.0,
+      "projectile_speed": 0.15,
+      "enchantment_value": 25,
+      "rarity": 115,
+      "charging_value": 1.4,
+      "armor_durability": 56,
+      "armor": 26,
+      "armor_toughness": 3.5,
+      "knockback_resistance": 0.4,
+      "harvest_tier": {
+        "name": "netherite",
+        "level_hint": "4",
+        "incorrect_blocks_for_tool": "minecraft:incorrect_for_netherite_tool"
+      },
+      "traits": [
+        {
+          "trait": "sgex:soul_rending",
+          "level": 1,
+          "conditions": []
+        },
+        {
+          "trait": "sgex:dragon_force",
+          "level": 2,
+          "conditions": []
+        },
+        {
+          "trait": "sgex:lacerating",
+          "level": 1,
+          "conditions": []
+        }
+      ],
+      "armor/helmet": 4,
+      "armor/chestplate": 9,
+      "armor/leggings": 8,
+      "armor/boots": 5,
+      "magic_armor": 13
+    },
+    "silentgear:rod": {
+      "durability": {
+        "operation": "ADD",
+        "value": 200.0
+      },
+      "attack_damage": {
+        "operation": "ADD",
+        "value": 0.5
+      },
+      "traits": [
+        {
+          "trait": "sgex:dragon_force",
+          "level": 2,
+          "conditions": []
+        }
+      ]
+    },
+    "silentgear:tip": {
+      "durability": {
+        "operation": "ADD",
+        "value": 240.0
+      },
+      "attack_damage": {
+        "operation": "ADD",
+        "value": 1.0
+      },
+      "magic_damage": {
+        "operation": "ADD",
+        "value": 1.0
+      },
+      "traits": [
+        {
+          "trait": "sgex:lacerating",
+          "level": 2,
+          "conditions": []
+        }
+      ]
+    },
+    "silentgear:setting": {
+      "charging_value": {
+        "operation": "ADD",
+        "value": 0.6000000000000001
+      },
+      "traits": [
+        {
+          "trait": "sgex:soul_rending",
+          "level": 2,
+          "conditions": []
+        }
+      ]
+    }
+  }
+}

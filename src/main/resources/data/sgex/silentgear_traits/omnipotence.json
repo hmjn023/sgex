@@ -1,0 +1,21 @@
+{
+  "conditions": [
+    {
+      "type": "silentgear:gear_type",
+      "gear_type": "silentgear:tool"
+    }
+  ],
+  "description": {
+    "translate": "trait.sgex.omnipotence.desc"
+  },
+  "effects": [
+    {
+      "type": "sgex:material_effect",
+      "effect": "sgex:omnipotence"
+    }
+  ],
+  "max_level": 1,
+  "name": {
+    "translate": "trait.sgex.omnipotence"
+  }
+}

@@ -1,0 +1,141 @@
+{
+  "type": "silentgear:simple",
+  "parent": "silentgear:empty",
+  "crafting": {
+    "can_salvage": true,
+    "categories": [
+      "metal",
+      "endgame"
+    ],
+    "gear_type_blacklist": [],
+    "ingredient": {
+      "item": "sgex:astral_ingot"
+    },
+    "part_substitutes": {
+      "silentgear:rod": {
+        "tag": "c:rods/astral"
+      }
+    }
+  },
+  "display": {
+    "color": "#FF4A78D6",
+    "main_texture_type": "HIGH_CONTRAST",
+    "name": {
+      "translate": "material.sgex.astral"
+    },
+    "name_prefix": ""
+  },
+  "properties": {
+    "silentgear:main": {
+      "durability": 1400,
+      "harvest_speed": 8.5,
+      "attack_damage": 4.5,
+      "attack_speed": 0.1,
+      "magic_damage": 8.0,
+      "ranged_damage": 2.5,
+      "projectile_speed": 0.25,
+      "enchantment_value": 28,
+      "rarity": 105,
+      "charging_value": 2.2,
+      "armor_durability": 30,
+      "armor": 18,
+      "armor_toughness": 1.5,
+      "knockback_resistance": 0.0,
+      "harvest_tier": {
+        "name": "diamond",
+        "level_hint": "3",
+        "incorrect_blocks_for_tool": "minecraft:incorrect_for_diamond_tool"
+      },
+      "traits": [
+        {
+          "trait": "sgex:telescope",
+          "level": 1,
+          "conditions": []
+        },
+        {
+          "trait": "sgex:planetarium",
+          "level": 1,
+          "conditions": []
+        }
+      ],
+      "armor/helmet": 3,
+      "armor/chestplate": 6,
+      "armor/leggings": 5,
+      "armor/boots": 4,
+      "magic_armor": 9
+    },
+    "silentgear:rod": {
+      "projectile_speed": {
+        "operation": "MULTIPLY_TOTAL",
+        "value": 0.25
+      },
+      "charging_value": {
+        "operation": "ADD",
+        "value": 0.5
+      },
+      "traits": [
+        {
+          "trait": "sgex:telescope",
+          "level": 1,
+          "conditions": []
+        }
+      ]
+    },
+    "silentgear:coating": {
+      "charging_value": {
+        "operation": "ADD",
+        "value": 0.5
+      },
+      "magic_damage": {
+        "operation": "ADD",
+        "value": 1.0
+      },
+      "traits": [
+        {
+          "trait": "sgex:telescope",
+          "level": 1,
+          "conditions": []
+        }
+      ]
+    },
+    "silentgear:setting": {
+      "charging_value": {
+        "operation": "ADD",
+        "value": 1.0
+      },
+      "magic_damage": {
+        "operation": "ADD",
+        "value": 1.0
+      },
+      "traits": [
+        {
+          "trait": "sgex:telescope",
+          "level": 1,
+          "conditions": []
+        },
+        {
+          "trait": "sgex:planetarium",
+          "level": 1,
+          "conditions": []
+        }
+      ]
+    },
+    "silentgear:lining": {
+      "charging_value": {
+        "operation": "ADD",
+        "value": 0.5
+      },
+      "armor_toughness": {
+        "operation": "ADD",
+        "value": 0.5
+      },
+      "traits": [
+        {
+          "trait": "sgex:telescope",
+          "level": 1,
+          "conditions": []
+        }
+      ]
+    }
+  }
+}

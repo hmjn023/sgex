@@ -1,0 +1,108 @@
+{
+  "type": "silentgear:simple",
+  "parent": "silentgear:empty",
+  "crafting": {
+    "can_salvage": true,
+    "categories": [
+      "metal",
+      "endgame"
+    ],
+    "gear_type_blacklist": [],
+    "ingredient": {
+      "tag": "c:ingots/blazing"
+    },
+    "part_substitutes": {}
+  },
+  "display": {
+    "color": "#FFFF6B35",
+    "main_texture_type": "HIGH_CONTRAST",
+    "name": {
+      "translate": "material.sgex.blazing"
+    },
+    "name_prefix": ""
+  },
+  "properties": {
+    "silentgear:main": {
+      "durability": 2800,
+      "harvest_speed": 10.5,
+      "attack_damage": 6.5,
+      "attack_speed": 0.1,
+      "magic_damage": 4.0,
+      "ranged_damage": 3.0,
+      "projectile_speed": 0.1,
+      "enchantment_value": 22,
+      "rarity": 110,
+      "charging_value": 1.3,
+      "armor_durability": 52,
+      "armor": 24,
+      "armor_toughness": 3.0,
+      "knockback_resistance": 0.2,
+      "harvest_tier": {
+        "name": "diamond",
+        "level_hint": "3",
+        "incorrect_blocks_for_tool": "minecraft:incorrect_for_diamond_tool"
+      },
+      "traits": [
+        {
+          "trait": "sgex:skullfire",
+          "level": 1,
+          "conditions": []
+        },
+        {
+          "trait": "sgex:blazing_flame",
+          "level": 1,
+          "conditions": []
+        },
+        {
+          "trait": "sgex:blazing_fortune",
+          "level": 1,
+          "conditions": []
+        }
+      ],
+      "armor/helmet": 4,
+      "armor/chestplate": 8,
+      "armor/leggings": 7,
+      "armor/boots": 5,
+      "magic_armor": 12
+    },
+    "silentgear:rod": {
+      "attack_damage": {
+        "operation": "ADD",
+        "value": 0.5
+      },
+      "traits": [
+        {
+          "trait": "sgex:blazing_flame",
+          "level": 1,
+          "conditions": []
+        }
+      ]
+    },
+    "silentgear:tip": {
+      "attack_damage": {
+        "operation": "ADD",
+        "value": 1.0
+      },
+      "traits": [
+        {
+          "trait": "sgex:skullfire",
+          "level": 1,
+          "conditions": []
+        }
+      ]
+    },
+    "silentgear:coating": {
+      "armor_toughness": {
+        "operation": "ADD",
+        "value": 0.5
+      },
+      "traits": [
+        {
+          "trait": "sgex:blazing_flame",
+          "level": 1,
+          "conditions": []
+        }
+      ]
+    }
+  }
+}

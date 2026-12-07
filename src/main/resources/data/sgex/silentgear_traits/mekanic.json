@@ -1,0 +1,16 @@
+{
+  "conditions": [],
+  "description": {
+    "translate": "trait.sgex.mekanic.desc"
+  },
+  "effects": [
+    {
+      "type": "sgex:material_effect",
+      "effect": "sgex:mekanic"
+    }
+  ],
+  "max_level": 1,
+  "name": {
+    "translate": "trait.sgex.mekanic"
+  }
+}
