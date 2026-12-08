@@ -169,3 +169,18 @@
   - Productive Metalworks 導入時は Foundry 合金・カタリスト鋳造を、未導入時は鍛冶台・Metal Alloyer のフォールバックレシピを自動表示。
 - **Productive Metalworks** *(任意連携)*:
   - 導入時のみ `molten_reconstruction_core`・独自溶融合金の Foundry レシピおよび Casting Table でのカタリスト鋳造を有効化。未導入でも全アイテム・装備が SGear 単体導線で入手可能。
+
+---
+
+## 16. Fantasy Ending（Fantasy Construct 要素統合・ローカル 1.21.1 ポート連携）
+
+- **対象 Mod**: ローカル `fantasy_ending`（1.21.1 NeoForge 独自ポート）への完全任意連携。
+- **3 段階マテリアル（兼任型・自由配合対応）**:
+  - `dream_shadow`（夢影の金属 / Tier 5）：`Dream Shadow` トレイト（Dream Shadow 追加ダメージ＋7 連撃衝撃波＋防具時の衰弱・凍結・落下耐性＆微再生）。
+  - `star_particle`（星粒子 / Tier 5〜6）：`Starlight Resonance` トレイト（高 `magic_damage` / `charging_value`＋`fantasy_spell_power` / 回避率ボーナス、`Revival Spellbook` とも好相性）。
+  - `fantasy_ending`（夢幻終焉インゴット / Tier 6+）：`FantasyEnding Damage` (Lv2) / `Fade Power` (Lv1) / `Runic Shield` / `Last Stand` / `Fantasy Ending Aegis` を標準搭載。
+- **4 種の汎用 Core（任意 SGear 装備へ移植・重ね掛け可能）**:
+  - **`FantasyEnding Damage Core`（最大 Lv5、素材合算上限 Lv7）**：攻撃命中時に `EntityActuallyHurt` 経由で `causeDeathFeDamage` の `[fantasy]` 直接ダメージを追撃＋`fantasy_ending_damage` 属性加算。
+  - **`Fade Power Core`（最大 Lv5、素材合算上限 Lv7）**：攻撃命中時に `EntityASMUtil.addDelta` で敵の最大体力を直接削減。
+  - **`Runic Shield Core`（防具各部位・1〜4 部位段階発動）**：部位数に応じて `FE_SHIELD_EC` の耐性（32→64→96→128）・貫通軽減・CD が強化され、4 部位で `healthDelta` 自動回復と低 HP 時投射物無効化を解放。
+  - **`Last Stand Core`（防具各部位・1〜4 部位段階発動）**：経験値消費による死亡キャンセル＋`healthDelta` リセット。1〜3 部位は段階 CD（20s→10s→4s）付きで発動し、4 部位で CD なし＋有害デバフ浄化の完全不屈になる。

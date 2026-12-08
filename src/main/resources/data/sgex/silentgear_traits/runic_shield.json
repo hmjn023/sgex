@@ -1,0 +1,21 @@
+{
+  "conditions": [
+    {
+      "type": "silentgear:gear_type",
+      "gear_type": "silentgear:armor"
+    }
+  ],
+  "description": {
+    "translate": "trait.sgex.runic_shield.desc"
+  },
+  "effects": [
+    {
+      "type": "sgex:material_effect",
+      "effect": "sgex:runic_shield"
+    }
+  ],
+  "max_level": 1,
+  "name": {
+    "translate": "trait.sgex.runic_shield"
+  }
+}

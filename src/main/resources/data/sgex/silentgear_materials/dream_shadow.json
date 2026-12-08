@@ -1,0 +1,127 @@
+{
+  "type": "silentgear:simple",
+  "parent": "silentgear:empty",
+  "crafting": {
+    "can_salvage": true,
+    "categories": [
+      "metal",
+      "endgame"
+    ],
+    "gear_type_blacklist": [],
+    "ingredient": {
+      "tag": "sgex:fantasy_ending/dream_shadow"
+    },
+    "part_substitutes": {}
+  },
+  "display": {
+    "color": "#FF4B3D8F",
+    "main_texture_type": "HIGH_CONTRAST",
+    "name": {
+      "translate": "material.sgex.dream_shadow"
+    },
+    "name_prefix": ""
+  },
+  "properties": {
+    "silentgear:main": {
+      "durability": 3400,
+      "harvest_speed": 14.0,
+      "attack_damage": 8.5,
+      "attack_speed": 0.25,
+      "magic_damage": 7.0,
+      "ranged_damage": 4.5,
+      "projectile_speed": 0.3,
+      "enchantment_value": 25,
+      "rarity": 135,
+      "charging_value": 1.5,
+      "armor_durability": 62.0,
+      "armor": 28.0,
+      "armor_toughness": 4.5,
+      "knockback_resistance": 0.4,
+      "harvest_tier": {
+        "name": "dream_shadow",
+        "level_hint": "5",
+        "incorrect_blocks_for_tool": "minecraft:incorrect_for_netherite_tool"
+      },
+      "traits": [
+        {
+          "trait": "sgex:dream_shadow",
+          "level": 1,
+          "conditions": []
+        }
+      ],
+      "armor/helmet": 4,
+      "armor/chestplate": 10,
+      "armor/leggings": 9,
+      "armor/boots": 5,
+      "magic_armor": 14
+    },
+    "silentgear:rod": {
+      "durability": {
+        "operation": "MULTIPLY_TOTAL",
+        "value": 1.2
+      },
+      "attack_damage": {
+        "operation": "MULTIPLY_TOTAL",
+        "value": 1.25
+      },
+      "attack_speed": {
+        "operation": "ADD",
+        "value": 0.15
+      },
+      "traits": [
+        {
+          "trait": "sgex:dream_shadow",
+          "level": 1,
+          "conditions": []
+        }
+      ]
+    },
+    "silentgear:tip": {
+      "durability": {
+        "operation": "ADD",
+        "value": 500.0
+      },
+      "harvest_speed": {
+        "operation": "ADD",
+        "value": 3.0
+      },
+      "attack_damage": {
+        "operation": "ADD",
+        "value": 2.5
+      },
+      "traits": [
+        {
+          "trait": "sgex:dream_shadow",
+          "level": 1,
+          "conditions": []
+        }
+      ]
+    },
+    "silentgear:coating": {
+      "armor_durability": {
+        "operation": "MULTIPLY_TOTAL",
+        "value": 1.25
+      },
+      "traits": [
+        {
+          "trait": "sgex:dream_shadow",
+          "level": 1,
+          "conditions": []
+        }
+      ]
+    },
+    "silentgear:lining": {
+      "magic_armor": {
+        "operation": "ADD",
+        "value": 4.0
+      },
+      "traits": [
+        {
+          "trait": "sgex:dream_shadow",
+          "level": 1,
+          "conditions": []
+        }
+      ]
+    }
+  }
+}

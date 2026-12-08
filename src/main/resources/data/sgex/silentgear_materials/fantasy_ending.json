@@ -1,0 +1,168 @@
+{
+  "type": "silentgear:simple",
+  "parent": "silentgear:empty",
+  "crafting": {
+    "can_salvage": true,
+    "categories": [
+      "metal",
+      "endgame"
+    ],
+    "gear_type_blacklist": [],
+    "ingredient": {
+      "tag": "sgex:fantasy_ending/fantasy_ending"
+    },
+    "part_substitutes": {}
+  },
+  "display": {
+    "color": "#FFE57CFF",
+    "main_texture_type": "HIGH_CONTRAST",
+    "name": {
+      "translate": "material.sgex.fantasy_ending"
+    },
+    "name_prefix": ""
+  },
+  "properties": {
+    "silentgear:main": {
+      "durability": 9999,
+      "harvest_speed": 64.0,
+      "attack_damage": 24.0,
+      "attack_speed": 0.6,
+      "magic_damage": 20.0,
+      "ranged_damage": 14.0,
+      "projectile_speed": 0.75,
+      "enchantment_value": 50,
+      "rarity": 230,
+      "charging_value": 2.8,
+      "armor_durability": 240.0,
+      "armor": 56.0,
+      "armor_toughness": 12.0,
+      "knockback_resistance": 1.0,
+      "harvest_tier": {
+        "name": "fantasy_ending",
+        "level_hint": "6+",
+        "incorrect_blocks_for_tool": "minecraft:incorrect_for_netherite_tool"
+      },
+      "traits": [
+        {
+          "trait": "sgex:fantasy_ending_damage",
+          "level": 2,
+          "conditions": []
+        },
+        {
+          "trait": "sgex:fade_power",
+          "level": 1,
+          "conditions": []
+        },
+        {
+          "trait": "sgex:runic_shield",
+          "level": 1,
+          "conditions": []
+        },
+        {
+          "trait": "sgex:last_stand",
+          "level": 1,
+          "conditions": []
+        },
+        {
+          "trait": "sgex:fantasy_ending_armor",
+          "level": 1,
+          "conditions": []
+        }
+      ],
+      "armor/helmet": 10,
+      "armor/chestplate": 18,
+      "armor/leggings": 16,
+      "armor/boots": 12,
+      "magic_armor": 28
+    },
+    "silentgear:rod": {
+      "durability": {
+        "operation": "MULTIPLY_TOTAL",
+        "value": 2.0
+      },
+      "harvest_speed": {
+        "operation": "MULTIPLY_TOTAL",
+        "value": 2.0
+      },
+      "attack_damage": {
+        "operation": "MULTIPLY_TOTAL",
+        "value": 1.8
+      },
+      "attack_speed": {
+        "operation": "ADD",
+        "value": 0.4
+      },
+      "traits": [
+        {
+          "trait": "sgex:fantasy_ending_damage",
+          "level": 1,
+          "conditions": []
+        }
+      ]
+    },
+    "silentgear:tip": {
+      "durability": {
+        "operation": "ADD",
+        "value": 1200.0
+      },
+      "harvest_speed": {
+        "operation": "ADD",
+        "value": 12.0
+      },
+      "attack_damage": {
+        "operation": "ADD",
+        "value": 8.0
+      },
+      "traits": [
+        {
+          "trait": "sgex:fade_power",
+          "level": 1,
+          "conditions": []
+        }
+      ]
+    },
+    "silentgear:coating": {
+      "armor_durability": {
+        "operation": "MULTIPLY_TOTAL",
+        "value": 2.0
+      },
+      "traits": [
+        {
+          "trait": "sgex:runic_shield",
+          "level": 1,
+          "conditions": []
+        }
+      ]
+    },
+    "silentgear:setting": {
+      "magic_damage": {
+        "operation": "ADD",
+        "value": 6.0
+      },
+      "charging_value": {
+        "operation": "ADD",
+        "value": 1.0
+      },
+      "traits": [
+        {
+          "trait": "sgex:fantasy_ending_damage",
+          "level": 1,
+          "conditions": []
+        }
+      ]
+    },
+    "silentgear:lining": {
+      "magic_armor": {
+        "operation": "ADD",
+        "value": 10.0
+      },
+      "traits": [
+        {
+          "trait": "sgex:last_stand",
+          "level": 1,
+          "conditions": []
+        }
+      ]
+    }
+  }
+}

@@ -79,6 +79,11 @@ public final class SGEXCoreDefinitions {
         add(map, "infernal_core", "infernal", 1, 1, true, true, false, SGEXCoreDefinitions::isChestplate);
         add(map, "gravity_core", "gravity", 1, 1, true, true, false, SGEXCoreDefinitions::isLeggings);
         add(map, "hurricane_core", "hurricane", 1, 1, true, true, false, SGEXCoreDefinitions::isBoots);
+        add(map, "fantasy_ending_damage_core", "fantasy_ending_damage", 1, 5, true, true, false,
+                SGEXCoreDefinitions::isNonArmorGear);
+        add(map, "fade_power_core", "fade_power", 1, 5, true, true, false, SGEXCoreDefinitions::isNonArmorGear);
+        add(map, "runic_shield_core", "runic_shield", 1, 1, true, true, false, SGEXCoreDefinitions::isArmor);
+        add(map, "last_stand_core", "last_stand", 1, 1, true, true, false, SGEXCoreDefinitions::isArmor);
 
         definitions = Map.copyOf(map);
     }
@@ -198,6 +203,10 @@ public final class SGEXCoreDefinitions {
 
     private static boolean isHarvestToolOrWeapon(ItemStack stack) {
         return matches(stack, GearTypes.HARVEST_TOOL) || matches(stack, GearTypes.TOOL) || isMeleeWeapon(stack);
+    }
+
+    private static boolean isNonArmorGear(ItemStack stack) {
+        return isGear(stack) && !isArmor(stack);
     }
 
     private static ResourceLocation id(String path) {

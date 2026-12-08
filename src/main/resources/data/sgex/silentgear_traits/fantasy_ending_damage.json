@@ -1,0 +1,21 @@
+{
+  "conditions": [
+    {
+      "type": "silentgear:gear_type",
+      "gear_type": "silentgear:tool"
+    }
+  ],
+  "description": {
+    "translate": "trait.sgex.fantasy_ending_damage.desc"
+  },
+  "effects": [
+    {
+      "type": "sgex:material_effect",
+      "effect": "sgex:fantasy_ending_damage"
+    }
+  ],
+  "max_level": 5,
+  "name": {
+    "translate": "trait.sgex.fantasy_ending_damage"
+  }
+}

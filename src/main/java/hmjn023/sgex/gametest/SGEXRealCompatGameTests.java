@@ -96,6 +96,16 @@ public final class SGEXRealCompatGameTests {
         helper.succeed();
     }
 
+    @GameTest(template = "empty", timeoutTicks = 100)
+    public static void realFantasyEndingIntegration(GameTestHelper helper) {
+        if (!ModList.get().isLoaded("fantasy_ending")) {
+            helper.succeed();
+            return;
+        }
+        invokeCheck(helper, "hmjn023.sgex.gametest.RealFantasyEndingCompatChecks", "run");
+        helper.succeed();
+    }
+
     private static void invokeCheck(GameTestHelper helper, String className) {
         invokeCheck(helper, className, "run");
     }

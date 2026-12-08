@@ -100,6 +100,11 @@ dependencies {
     compileOnly "curse.maven:placebo-283644:9153039"
     compileOnly "curse.maven:mekanism-weapons-929829:8951656"
 
+    def localFantasyEndingJars = fileTree(dir: '../fantasy_ending/build/libs', include: ['fantasy_ending-*.jar'])
+    if (!localFantasyEndingJars.isEmpty()) {
+        compileOnly localFantasyEndingJars
+    }
+
     if (project.hasProperty('withCompatRuntime')) {
         runtimeOnly "mekanism:Mekanism:1.21.1-10.7.19.85"
         runtimeOnly "curse.maven:draconic-evolution-223565:8797042"
@@ -114,6 +119,14 @@ dependencies {
         runtimeOnly "curse.maven:apothic-attributes-898963:8502288"
         runtimeOnly "curse.maven:apothic-enchanting-1063926:9095862"
         runtimeOnly "curse.maven:apotheosis-313970:8993983"
+    }
+
+    if (project.hasProperty('withFantasyEndingRuntime') && !localFantasyEndingJars.isEmpty()) {
+        runtimeOnly localFantasyEndingJars
+        runtimeOnly "top.theillusivec4.curios:curios-neoforge:9.6.0+1.21.1"
+        runtimeOnly "curse.maven:geckolib-388172:7415496"
+        runtimeOnly "curse.maven:irons-spells-n-spellbooks-855414:7605616"
+        runtimeOnly "curse.maven:playeranimator-658587:6024462"
     }
 }
 

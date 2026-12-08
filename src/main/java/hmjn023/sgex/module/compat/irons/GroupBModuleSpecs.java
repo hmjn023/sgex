@@ -17,7 +17,8 @@ public final class GroupBModuleSpecs {
             spec("computercraft", "computercraft", null, "cctweaked.CCTweakedModule"),
             spec("jei", "jei", Dist.CLIENT, "jei.JEIModule"),
             spec("productivemetalworks", "productivemetalworks", null,
-                    "productivemetalworks.ProductiveMetalworksModule")
+                    "productivemetalworks.ProductiveMetalworksModule"),
+            spec("fantasy_ending", "fantasy_ending", null, "fantasyending.FantasyEndingModule")
     );
 
     private GroupBModuleSpecs() {

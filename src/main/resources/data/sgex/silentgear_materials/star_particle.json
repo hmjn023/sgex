@@ -1,0 +1,118 @@
+{
+  "type": "silentgear:simple",
+  "parent": "silentgear:empty",
+  "crafting": {
+    "can_salvage": true,
+    "categories": [
+      "gem",
+      "metal",
+      "endgame"
+    ],
+    "gear_type_blacklist": [],
+    "ingredient": {
+      "tag": "sgex:fantasy_ending/star_particle"
+    },
+    "part_substitutes": {}
+  },
+  "display": {
+    "color": "#FF7CE8FF",
+    "main_texture_type": "HIGH_CONTRAST",
+    "name": {
+      "translate": "material.sgex.star_particle"
+    },
+    "name_prefix": ""
+  },
+  "properties": {
+    "silentgear:main": {
+      "durability": 5200,
+      "harvest_speed": 18.0,
+      "attack_damage": 10.5,
+      "attack_speed": 0.3,
+      "magic_damage": 14.0,
+      "ranged_damage": 6.5,
+      "projectile_speed": 0.45,
+      "enchantment_value": 34,
+      "rarity": 165,
+      "charging_value": 2.5,
+      "armor_durability": 88.0,
+      "armor": 34.0,
+      "armor_toughness": 6.5,
+      "knockback_resistance": 0.8,
+      "harvest_tier": {
+        "name": "star_particle",
+        "level_hint": "6",
+        "incorrect_blocks_for_tool": "minecraft:incorrect_for_netherite_tool"
+      },
+      "traits": [
+        {
+          "trait": "sgex:starlight_resonance",
+          "level": 1,
+          "conditions": []
+        }
+      ],
+      "armor/helmet": 6,
+      "armor/chestplate": 11,
+      "armor/leggings": 10,
+      "armor/boots": 7,
+      "magic_armor": 22
+    },
+    "silentgear:rod": {
+      "durability": {
+        "operation": "MULTIPLY_TOTAL",
+        "value": 1.35
+      },
+      "magic_damage": {
+        "operation": "MULTIPLY_TOTAL",
+        "value": 1.35
+      },
+      "attack_speed": {
+        "operation": "ADD",
+        "value": 0.2
+      }
+    },
+    "silentgear:tip": {
+      "durability": {
+        "operation": "ADD",
+        "value": 750.0
+      },
+      "harvest_speed": {
+        "operation": "ADD",
+        "value": 4.0
+      },
+      "magic_damage": {
+        "operation": "ADD",
+        "value": 4.5
+      }
+    },
+    "silentgear:setting": {
+      "magic_damage": {
+        "operation": "ADD",
+        "value": 4.0
+      },
+      "charging_value": {
+        "operation": "ADD",
+        "value": 0.8
+      },
+      "traits": [
+        {
+          "trait": "sgex:starlight_resonance",
+          "level": 1,
+          "conditions": []
+        }
+      ]
+    },
+    "silentgear:lining": {
+      "magic_armor": {
+        "operation": "ADD",
+        "value": 6.0
+      },
+      "traits": [
+        {
+          "trait": "sgex:starlight_resonance",
+          "level": 1,
+          "conditions": []
+        }
+      ]
+    }
+  }
+}

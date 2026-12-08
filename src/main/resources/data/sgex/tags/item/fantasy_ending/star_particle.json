@@ -1,0 +1,9 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "fantasy_ending:star_particle",
+      "required": false
+    }
+  ]
+}

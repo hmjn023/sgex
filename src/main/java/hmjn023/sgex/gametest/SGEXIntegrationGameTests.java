@@ -14,6 +14,7 @@ import hmjn023.sgex.module.compat.curios.CuriosModule;
 import hmjn023.sgex.module.compat.curios.HomingGearProjectile;
 import hmjn023.sgex.module.compat.curios.ResonanceGauntletItem;
 import hmjn023.sgex.module.compat.draconicevolution.DraconicEvolutionModule;
+import hmjn023.sgex.module.compat.fantasyending.FantasyEndingModule;
 import hmjn023.sgex.module.compat.irons.IronsSpellbookModule;
 import hmjn023.sgex.module.compat.mekanism.MekaEdgeItem;
 import hmjn023.sgex.module.compat.mekanism.MekanismModule;
@@ -519,6 +520,65 @@ public final class SGEXIntegrationGameTests {
         }
         helper.assertTrue(zombie.getHealth() < hpBefore || !zombie.isAlive(),
                 "HomingGearProjectile hit should damage Zombie using stored SGear sword");
+
+        helper.succeed();
+    }
+
+    /** 9. Fantasy Ending / Fantasy Construct: staged Runic Shield, Last Stand, FE Damage & Fade Power */
+    @GameTest(template = "empty", timeoutTicks = 100)
+    public static void fantasyEndingProfilesAndCores(GameTestHelper helper) {
+        var shield1 = FantasyEndingModule.runicShieldProfile(1, 128.0D);
+        var shield4 = FantasyEndingModule.runicShieldProfile(4, 128.0D);
+        helper.assertTrue(shield1.active() && shield1.damageResistance() == 32.0F && !shield1.restoresHealthDelta(),
+                "1-piece Runic Shield should grant 32 resistance without delta restore");
+        helper.assertTrue(shield4.active() && shield4.damageResistance() == 128.0F && shield4.restoresHealthDelta(),
+                "4-piece Runic Shield should grant 128 resistance with delta restore");
+
+        var stand1 = FantasyEndingModule.lastStandProfile(1);
+        var stand4 = FantasyEndingModule.lastStandProfile(4);
+        helper.assertTrue(stand1.active() && stand1.cooldownTicks() == 400 && !stand1.cleanseDebuffs(),
+                "1-piece Last Stand should activate with 20s cooldown");
+        helper.assertTrue(stand4.active() && stand4.cooldownTicks() == 0 && stand4.cleanseDebuffs(),
+                "4-piece Last Stand should activate with no cooldown and debuff cleanse");
+
+        float feDmg = FantasyEndingModule.computeFantasyEndingDamage(3, 20.0F, 1000.0F, 1.0F, 1.0D);
+        float fadeDelta = FantasyEndingModule.computeFadePowerDelta(3, 20.0F, 1000.0F, 1.0F, 1.0D);
+        helper.assertTrue(feDmg > 25.0F, "FantasyEnding Damage should scale with level and target HP, got: " + feDmg);
+        helper.assertTrue(fadeDelta > 15.0F, "Fade Power should scale with level and target HP, got: " + fadeDelta);
+
+        if (ModList.get().isLoaded("fantasy_ending")) {
+            ItemStack sword = buildSword("fantasy_ending");
+            helper.assertTrue(FantasyEndingModule.effectiveFantasyEndingDamageLevel(sword) >= 2,
+                    "Fantasy Ending sword should have innate FantasyEnding Damage trait");
+            helper.assertTrue(FantasyEndingModule.effectiveFadePowerLevel(sword) >= 1,
+                    "Fantasy Ending sword should have innate Fade Power trait");
+
+            ItemStack upgraded = CoreHelper.installCore(
+                    sword,
+                    new ItemStack(FantasyEndingModule.FANTASY_ENDING_DAMAGE_CORE.get()),
+                    CoreInstallMode.PROGRESSION
+            ).orElseThrow();
+            helper.assertTrue(
+                    FantasyEndingModule.effectiveFantasyEndingDamageLevel(upgraded)
+                            > FantasyEndingModule.effectiveFantasyEndingDamageLevel(sword),
+                    "Installing FantasyEnding Damage Core should stack with innate material trait"
+            );
+
+            ItemStack armor = CoreHelper.installCore(
+                    buildChestplate("etheric"),
+                    new ItemStack(FantasyEndingModule.RUNIC_SHIELD_CORE.get()),
+                    CoreInstallMode.PROGRESSION
+            ).orElseThrow();
+            armor = CoreHelper.installCore(
+                    armor,
+                    new ItemStack(FantasyEndingModule.LAST_STAND_CORE.get()),
+                    CoreInstallMode.PROGRESSION
+            ).orElseThrow();
+            helper.assertTrue(FantasyEndingModule.hasRunicShield(armor),
+                    "Runic Shield Core should enable Runic Shield on any SGear armor");
+            helper.assertTrue(FantasyEndingModule.hasLastStand(armor),
+                    "Last Stand Core should enable Last Stand on any SGear armor");
+        }
 
         helper.succeed();
     }

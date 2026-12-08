@@ -29,6 +29,10 @@ public final class SGEXConfig {
     public static final ModConfigSpec.IntValue GAUNTLET_REMAIN_TICKS;
     public static final ModConfigSpec.ConfigValue<List<? extends String>> GLOVE_DROP_BLACKLIST;
     public static final ModConfigSpec.BooleanValue GLOVE_DROP_BLACKLIST_AS_WHITELIST;
+    public static final ModConfigSpec.DoubleValue FANTASY_ENDING_DAMAGE_MULTIPLIER;
+    public static final ModConfigSpec.DoubleValue FADE_POWER_MULTIPLIER;
+    public static final ModConfigSpec.DoubleValue RUNIC_SHIELD_MAX_RESISTANCE;
+    public static final ModConfigSpec.BooleanValue LAST_STAND_ENABLED;
 
     public static final ModConfigSpec.BooleanValue USE_SHADER;
     public static final ModConfigSpec.BooleanValue USE_ARMOR_MODEL;
@@ -129,6 +133,21 @@ public final class SGEXConfig {
         GLOVE_DROP_BLACKLIST_AS_WHITELIST = common
                 .comment("Treat gloveDropBlacklist as an allow list instead of a block list.")
                 .define("gloveDropBlacklistAsWhitelist", false);
+        common.pop();
+
+        common.push("fantasy_ending");
+        FANTASY_ENDING_DAMAGE_MULTIPLIER = common
+                .comment("Damage multiplier applied to SGEX FantasyEnding Damage attacks.")
+                .defineInRange("fantasyEndingDamageMultiplier", 1.0, 0.0, 100.0);
+        FADE_POWER_MULTIPLIER = common
+                .comment("Max-health reduction multiplier applied to SGEX Fade Power attacks.")
+                .defineInRange("fadePowerMultiplier", 1.0, 0.0, 100.0);
+        RUNIC_SHIELD_MAX_RESISTANCE = common
+                .comment("Maximum damage resistance granted by a 4-piece SGEX Runic Shield set.")
+                .defineInRange("runicShieldMaxResistance", 128.0, 0.0, 10000.0);
+        LAST_STAND_ENABLED = common
+                .comment("Allow SGEX Last Stand to cancel lethal damage by consuming experience.")
+                .define("lastStandEnabled", true);
         common.pop();
 
         COMMON_SPEC = common.build();

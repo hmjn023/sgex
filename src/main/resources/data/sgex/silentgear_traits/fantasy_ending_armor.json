@@ -1,0 +1,21 @@
+{
+  "conditions": [
+    {
+      "type": "silentgear:gear_type",
+      "gear_type": "silentgear:armor"
+    }
+  ],
+  "description": {
+    "translate": "trait.sgex.fantasy_ending_armor.desc"
+  },
+  "effects": [
+    {
+      "type": "sgex:material_effect",
+      "effect": "sgex:fantasy_ending_armor"
+    }
+  ],
+  "max_level": 3,
+  "name": {
+    "translate": "trait.sgex.fantasy_ending_armor"
+  }
+}

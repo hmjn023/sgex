@@ -1,0 +1,21 @@
+{
+  "conditions": [
+    {
+      "type": "silentgear:gear_type",
+      "gear_type": "silentgear:tool"
+    }
+  ],
+  "description": {
+    "translate": "trait.sgex.fade_power.desc"
+  },
+  "effects": [
+    {
+      "type": "sgex:material_effect",
+      "effect": "sgex:fade_power"
+    }
+  ],
+  "max_level": 5,
+  "name": {
+    "translate": "trait.sgex.fade_power"
+  }
+}

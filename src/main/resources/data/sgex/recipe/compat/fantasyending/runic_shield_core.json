@@ -1,0 +1,33 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "fantasy_ending"
+    }
+  ],
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "SOS",
+    "RCR",
+    "SOS"
+  ],
+  "key": {
+    "S": {
+      "item": "fantasy_ending:star_particle"
+    },
+    "O": {
+      "item": "fantasy_ending:fantasy_upgrade_orb"
+    },
+    "R": {
+      "item": "fantasy_ending:fantasy_rune"
+    },
+    "C": {
+      "item": "sgex:reconstruction_core"
+    }
+  },
+  "result": {
+    "id": "sgex:runic_shield_core",
+    "count": 1
+  }
+}

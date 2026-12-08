@@ -1,0 +1,16 @@
+{
+  "conditions": [],
+  "description": {
+    "translate": "trait.sgex.starlight_resonance.desc"
+  },
+  "effects": [
+    {
+      "type": "sgex:material_effect",
+      "effect": "sgex:starlight_resonance"
+    }
+  ],
+  "max_level": 3,
+  "name": {
+    "translate": "trait.sgex.starlight_resonance"
+  }
+}
