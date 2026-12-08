@@ -7,6 +7,7 @@ import com.brandon3055.brandonscore.inventory.PlayerSlot;
 import com.brandon3055.draconicevolution.api.DataComponentAccessor;
 import com.brandon3055.draconicevolution.api.capability.DECapabilities;
 import com.brandon3055.draconicevolution.api.capability.ModuleHost;
+import com.brandon3055.draconicevolution.api.config.DecimalProperty;
 import com.brandon3055.draconicevolution.api.modules.ModuleCategory;
 import com.brandon3055.draconicevolution.api.modules.ModuleTypes;
 import com.brandon3055.draconicevolution.api.modules.data.DamageData;
@@ -163,6 +164,11 @@ final class DraconicEvolutionApiBridge {
                 ModuleCfg.removeInvalidModules,
                 categories
         );
+        if (gearType.matches(GearTypes.HARVEST_TOOL.get()) || gearType.matches(GearTypes.TOOL.get())) {
+            host.addPropertyBuilder(props -> props.add(
+                    new DecimalProperty("mining_speed", 1.0D).range(0.0D, 1.0D)
+            ));
+        }
         host.updateDataAccess(DataComponentAccessor.itemStack(stack));
         return host;
     }

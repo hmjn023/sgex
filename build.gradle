@@ -93,6 +93,12 @@ dependencies {
     compileOnly "cc.tweaked:cc-tweaked-1.21.1-forge-api:1.113.1"
     compileOnly "curse.maven:botania-revived-1725641:9144042"
     compileOnly "curse.maven:psi-241665:8786571"
+    compileOnly "curse.maven:slashblade-resharped-1022428:9862512"
+    compileOnly "curse.maven:apotheosis-313970:8993983"
+    compileOnly "curse.maven:apothic-attributes-898963:8502288"
+    compileOnly "curse.maven:apothic-enchanting-1063926:9095862"
+    compileOnly "curse.maven:placebo-283644:9153039"
+    compileOnly "curse.maven:mekanism-weapons-929829:8951656"
 
     if (project.hasProperty('withCompatRuntime')) {
         runtimeOnly "mekanism:Mekanism:1.21.1-10.7.19.85"
@@ -103,6 +109,11 @@ dependencies {
         runtimeOnly "mezz.jei:jei-1.21.1-neoforge:19.57.0.448"
         runtimeOnly "curse.maven:projecte-226410:6611984"
         runtimeOnly "cc.tweaked:cc-tweaked-1.21.1-forge:1.113.1"
+        runtimeOnly "curse.maven:slashblade-resharped-1022428:9862512"
+        runtimeOnly "curse.maven:placebo-283644:9153039"
+        runtimeOnly "curse.maven:apothic-attributes-898963:8502288"
+        runtimeOnly "curse.maven:apothic-enchanting-1063926:9095862"
+        runtimeOnly "curse.maven:apotheosis-313970:8993983"
     }
 }
 

@@ -47,10 +47,9 @@ public final class SGEXCoreDefinitions {
         add(map, "catalyst_mekaplate_chestplate", "mekanic", 1, 1, true, true, false, SGEXCoreDefinitions::isChestplate);
         add(map, "catalyst_mekaplate_leggings", "mekanic", 1, 1, true, true, false, SGEXCoreDefinitions::isLeggings);
         add(map, "catalyst_mekaplate_boots", "mekanic", 1, 1, true, true, false, SGEXCoreDefinitions::isBoots);
-        add(map, "catalyst_mekasuit_helmet", "mekanic", 1, 1, true, true, false, SGEXCoreDefinitions::isHelmet);
-        add(map, "catalyst_mekasuit_chestplate", "mekanic", 1, 1, true, true, false, SGEXCoreDefinitions::isChestplate);
-        add(map, "catalyst_mekasuit_leggings", "mekanic", 1, 1, true, true, false, SGEXCoreDefinitions::isLeggings);
-        add(map, "catalyst_mekasuit_boots", "mekanic", 1, 1, true, true, false, SGEXCoreDefinitions::isBoots);
+        add(map, "catalyst_meka_tool", "mekanic", 1, 1, true, true, false, SGEXCoreDefinitions::isHarvestToolOrWeapon);
+        add(map, "catalyst_meka_tana", "mekanic", 1, 1, true, true, false, SGEXCoreDefinitions::isMeleeWeapon);
+        add(map, "catalyst_meka_bow", "mekanic", 1, 1, true, true, false, SGEXCoreDefinitions::isRangedWeapon);
         add(map, "overload_core", "overload", 1, 1, false, false, false, SGEXCoreDefinitions::isGear);
         add(map, "override_core", "override", 1, 1, false, false, false, SGEXCoreDefinitions::isGear);
         add(map, "reactive_core", "reactive", 1, 1, true, true, false, SGEXCoreDefinitions::isGear);
@@ -191,6 +190,14 @@ public final class SGEXCoreDefinitions {
 
     private static boolean isRangedWeapon(ItemStack stack) {
         return matches(stack, GearTypes.RANGED_WEAPON);
+    }
+
+    private static boolean isMeleeWeapon(ItemStack stack) {
+        return matches(stack, GearTypes.MELEE_WEAPON) || matches(stack, GearTypes.WEAPON);
+    }
+
+    private static boolean isHarvestToolOrWeapon(ItemStack stack) {
+        return matches(stack, GearTypes.HARVEST_TOOL) || matches(stack, GearTypes.TOOL) || isMeleeWeapon(stack);
     }
 
     private static ResourceLocation id(String path) {

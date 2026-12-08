@@ -231,53 +231,11 @@ public class FluidTransmuterBlockEntity extends BlockEntity implements MenuProvi
     }
 
     private Optional<Fluid> nextCompatibleFluid(Fluid source) {
-        if (isExcludedFluid(source)) {
-            return Optional.empty();
-        }
-
-        List<TagKey<Fluid>> tags = BuiltInRegistries.FLUID.wrapAsHolder(source).tags()
-                .filter(tag -> matchesAny(SGEXConfig.FLUID_TRANSMUTER_PATTERNS.get(), tag.location()))
-                .filter(tag -> !matchesAny(SGEXConfig.FLUID_TRANSMUTER_EXCLUDE_PATTERNS.get(), tag.location()))
-                .sorted(Comparator.comparing(TagKey::location))
-                .toList();
-        for (TagKey<Fluid> tag : tags) {
-            List<Fluid> fluids = BuiltInRegistries.FLUID.getTag(tag)
-                    .map(holders -> holders.stream()
-                            .map(Holder::value)
-                            .filter(fluid -> !isExcludedFluid(fluid))
-                            .distinct()
-                            .sorted(Comparator.comparing(BuiltInRegistries.FLUID::getKey))
-                            .toList())
-                    .orElse(List.of());
-            if (fluids.size() < 2) {
-                continue;
-            }
-
-            int index = fluids.indexOf(source);
-            if (index >= 0) {
-                return Optional.of(fluids.get((index + 1) % fluids.size()));
-            }
-        }
-        return Optional.empty();
-    }
-
-    private static boolean isExcludedFluid(Fluid fluid) {
-        return !fluid.isSource(fluid.defaultFluidState())
-                || fluid == Fluids.WATER
-                || fluid == Fluids.FLOWING_WATER
-                || fluid == Fluids.LAVA
-                || fluid == Fluids.FLOWING_LAVA
-                || BuiltInRegistries.FLUID.wrapAsHolder(fluid).is(FluidTags.WATER)
-                || BuiltInRegistries.FLUID.wrapAsHolder(fluid).is(FluidTags.LAVA);
+        return FluidTransmutationResolver.nextCompatibleFluid(source);
     }
 
     private static int fluidId(FluidStack stack) {
         return stack.isEmpty() ? -1 : BuiltInRegistries.FLUID.getId(stack.getFluid());
-    }
-
-    private static boolean matchesAny(List<? extends String> prefixes, ResourceLocation tagId) {
-        String value = tagId.toString();
-        return prefixes.stream().anyMatch(value::startsWith);
     }
 
     private void markAndSync() {

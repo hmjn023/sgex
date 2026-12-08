@@ -80,6 +80,22 @@ public final class MekanicCoreItem extends Item {
         if (!modules.isEmpty()) {
             targetGear.set(GroupACompatDataComponents.MEKANISM_MODULES.get(), List.copyOf(modules));
         }
+        copyNativeMekanismComponents(sourceCatalyst, targetGear);
+    }
+
+    private static void copyNativeMekanismComponents(ItemStack source, ItemStack target) {
+        try {
+            var moduleContainer = source.get(mekanism.common.registries.MekanismDataComponents.MODULE_CONTAINER.get());
+            if (moduleContainer != null && !target.has(mekanism.common.registries.MekanismDataComponents.MODULE_CONTAINER.get())) {
+                target.set(mekanism.common.registries.MekanismDataComponents.MODULE_CONTAINER.get(), moduleContainer);
+            }
+            var attachedEnergy = source.get(mekanism.common.registries.MekanismDataComponents.ATTACHED_ENERGY.get());
+            if (attachedEnergy != null && !target.has(mekanism.common.registries.MekanismDataComponents.ATTACHED_ENERGY.get())) {
+                target.set(mekanism.common.registries.MekanismDataComponents.ATTACHED_ENERGY.get(), attachedEnergy);
+            }
+        } catch (LinkageError ignored) {
+            // Mekanism classes absent in minimal test environments.
+        }
     }
 
     @Override
@@ -107,6 +123,8 @@ public final class MekanicCoreItem extends Item {
             case LEGGINGS -> type.matches(GearTypes.LEGGINGS.get());
             case BOOTS -> type.matches(GearTypes.BOOTS.get());
             case WEAPON -> type.matches(GearTypes.WEAPON.get());
+            case TOOL -> type.matches(GearTypes.HARVEST_TOOL.get()) || type.matches(GearTypes.TOOL.get());
+            case RANGED -> type.matches(GearTypes.RANGED_WEAPON.get());
         };
     }
 

@@ -1,0 +1,16 @@
+{
+    "required": false,
+    "minVersion": "0.8",
+    "package": "hmjn023.sgex.mixin.slashblade",
+    "compatibilityLevel": "JAVA_21",
+    "plugin": "hmjn023.sgex.mixin.slashblade.SlashBladeMixinPlugin",
+    "mixins": [
+        "AttackHelperMixin",
+        "ItemSlashBladeMixin"
+    ],
+    "client": [
+        "SlashBladeTEISRMixin",
+        "LayerMainBladeMixin",
+        "FaceMixin"
+    ]
+}

@@ -28,7 +28,9 @@ public final class GroupACompatCoreItem extends Item {
         CHESTPLATE,
         LEGGINGS,
         BOOTS,
-        WEAPON
+        WEAPON,
+        TOOL,
+        RANGED
     }
 
     private final String family;
@@ -88,6 +90,8 @@ public final class GroupACompatCoreItem extends Item {
             case LEGGINGS -> type.matches(GearTypes.LEGGINGS.get());
             case BOOTS -> type.matches(GearTypes.BOOTS.get());
             case WEAPON -> type.matches(GearTypes.WEAPON.get());
+            case TOOL -> type.matches(GearTypes.HARVEST_TOOL.get()) || type.matches(GearTypes.TOOL.get());
+            case RANGED -> type.matches(GearTypes.RANGED_WEAPON.get());
         };
     }
 }

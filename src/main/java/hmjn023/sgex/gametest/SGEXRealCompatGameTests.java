@@ -76,6 +76,26 @@ public final class SGEXRealCompatGameTests {
         helper.succeed();
     }
 
+    @GameTest(template = "empty", timeoutTicks = 100)
+    public static void realSlashBladeIntegration(GameTestHelper helper) {
+        if (!ModList.get().isLoaded("slashblade")) {
+            helper.succeed();
+            return;
+        }
+        invokeCheck(helper, "hmjn023.sgex.gametest.RealSlashBladeApotheosisChecks", "runSlashBlade");
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty", timeoutTicks = 100)
+    public static void realApotheosisIntegration(GameTestHelper helper) {
+        if (!ModList.get().isLoaded("apotheosis")) {
+            helper.succeed();
+            return;
+        }
+        invokeCheck(helper, "hmjn023.sgex.gametest.RealSlashBladeApotheosisChecks", "runApotheosis");
+        helper.succeed();
+    }
+
     private static void invokeCheck(GameTestHelper helper, String className) {
         invokeCheck(helper, className, "run");
     }

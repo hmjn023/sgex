@@ -12,6 +12,15 @@ description='''${mod_description}'''
 [[mixins]]
 config="sgex.mixins.json"
 
+[[mixins]]
+config="sgex.mekanism.mixins.json"
+
+[[mixins]]
+config="sgex.slashblade.mixins.json"
+
+[[mixins]]
+config="sgex.apotheosis.mixins.json"
+
 [[dependencies.sgex]]
 modId="neoforge"
 type="required"

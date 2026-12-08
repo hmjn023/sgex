@@ -1,0 +1,9 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "sgex:mekaplate_helmet",
+      "required": false
+    }
+  ]
+}

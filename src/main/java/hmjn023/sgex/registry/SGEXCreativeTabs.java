@@ -37,6 +37,7 @@ public final class SGEXCreativeTabs {
 
                         BuiltInRegistries.ITEM.entrySet().stream()
                                 .filter(entry -> entry.getKey().location().getNamespace().equals(SGEX.MODID))
+                                .filter(entry -> !entry.getKey().location().getPath().equals("mekanic_arrow"))
                                 .sorted(java.util.Comparator.comparing(entry -> entry.getKey().location().getPath()))
                                 .map(java.util.Map.Entry::getValue)
                                 .forEach(item -> add(output, added, item));

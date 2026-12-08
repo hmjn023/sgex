@@ -1,6 +1,6 @@
 {
   "parent": "minecraft:item/generated",
   "textures": {
-    "layer0": "sgex:item/socket_core"
+    "layer0": "sgex:item/mekanic_arrow"
   }
 }

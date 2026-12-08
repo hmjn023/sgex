@@ -7,8 +7,8 @@
   "ingredients": [
     {"item": "sgex:reforged_slashblade_blueprint"},
     {"item": "sgex:catalyst_slashblade"},
-    {"item": "silentgear:crimson_steel_ingot"},
-    {"item": "silentgear:crimson_steel_ingot"},
+    {"item": "sgex:slashblade_blade"},
+    {"item": "sgex:slashblade_saya"},
     {"item": "minecraft:blaze_rod"}
   ],
   "result": {

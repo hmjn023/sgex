@@ -1,0 +1,12 @@
+{
+  "neoforge:conditions": [
+    {"type": "neoforge:mod_loaded", "modid": "productivemetalworks"},
+    {"type": "neoforge:mod_loaded", "modid": "mekanism"},
+    {"type": "neoforge:mod_loaded", "modid": "mekaweapons"}
+  ],
+  "type": "productivemetalworks:item_casting",
+  "cast": {"item": "mekaweapons:meka_bow"},
+  "consume_cast": true,
+  "fluid": {"amount": 1000, "ingredient": "sgex:molten_reconstruction_core"},
+  "result": {"id": "sgex:catalyst_meka_bow", "count": 1}
+}

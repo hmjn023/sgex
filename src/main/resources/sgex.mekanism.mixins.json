@@ -1,0 +1,16 @@
+{
+    "required": false,
+    "minVersion": "0.8",
+    "package": "hmjn023.sgex.mixin.mekanism",
+    "compatibilityLevel": "JAVA_21",
+    "plugin": "hmjn023.sgex.mixin.mekanism.MekanismMixinPlugin",
+    "mixins": [
+        "ModuleHelperMixin",
+        "GearItemMekanismMixin",
+        "GearArmorItemMekanismMixin"
+    ],
+    "client": [
+        "GuiModuleTweakerMixin",
+        "MekanismHUDMixin"
+    ]
+}

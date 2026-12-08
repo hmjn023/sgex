@@ -1,0 +1,42 @@
+package hmjn023.sgex.module.compat.slashblade;
+
+import hmjn023.sgex.config.SGEXConfig;
+import net.minecraft.client.gui.Font;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.world.item.ItemStack;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.neoforge.client.IItemDecorator;
+import net.neoforged.neoforge.client.event.EntityRenderersEvent;
+import net.neoforged.neoforge.client.event.RegisterItemDecorationsEvent;
+
+/** Registers SlashBlade client renderers and Koshirae icon decorator when SlashBlade is loaded. */
+public final class SlashBladeClientHooks {
+    private SlashBladeClientHooks() {
+    }
+
+    public static void register(IEventBus modEventBus) {
+        modEventBus.addListener(SlashBladeClientHooks::onRegisterRenderers);
+        modEventBus.addListener(SlashBladeClientHooks::onRegisterItemDecorations);
+    }
+
+    private static void onRegisterRenderers(EntityRenderersEvent.RegisterRenderers event) {
+        event.registerEntityRenderer(SlashBladeModule.SB_TOOL_ENTITY.get(), SBToolBladeItemRenderer::new);
+    }
+
+    private static void onRegisterItemDecorations(RegisterItemDecorationsEvent event) {
+        event.register(SlashBladeModule.REFORGED_SLASHBLADE.get(), new KoshiraeIconDecorator());
+    }
+
+    private static final class KoshiraeIconDecorator implements IItemDecorator {
+        @Override
+        public boolean render(GuiGraphics guiGraphics, Font font, ItemStack stack, int xOffset, int yOffset) {
+            if (!SGEXConfig.SHOW_TOOL_ICON.get() || !SlashBladeModule.hasKoshirae(stack)) {
+                return false;
+            }
+            // Gold Koshirae seal indicator at bottom-right corner
+            guiGraphics.fill(xOffset + 11, yOffset + 11, xOffset + 15, yOffset + 15, 0xCC1A1200);
+            guiGraphics.fill(xOffset + 12, yOffset + 12, xOffset + 14, yOffset + 14, 0xFFFFD166);
+            return false;
+        }
+    }
+}

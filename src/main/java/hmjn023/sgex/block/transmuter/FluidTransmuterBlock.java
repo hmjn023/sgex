@@ -3,7 +3,9 @@ package hmjn023.sgex.block.transmuter;
 import com.mojang.serialization.MapCodec;
 import hmjn023.sgex.block.entity.SGEXBlockEntities;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.ItemInteractionResult;
 import net.minecraft.world.MenuProvider;
@@ -118,6 +120,17 @@ public class FluidTransmuterBlock extends BaseEntityBlock {
                 SGEXBlockEntities.FLUID_TRANSMUTER.get(),
                 FluidTransmuterBlockEntity::serverTick
         );
+    }
+
+    @Override
+    public void animateTick(BlockState state, Level level, BlockPos pos, RandomSource random) {
+        if (!state.getValue(ACTIVE)) {
+            return;
+        }
+        double x = pos.getX() + 0.2D + random.nextDouble() * 0.6D;
+        double y = pos.getY() + 1.02D;
+        double z = pos.getZ() + 0.2D + random.nextDouble() * 0.6D;
+        level.addParticle(ParticleTypes.SOUL_FIRE_FLAME, x, y, z, 0.0D, 0.02D, 0.0D);
     }
 
     @Override

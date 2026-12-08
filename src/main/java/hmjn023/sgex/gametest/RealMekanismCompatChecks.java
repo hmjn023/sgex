@@ -71,11 +71,15 @@ public final class RealMekanismCompatChecks {
         helper.assertTrue(IModuleHelper.INSTANCE.isEnabled(mekaEdge, MekanismModules.ENERGY_UNIT),
                 "ENERGY_UNIT must be enabled on MekaEdge");
 
-        // 3. SGear Chestplate with mekanic_core: IModuleContainer
+        // 3. Plain SGear Chestplate without mekanic_core must be gated by ModuleHelperMixin
         MaterialInstance mainMat = MaterialInstance.of(DataResource.material(
                 ResourceLocation.fromNamespaceAndPath(SGEX.MODID, "mekanic_crystal")));
         PartInstance mainPart = PartInstance.from(GearItemSets.CHESTPLATE.mainPart().create(mainMat));
         ItemStack sgearChest = GearItemSets.CHESTPLATE.gearItem().construct(List.of(mainPart));
+        helper.assertTrue(IModuleHelper.INSTANCE.getModuleContainer(sgearChest) == null,
+                "Plain SGear chestplate without mekanic_core must not expose a Mekanism IModuleContainer");
+
+        // 4. SGear Chestplate with mekanic_core: IModuleContainer
         sgearChest = CoreHelper.installCore(
                 sgearChest,
                 new ItemStack(MekanismModule.MEKANIC_CORE.get()),
@@ -91,6 +95,38 @@ public final class RealMekanismCompatChecks {
             helper.assertTrue(IModuleHelper.INSTANCE.isEnabled(sgearChest, MekanismModules.ENERGY_UNIT),
                     "ENERGY_UNIT must be enabled on mekanic_core SGear chestplate");
         }
+
+        // 5. Meka-Tool: IModuleContainer + ENERGY_UNIT
+        ItemStack mekaTool = new ItemStack(MekanismModule.MEKA_TOOL.get());
+        helper.assertTrue(IModuleHelper.INSTANCE.isModuleContainer(mekaTool),
+                "Meka-Tool must be a Mekanism module container");
+        IModuleContainer toolContainer = IModuleHelper.INSTANCE.getModuleContainer(mekaTool);
+        helper.assertTrue(toolContainer instanceof ModuleContainer,
+                "Meka-Tool must return a ModuleContainer");
+        int toolAdded = ((ModuleContainer) toolContainer).addModule(registries, mekaTool, MekanismModules.ENERGY_UNIT, 1);
+        helper.assertTrue(toolAdded > 0, "ENERGY_UNIT should be installable into Meka-Tool");
+
+        // 6. GearItem / GearArmorItem Mekanism Mixin & Chemical capability verification
+        helper.assertTrue(sgearChest.getItem() instanceof mekanism.common.content.gear.IRadialModuleContainerItem,
+                "GearItem must implement IRadialModuleContainerItem via GearItemMekanismMixin");
+        helper.assertTrue(sgearChest.getItem() instanceof mekanism.common.item.interfaces.IJetpackItem,
+                "GearArmorItem must implement IJetpackItem via GearArmorItemMekanismMixin");
+        helper.assertTrue(mekanism.common.capabilities.Capabilities.CHEMICAL.getCapability(sgearChest) != null,
+                "mekanic_core SGear chestplate must expose Mekanism chemical capability for jetpack hydrogen");
+
+        // 7. Mekanic Energy Arrow & Bow Catalyst verification
+        PartInstance bowPart = PartInstance.from(GearItemSets.BOW.mainPart().create(mainMat));
+        ItemStack sgearBow = GearItemSets.BOW.gearItem().construct(List.of(bowPart));
+        sgearBow = CoreHelper.installCore(
+                sgearBow,
+                new ItemStack(MekanismModule.CATALYST_MEKA_BOW.get()),
+                CoreInstallMode.PROGRESSION
+        ).orElseThrow();
+        helper.assertTrue(IModuleHelper.INSTANCE.getModuleContainer(sgearBow) != null,
+                "SGear bow with catalyst_meka_bow must expose Mekanism IModuleContainer");
+        ItemStack arrowStack = new ItemStack(MekanismModule.MEKANIC_ARROW.get());
+        helper.assertTrue(arrowStack.getItem() instanceof hmjn023.sgex.module.compat.mekanism.MekanicArrowItem,
+                "MEKANIC_ARROW must be registered as MekanicArrowItem");
 
         helper.succeed();
     }

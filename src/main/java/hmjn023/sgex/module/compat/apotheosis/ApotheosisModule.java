@@ -1,20 +1,27 @@
 package hmjn023.sgex.module.compat.apotheosis;
 
+import dev.shadowsoffire.apotheosis.affix.AffixHelper;
+import dev.shadowsoffire.apothic_enchanting.asm.EnchHooks;
 import hmjn023.sgex.SGEX;
 import hmjn023.sgex.config.SGEXConfig;
 import hmjn023.sgex.module.SGEXModule;
 import hmjn023.sgex.module.compat.mekanism.GroupACompatCoreItem;
 import hmjn023.sgex.module.compat.mekanism.GroupACompatDataComponents;
 import hmjn023.sgex.util.CoreHelper;
+import net.minecraft.ChatFormatting;
 import net.minecraft.core.Holder;
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.EnchantedBookItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.item.enchantment.ItemEnchantments;
 import net.neoforged.bus.api.IEventBus;
+import net.neoforged.fml.ModList;
 import net.neoforged.neoforge.event.AnvilUpdateEvent;
+import net.neoforged.neoforge.event.entity.player.ItemTooltipEvent;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
@@ -28,12 +35,25 @@ public final class ApotheosisModule implements SGEXModule {
         GroupACompatDataComponents.register(modEventBus);
         ITEMS.register(modEventBus);
         neoForgeEventBus.addListener(ApotheosisModule::onAnvilUpdate);
+        neoForgeEventBus.addListener(ApotheosisModule::onItemTooltip);
     }
 
     private static DeferredHolder<Item, Item> core(String id, String family) {
         return ITEMS.register(id, () -> new GroupACompatCoreItem(
                 new Item.Properties(), family, 1, GroupACompatCoreItem.Target.ANY
         ));
+    }
+
+    private static int resolveMaxLevel(Holder<Enchantment> enchantment) {
+        int vanillaMax = enchantment.value().getMaxLevel();
+        if (ModList.get().isLoaded("apothic_enchanting")) {
+            try {
+                return Math.max(vanillaMax, EnchHooks.getMaxLevel(enchantment.value()));
+            } catch (LinkageError ignored) {
+                return vanillaMax;
+            }
+        }
+        return vanillaMax;
     }
 
     private static void onAnvilUpdate(AnvilUpdateEvent event) {
@@ -78,9 +98,9 @@ public final class ApotheosisModule implements SGEXModule {
             if (override) {
                 newLevel = Math.min(overrideLimit, oldLevel + bookLevel);
             } else {
-                int vanillaMax = enchantment.value().getMaxLevel();
+                int maxLevel = resolveMaxLevel(enchantment);
                 int combined = oldLevel == bookLevel ? oldLevel + 1 : Math.max(oldLevel, bookLevel);
-                newLevel = Math.min(vanillaMax, combined);
+                newLevel = Math.min(maxLevel, combined);
             }
             if (newLevel > oldLevel) {
                 merged.set(enchantment, newLevel);
@@ -96,7 +116,34 @@ public final class ApotheosisModule implements SGEXModule {
         event.setMaterialCost(1);
     }
 
-    private static net.minecraft.resources.ResourceLocation id(String path) {
-        return net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("sgex", path);
+    private static void onItemTooltip(ItemTooltipEvent event) {
+        ItemStack stack = event.getItemStack();
+        if (!CoreHelper.isSilentGearItem(stack) || !ModList.get().isLoaded("apotheosis")) {
+            return;
+        }
+        try {
+            if (!AffixHelper.hasAffixes(stack)) {
+                return;
+            }
+            ItemEnchantments base = stack.getOrDefault(DataComponents.ENCHANTMENTS, ItemEnchantments.EMPTY);
+            for (var entry : base.entrySet()) {
+                Holder<Enchantment> ench = entry.getKey();
+                int storedLevel = entry.getIntValue();
+                int effectiveLevel = stack.getEnchantmentLevel(ench);
+                if (effectiveLevel > storedLevel) {
+                    int bonus = effectiveLevel - storedLevel;
+                    event.getToolTip().add(Component.empty()
+                            .append(ench.value().description().copy())
+                            .append(Component.literal(" (" + storedLevel + " + " + bonus + ")"))
+                            .withStyle(ChatFormatting.LIGHT_PURPLE));
+                }
+            }
+        } catch (LinkageError ignored) {
+            // Apotheosis runtime absent in unit tests.
+        }
+    }
+
+    private static ResourceLocation id(String path) {
+        return ResourceLocation.fromNamespaceAndPath("sgex", path);
     }
 }

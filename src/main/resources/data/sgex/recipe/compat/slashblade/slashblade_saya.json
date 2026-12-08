@@ -1,0 +1,21 @@
+{
+  "neoforge:conditions": [
+    {"type": "neoforge:mod_loaded", "modid": "slashblade"}
+  ],
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "  L",
+    " W ",
+    "I  "
+  ],
+  "key": {
+    "L": {"item": "minecraft:leather"},
+    "W": {"tag": "minecraft:planks"},
+    "I": {"item": "silentgear:crimson_steel_ingot"}
+  },
+  "result": {
+    "id": "sgex:slashblade_saya",
+    "count": 1
+  }
+}

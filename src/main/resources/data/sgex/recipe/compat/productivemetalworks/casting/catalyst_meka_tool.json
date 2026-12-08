@@ -7,5 +7,5 @@
   "cast": {"item": "mekanism:meka_tool"},
   "consume_cast": true,
   "fluid": {"amount": 1000, "ingredient": "sgex:molten_reconstruction_core"},
-  "result": {"id": "sgex:catalyst_meka_edge", "count": 1}
+  "result": {"id": "sgex:catalyst_meka_tool", "count": 1}
 }
