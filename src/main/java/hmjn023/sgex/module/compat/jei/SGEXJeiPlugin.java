@@ -47,6 +47,7 @@ public final class SGEXJeiPlugin implements IModPlugin {
     @Override
     public void registerCategories(IRecipeCategoryRegistration registration) {
         registration.addRecipeCategories(
+                new ExtractionCategory(registration.getJeiHelpers().getGuiHelper()),
                 new FluidTransmutationCategory(registration.getJeiHelpers().getGuiHelper())
         );
     }
@@ -54,7 +55,9 @@ public final class SGEXJeiPlugin implements IModPlugin {
     @Override
     public void registerRecipes(IRecipeRegistration registration) {
         ReconstructionExtension.registerParts(registration);
-        CoreRecipeExamples.register(registration);
+        var extractions = new ExtractionExamples();
+        new CoreRecipeExamples(extractions).register(registration);
+        registration.addRecipes(ExtractionCategory.TYPE, extractions.build());
         net.minecraft.core.registries.BuiltInRegistries.ITEM.getOptional(ResourceLocation.parse("sgex:exhausted_glove"))
                 .ifPresent(glove -> registration.addItemStackInfo(new ItemStack(glove),
                         net.minecraft.network.chat.Component.translatable("tooltip.sgex.glove_drop")));
@@ -67,6 +70,7 @@ public final class SGEXJeiPlugin implements IModPlugin {
 
     @Override
     public void registerRecipeCatalysts(IRecipeCatalystRegistration registration) {
+        registration.addRecipeCatalyst(SGEXBlocks.GEAR_WORKBENCH.get(), ExtractionCategory.TYPE);
         registration.addRecipeCatalyst(
                 SGEXBlocks.FLUID_TRANSMUTER.get(),
                 FluidTransmutationCategory.RECIPE_TYPE

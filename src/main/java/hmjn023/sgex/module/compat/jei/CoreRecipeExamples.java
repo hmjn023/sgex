@@ -32,9 +32,13 @@ import java.util.List;
 
 /** Index concrete examples of dynamic recipes, using the synchronized recipe manager as the authority. */
 final class CoreRecipeExamples {
-    private CoreRecipeExamples() {}
+    private final ExtractionExamples extractions;
 
-    static void register(IRecipeRegistration registration) {
+    CoreRecipeExamples(ExtractionExamples extractions) {
+        this.extractions = extractions;
+    }
+
+    void register(IRecipeRegistration registration) {
         var sword = gear(GearItemSets.SWORD);
         var evolved = sword;
         for (String tier : List.of("draconium", "wyvern", "draconic", "chaotic")) {
@@ -106,7 +110,7 @@ final class CoreRecipeExamples {
         }
     }
 
-    private static void emboss(IRecipeRegistration registration, ItemStack sword, ItemStack core) {
+    private void emboss(IRecipeRegistration registration, ItemStack sword, ItemStack core) {
         var level = Minecraft.getInstance().level;
         var id = ResourceLocation.parse("sgex:core/embossment_installation");
         var holder = level.getRecipeManager().byKey(id).orElse(null);
@@ -120,6 +124,7 @@ final class CoreRecipeExamples {
             if (!recipe.matches(input, level)) continue;
             var result = recipe.assemble(input, level.registryAccess());
             if (result.isEmpty()) continue;
+            if (withCore) extractions.installed(result, core);
             var ingredients = NonNullList.<Ingredient>create();
             stacks.forEach(stack -> ingredients.add(Ingredient.of(stack)));
             var display = new ShapelessRecipe("", recipe.category(), result, ingredients);
@@ -129,10 +134,10 @@ final class CoreRecipeExamples {
         }
     }
 
-    private static ItemStack gear(GearItemSet<?> set) {
+    static ItemStack gear(GearItemSet<?> set) {
         var iron = MaterialInstance.of(DataResource.material(ResourceLocation.parse("silentgear:iron")));
         var part = PartInstance.from(set.mainPart().create(iron));
-        if (set != GearItemSets.SWORD) return set.gearItem().construct(List.of(part));
+        if (set != GearItemSets.SWORD && set != GearItemSets.PICKAXE) return set.gearItem().construct(List.of(part));
         var wood = MaterialInstance.of(DataResource.material(ResourceLocation.parse("silentgear:wood")));
         return set.gearItem().construct(List.of(part, PartInstance.from(SgItems.ROD.get().create(wood))));
     }
@@ -141,7 +146,7 @@ final class CoreRecipeExamples {
         return BuiltInRegistries.ITEM.get(ResourceLocation.parse(id)).getDefaultInstance();
     }
 
-    private static ItemStack install(IRecipeRegistration registration, ItemStack base, ItemStack core) {
+    private ItemStack install(IRecipeRegistration registration, ItemStack base, ItemStack core) {
         if (base.isEmpty() || core.isEmpty()) return ItemStack.EMPTY;
         var level = Minecraft.getInstance().level;
         var manager = level.getRecipeManager();
@@ -151,6 +156,7 @@ final class CoreRecipeExamples {
                 || !recipe.matches(input, level)) return ItemStack.EMPTY;
         var result = recipe.assemble(input, level.registryAccess());
         if (result.isEmpty()) return result;
+        extractions.installed(result, core);
         result.set(DataComponents.CUSTOM_NAME, Component.translatable("tooltip.sgex.install_example",
                 base.getItem().getDescription(), core.getHoverName()));
         var path = BuiltInRegistries.ITEM.getKey(core.getItem()).getPath();

@@ -2,11 +2,13 @@ package hmjn023.sgex.module.compat.jei;
 
 import hmjn023.sgex.registry.SGEXCreativeTabs;
 import hmjn023.sgex.registry.SGEXDataComponents;
+import hmjn023.sgex.util.GearExtraction.Kind;
 import mezz.jei.api.constants.RecipeTypes;
 import mezz.jei.api.constants.VanillaTypes;
 import mezz.jei.api.recipe.RecipeIngredientRole;
 import mezz.jei.api.recipe.RecipeType;
 import mezz.jei.api.runtime.IJeiRuntime;
+import net.minecraft.client.Minecraft;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
@@ -58,7 +60,17 @@ public final class JeiVisualCheck {
         return List.copyOf(steps);
     }
 
-    public static final List<String> STEPS = Boolean.getBoolean("sgex.verifySpellbook")
+    private static List<String> extractionSteps() {
+        var steps = new java.util.ArrayList<>(List.of("gear_workbench", "workbench_uses", "workbench_tab"));
+        for (int page = 2; page <= Integer.getInteger("sgex.verifyExtractionPages", 3); page++) {
+            steps.add("workbench_page_" + page);
+        }
+        return List.copyOf(steps);
+    }
+
+    public static final List<String> STEPS = Boolean.getBoolean("sgex.verifyExtraction")
+            ? extractionSteps()
+            : Boolean.getBoolean("sgex.verifySpellbook")
             ? List.of("revival_spellbook", "catalyst_irons_spellbook", "gear_workbench")
             : Boolean.getBoolean("sgex.verifyCores") ? coreSteps()
             : java.util.stream.Stream.concat(ROUTES.stream(),
@@ -69,6 +81,10 @@ public final class JeiVisualCheck {
 
     public static void show(String path) {
         var runtime = (IJeiRuntime) JEIModule.runtime();
+        if (path.startsWith("workbench_")) {
+            showWorkbench(runtime, path);
+            return;
+        }
         var filter = runtime.getIngredientFilter();
         if (Boolean.getBoolean("sgex.verifyCores")) {
             String core = path.equals("konpaku") ? "konpaku_core" : path.substring(path.indexOf('_') + 1);
@@ -232,6 +248,78 @@ public final class JeiVisualCheck {
         if (recipes.isEmpty()) throw new IllegalStateException("Missing cast " + output);
         runtime.getRecipesGui().showRecipes(manager.getRecipeCategory(type), recipes, List.of(focus));
         LoggerFactory.getLogger("sgex").info("JEI route {} -> {}", output, type.getUid());
+    }
+
+    private static void showWorkbench(IJeiRuntime runtime, String path) {
+        var bench = visible(runtime, "gear_workbench");
+        var manager = runtime.getRecipeManager();
+        var factory = runtime.getJeiHelpers().getFocusFactory();
+        var type = ExtractionCategory.TYPE;
+        var category = manager.getRecipeCategory(type);
+        var uses = List.<mezz.jei.api.recipe.IFocus<?>>of(
+                factory.createFocus(RecipeIngredientRole.INPUT, VanillaTypes.ITEM_STACK, bench),
+                factory.createFocus(RecipeIngredientRole.CATALYST, VanillaTypes.ITEM_STACK, bench));
+        var recipes = manager.createRecipeLookup(type).limitFocus(uses).get().toList();
+        if (path.equals("workbench_uses")) {
+            runtime.getRecipesGui().show(uses);
+            if (manager.createRecipeCategoryLookup().limitFocus(uses).get()
+                    .noneMatch(c -> c.getRecipeType().equals(type)) || recipes.isEmpty()
+                    || recipes.size() != manager.createRecipeLookup(type).get().count()) {
+                throw new IllegalStateException("Incomplete Gear Workbench uses");
+            }
+            var kinds = recipes.stream().map(ExtractionCategory.Example::kind).collect(java.util.stream.Collectors
+                    .groupingBy(kind -> kind, java.util.stream.Collectors.counting()));
+            LoggerFactory.getLogger("sgex").info("JEI workbench removal counts {}", kinds);
+            if (kinds.getOrDefault(Kind.PART, 0L) < 5
+                    || !kinds.containsKey(Kind.CORE)) {
+                throw new IllegalStateException("Missing workbench examples " + kinds);
+            }
+            var group = factory.createFocusGroup(uses);
+            for (var recipe : recipes) {
+                var layout = manager.createRecipeLayoutDrawable(category, recipe, group).orElseThrow();
+                var slots = layout.getRecipeSlotsView().getSlotViews();
+                if (slots.size() != 3) throw new IllegalStateException("Missing slot " + recipe.id());
+                for (var slot : slots) {
+                    // JEI 19 unions relative background offsets with absolute slot coordinates.
+                    // Apply the 18px standard / 26px output frames around the actual 16px item.
+                    var area = ((mezz.jei.api.gui.ingredient.IRecipeSlotDrawable) slot).getRect();
+                    int margin = slot == slots.getLast() ? 5 : 1;
+                    if (area.getX() < margin || area.getY() < margin
+                            || area.getX() + area.getWidth() + margin > category.getWidth()
+                            || area.getY() + area.getHeight() + margin > category.getHeight()) {
+                        throw new IllegalStateException("Slot out of bounds " + recipe.id());
+                    }
+                }
+                var input = factory.createFocus(RecipeIngredientRole.INPUT, VanillaTypes.ITEM_STACK, recipe.input());
+                if (manager.createRecipeLookup(type).limitFocus(List.of(input)).get().noneMatch(recipe::equals)) {
+                    throw new IllegalStateException("Missing input " + recipe.id());
+                }
+                var output = factory.createFocus(RecipeIngredientRole.OUTPUT, VanillaTypes.ITEM_STACK,
+                        recipe.recovered());
+                if (manager.createRecipeLookup(type).limitFocus(List.of(output)).get().noneMatch(recipe::equals)) {
+                    throw new IllegalStateException("Missing output " + recipe.id());
+                }
+                LoggerFactory.getLogger("sgex").info("JEI workbench use {} -> {} + {}",
+                        recipe.id(), recipe.kept(), recipe.recovered());
+            }
+            return;
+        }
+        var screen = Minecraft.getInstance().screen;
+        if (screen != runtime.getRecipesGui()) throw new IllegalStateException("JEI usage screen not open");
+        if (path.equals("workbench_tab")) {
+            var categories = manager.createRecipeCategoryLookup().limitFocus(uses).get()
+                    .map(c -> c.getRecipeType().getUid()).toList();
+            var bounds = runtime.getScreenHelper().getGuiProperties(screen).orElseThrow();
+            int tab = categories.indexOf(type.getUid());
+            // JEI 19 includes the left options strip in guiLeft, before the 24px category tabs.
+            int x = bounds.guiLeft() + 24 + 11 + 24 * tab;
+            int y = bounds.guiTop() - 10;
+            LoggerFactory.getLogger("sgex").info("JEI workbench tabs {} click {},{}", categories, x, y);
+            screen.mouseClicked(x, y, 0);
+            screen.mouseReleased(x, y, 0);
+        } else if (!screen.keyPressed(org.lwjgl.glfw.GLFW.GLFW_KEY_PAGE_DOWN, 0, 0)) {
+            throw new IllegalStateException("JEI page navigation failed " + path);
+        }
     }
 
     private static ItemStack visible(IJeiRuntime runtime, String path) {

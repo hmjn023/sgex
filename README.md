@@ -101,6 +101,9 @@ Install Psionizing Radiation before adding up to five Basic CAD Sockets.
 
 ## Removing upgrades and salvaging gear
 
+In JEI, hover over the Gear Workbench and press U to see removal examples.
+Each example shows the equipped item, the gear you keep and the recovered item.
+
 Place gear in the Gear Workbench and select the core, module or optional
 part to recover. Remove upgrades one at a time before using the Silent Gear
 Salvager. Permanent SGEX upgrades can prevent salvage. Reconstructed gear
