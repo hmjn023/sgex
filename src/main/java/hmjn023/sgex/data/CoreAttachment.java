@@ -66,6 +66,14 @@ public record CoreAttachment(
         return DataResult.success(this);
     }
 
+    private static final ResourceLocation OLD_SPELLBOOK_CORE = ResourceLocation.parse("sgex:catalyst_irons_spellbook");
+    private static final ResourceLocation OLD_OVERCASTING = ResourceLocation.parse("sgex:overcasting");
+
+    /** Old saves keep the source book here until the gear is salvaged. It grants no upgrade. */
+    public boolean isRetiredOvercasting() {
+        return OLD_SPELLBOOK_CORE.equals(coreId) && OLD_OVERCASTING.equals(familyId);
+    }
+
     public boolean isValid() {
         return validate().result().isPresent();
     }

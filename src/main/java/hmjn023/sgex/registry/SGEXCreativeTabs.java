@@ -15,6 +15,10 @@ import java.util.LinkedHashSet;
 import java.util.Set;
 
 public final class SGEXCreativeTabs {
+    // Keep old registry entries loadable without advertising retired recipes.
+    public static final Set<String> RETIRED = Set.of(
+            "mekanic_core", "catalyst_meka_edge", "resonance_gauntlet_blueprint", "koshirae_core", "hidden_proud_core");
+
     public static final DeferredHolder<CreativeModeTab, CreativeModeTab> SGEX_TAB =
             SGEXRegistries.CREATIVE_TABS.register(SGEX.MODID, () -> CreativeModeTab.builder()
                     .title(Component.translatable("itemGroup.sgex.main"))
@@ -35,10 +39,12 @@ public final class SGEXCreativeTabs {
                         add(output, added, SGEXItems.ASTRAL_NUGGET.get());
                         add(output, added, SGEXBlocks.ASTRAL_BLOCK.asItem());
                         add(output, added, SGEXBlocks.FLUID_TRANSMUTER.asItem());
+                        add(output, added, SGEXBlocks.GEAR_WORKBENCH.asItem());
 
                         BuiltInRegistries.ITEM.entrySet().stream()
                                 .filter(entry -> entry.getKey().location().getNamespace().equals(SGEX.MODID))
                                 .filter(entry -> !entry.getKey().location().getPath().equals("mekanic_arrow"))
+                                .filter(entry -> !RETIRED.contains(entry.getKey().location().getPath()))
                                 .sorted(java.util.Comparator.comparing(entry -> entry.getKey().location().getPath()))
                                 .map(java.util.Map.Entry::getValue)
                                 .forEach(item -> {

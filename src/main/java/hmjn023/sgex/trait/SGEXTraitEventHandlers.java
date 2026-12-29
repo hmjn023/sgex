@@ -2,6 +2,7 @@ package hmjn023.sgex.trait;
 
 import com.brandon3055.draconicevolution.DEConfig;
 import com.brandon3055.draconicevolution.items.MobSoul;
+import hmjn023.sgex.core.AttackGear;
 import hmjn023.sgex.core.CoreEffectHandlers;
 import hmjn023.sgex.module.compat.cctweaked.CCTweakedModule;
 import hmjn023.sgex.module.compat.irons.CompatReflection;
@@ -246,7 +247,7 @@ public final class SGEXTraitEventHandlers {
         if (!(event.getSource().getEntity() instanceof Player player) || player.level().isClientSide()) {
             return;
         }
-        ItemStack weapon = player.getMainHandItem();
+        ItemStack weapon = AttackGear.weapon(event.getSource());
         if (event.isRecentlyHit() && event.getEntity() instanceof AbstractSkeleton
                 && traitLevel(weapon, "skullfire") > 0
                 && event.getDrops().stream().noneMatch(drop -> drop.getItem().is(Items.WITHER_SKELETON_SKULL))) {
@@ -296,6 +297,7 @@ public final class SGEXTraitEventHandlers {
                 || !(projectile.getOwner() instanceof LivingEntity owner)) {
             return;
         }
+        if (hmjn023.sgex.module.compat.irons.IronsSpellbookModule.isSpellProjectile(projectile)) return;
         ItemStack weapon = projectile instanceof AbstractArrow arrow ? arrow.getWeaponItem() : null;
         if (weapon == null) {
             weapon = owner.getMainHandItem();

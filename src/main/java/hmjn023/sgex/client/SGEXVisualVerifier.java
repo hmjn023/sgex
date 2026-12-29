@@ -87,16 +87,28 @@ public final class SGEXVisualVerifier {
 
         tickCounter++;
         try {
+            if (Boolean.getBoolean("sgex.verifyWorkbench")) {
+                verifyWorkbench(mc);
+                return;
+            }
             if (Boolean.getBoolean("sgex.verifyJei") && tickCounter >= 78) {
                 int elapsed = tickCounter - 78;
-                int index = elapsed / 14;
+                int interval = Boolean.getBoolean("sgex.verifyCores") ? 7 : 14;
+                int index = elapsed / interval;
                 if (index >= JeiVisualCheck.STEPS.size()) {
                     finish(mc);
                     return;
                 }
                 String path = JeiVisualCheck.STEPS.get(index);
-                if (elapsed % 14 == 0) JeiVisualCheck.show(path);
-                if (elapsed % 14 == 10) takeShot(mc, "jei_" + path + ".png");
+                if (elapsed % interval == 0) {
+                    try {
+                        JeiVisualCheck.show(path);
+                    } catch (RuntimeException failure) {
+                        org.slf4j.LoggerFactory.getLogger("sgex").error("JEI route failed: " + path, failure);
+                        mc.setScreen(null);
+                    }
+                }
+                if (elapsed % interval == interval - 3) takeShot(mc, "jei_" + path + ".png");
                 return;
             }
             if (stage == 0 && tickCounter == 40) {
@@ -203,6 +215,68 @@ public final class SGEXVisualVerifier {
             LOGGER.error("SGEX Visual Verification error at stage {}", stage, t);
             done = true;
             mc.stop();
+        }
+    }
+
+    private static int bootsBefore;
+    private static int coatingBefore;
+
+    private static void verifyWorkbench(Minecraft mc) {
+        if (tickCounter == 40) {
+            mc.options.hideGui = true;
+            mc.player.setXRot(29);
+            mc.player.setYRot(mc.player.getDirection().toYRot());
+            mc.getSingleplayerServer().execute(() -> {
+                var player = mc.getSingleplayerServer().getPlayerList().getPlayers().getFirst();
+                var level = player.serverLevel();
+                var pos = player.blockPosition().relative(player.getDirection(), 3);
+                var near = player.blockPosition().relative(player.getDirection(), 2);
+                if (level.getBlockState(near).is(SGEXBlocks.GEAR_WORKBENCH.get())) level.removeBlock(near, false);
+                level.setBlockAndUpdate(pos, SGEXBlocks.GEAR_WORKBENCH.get().defaultBlockState());
+                player.getInventory().setItem(0, new ItemStack(SGEXBlocks.GEAR_WORKBENCH.get()));
+            });
+        } else if (tickCounter == 70) {
+            takeShot(mc, "workbench_block.png");
+        } else if (tickCounter == 80) {
+            mc.options.hideGui = false;
+            mc.getSingleplayerServer().execute(() -> {
+                var player = mc.getSingleplayerServer().getPlayerList().getPlayers().getFirst();
+                var level = player.serverLevel();
+                var pos = player.blockPosition().relative(player.getDirection(), 3);
+                player.openMenu(level.getBlockState(pos).getMenuProvider(level, pos));
+                var boots = visualArmor(GearItemSets.BOOTS, "celestial_core", "eternity_core", "draconium_evolved_core");
+                var coating = net.silentchaos512.gear.setup.SgItems.COATING.get().create(
+                        MaterialInstance.of(DataResource.material("gold")));
+                net.silentchaos512.gear.util.GearData.addUpgradePart(boots, PartInstance.from(coating));
+                player.containerMenu.getSlot(0).set(boots);
+                player.containerMenu.broadcastChanges();
+            });
+        } else if (tickCounter == 105 || tickCounter == 135) {
+            if (!(mc.player.containerMenu instanceof hmjn023.sgex.menu.GearWorkbenchMenu menu)) {
+                throw new IllegalStateException("Missing workbench menu");
+            }
+            mc.gameMode.handleInventoryButtonClick(menu.containerId, tickCounter == 105
+                    ? menu.entries().size() - 1 : hmjn023.sgex.menu.GearWorkbenchMenu.EXTRACT);
+        } else if (tickCounter == 125) {
+            takeShot(mc, "workbench_select.png");
+        } else if (tickCounter == 155) {
+            takeShot(mc, "workbench_result.png");
+        } else if (tickCounter == 170) {
+            if (!mc.player.containerMenu.getSlot(1).hasItem()) throw new IllegalStateException("No recovered item");
+            var inventory = mc.player.getInventory();
+            bootsBefore = inventory.countItem(mc.player.containerMenu.getSlot(0).getItem().getItem());
+            coatingBefore = inventory.countItem(mc.player.containerMenu.getSlot(1).getItem().getItem());
+            mc.player.closeContainer();
+        } else if (tickCounter == 195) {
+            var inventory = mc.player.getInventory();
+            if (inventory.countItem(GearItemSets.BOOTS.gearItem()) != bootsBefore + 1
+                    || inventory.countItem(net.silentchaos512.gear.setup.SgItems.COATING.get()) != coatingBefore + 1) {
+                throw new IllegalStateException("Incorrect return on close");
+            }
+            LOGGER.info("Workbench close returned one pair of boots and one coating");
+            takeShot(mc, "workbench_return.png");
+        } else if (tickCounter == 210) {
+            finish(mc);
         }
     }
 
@@ -325,8 +399,9 @@ public final class SGEXVisualVerifier {
             sp.getInventory().setItem(3, sgexItem("revival_spellbook"));
             sp.getInventory().setItem(4, sgexItem("meka_edge"));
             sp.getInventory().setItem(5, sgexItem("resonance_gauntlet"));
-            sp.getInventory().setItem(6, visualArmor(GearItemSets.HELMET, "mekanic_core", "abyssal_core"));
-            sp.getInventory().setItem(7, sgexItem("mekanic_core"));
+            sp.getInventory().setItem(6,
+                    visualArmor(GearItemSets.HELMET, "catalyst_mekaplate_helmet", "abyssal_core"));
+            sp.getInventory().setItem(7, sgexItem("catalyst_mekaplate_helmet"));
             sp.getInventory().setItem(8, sgexItem("eternity_core"));
 
             // Clear any old block in front so 3rd-person camera is unobstructed, place transmuter at y - 1
@@ -347,10 +422,14 @@ public final class SGEXVisualVerifier {
             if (sp == null) {
                 return;
             }
-            sp.setItemSlot(EquipmentSlot.HEAD, visualArmor(GearItemSets.HELMET, "mekanic_core", "abyssal_core"));
-            sp.setItemSlot(EquipmentSlot.CHEST, visualArmor(GearItemSets.CHESTPLATE, "mekanic_core", "infernal_core"));
-            sp.setItemSlot(EquipmentSlot.LEGS, visualArmor(GearItemSets.LEGGINGS, "mekanic_core", "gravity_core"));
-            sp.setItemSlot(EquipmentSlot.FEET, visualArmor(GearItemSets.BOOTS, "mekanic_core", "hurricane_core"));
+            sp.setItemSlot(EquipmentSlot.HEAD,
+                    visualArmor(GearItemSets.HELMET, "catalyst_mekaplate_helmet", "abyssal_core"));
+            sp.setItemSlot(EquipmentSlot.CHEST,
+                    visualArmor(GearItemSets.CHESTPLATE, "catalyst_mekaplate_chestplate", "infernal_core"));
+            sp.setItemSlot(EquipmentSlot.LEGS,
+                    visualArmor(GearItemSets.LEGGINGS, "catalyst_mekaplate_leggings", "gravity_core"));
+            sp.setItemSlot(EquipmentSlot.FEET,
+                    visualArmor(GearItemSets.BOOTS, "catalyst_mekaplate_boots", "hurricane_core"));
             sp.getInventory().selected = 4; // meka_edge
             sp.inventoryMenu.broadcastFullState();
         });
@@ -366,7 +445,7 @@ public final class SGEXVisualVerifier {
             if (sp == null) {
                 return;
             }
-            ItemStack helm = visualArmor(GearItemSets.HELMET, "mekanic_core", "abyssal_core");
+            ItemStack helm = visualArmor(GearItemSets.HELMET, "catalyst_mekaplate_helmet", "abyssal_core");
             ItemStack chest = visualArmor(GearItemSets.CHESTPLATE);
             chest.set(SGEXDataComponents.CORES.get(),
                     new InstalledCores(List.of(core("chaotic_evolved_core", "evolved", 4))));
@@ -379,8 +458,8 @@ public final class SGEXVisualVerifier {
                     sp.getInventory().setItem(i + 4, GearItemSets.SWORD.gearItem().construct(List.of(part)));
                 }
             }
-            ItemStack legs = visualArmor(GearItemSets.LEGGINGS, "mekanic_core", "gravity_core");
-            ItemStack boots = visualArmor(GearItemSets.BOOTS, "mekanic_core", "hurricane_core");
+            ItemStack legs = visualArmor(GearItemSets.LEGGINGS, "catalyst_mekaplate_leggings", "gravity_core");
+            ItemStack boots = visualArmor(GearItemSets.BOOTS, "catalyst_mekaplate_boots", "hurricane_core");
 
             sp.setItemSlot(EquipmentSlot.HEAD, helm);
             sp.setItemSlot(EquipmentSlot.CHEST, chest);

@@ -10,13 +10,9 @@ import mods.flammpfeil.slashblade.event.handler.InputCommandEvent;
 import mods.flammpfeil.slashblade.item.ItemSlashBlade;
 import mods.flammpfeil.slashblade.item.SwordType;
 import net.minecraft.world.item.component.ItemContainerContents;
-import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.network.chat.Component;
 import hmjn023.sgex.SGEX;
 import hmjn023.sgex.config.SGEXConfig;
-import hmjn023.sgex.data.CoreAttachment;
-import hmjn023.sgex.data.CoreInstallMode;
-import hmjn023.sgex.data.InstalledCores;
 import hmjn023.sgex.module.SGEXModule;
 import hmjn023.sgex.module.SGEXModuleRegistry;
 import hmjn023.sgex.module.compat.irons.CompatReflection;
@@ -30,8 +26,6 @@ import net.minecraft.nbt.Tag;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.tags.TagKey;
-import net.minecraft.world.InteractionHand;
-import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.MobCategory;
@@ -43,7 +37,6 @@ import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.item.enchantment.ItemEnchantments;
 import net.minecraft.world.item.enchantment.Enchantments;
-import net.minecraft.world.level.Level;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.event.AnvilUpdateEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
@@ -113,9 +106,9 @@ public final class SlashBladeModule implements SGEXModule {
     public static final DeferredHolder<Item, CompoundPartItem> SLASHBLADE_SAYA = ITEMS.register("slashblade_saya",
             () -> new CompoundPartItem(PartTypes.ROD::get, new Item.Properties()));
     public static final DeferredHolder<Item, Item> CATALYST_SLASHBLADE = item("catalyst_slashblade");
-    public static final DeferredHolder<Item, Item> KONPAKU_CORE = core("konpaku_core", "konpaku");
-    public static final DeferredHolder<Item, Item> KOSHIRAE_CORE = core("koshirae_core", "koshirae");
-    public static final DeferredHolder<Item, Item> HIDDEN_PROUD_CORE = core("hidden_proud_core", "hidden_proud");
+    public static final DeferredHolder<Item, Item> KONPAKU_CORE = item("konpaku_core");
+    public static final DeferredHolder<Item, Item> KOSHIRAE_CORE = item("koshirae_core");
+    public static final DeferredHolder<Item, Item> HIDDEN_PROUD_CORE = item("hidden_proud_core");
     public static final SGEXModuleRegistry.ModuleSpec SPEC = new SGEXModuleRegistry.ModuleSpec(
             "slashblade", Set.of("slashblade"), null, SlashBladeModule.class.getName()
     );
@@ -411,101 +404,100 @@ public final class SlashBladeModule implements SGEXModule {
             return;
         }
 
-        boolean isBladeHost = left.getItem() instanceof ReforgedSlashBladeItem
-                || left.getItem() instanceof NativeReforgedSlashBladeItem;
         if (right.is(CATALYST_SLASHBLADE.get())) {
-            ItemStack output;
-            if (isBladeHost) {
-                output = applyKoshirae(left, right);
-                if (output.isEmpty()) return;
-            } else if (CoreHelper.hasCore(left, KOSHIRAE_FAMILY)) {
-                output = left.copy();
-                applyCatalystStateToBlade(right, output);
-                if (right.getOrDefault(SGEXDataComponents.SLASHBLADE_FULL_INHERIT.get(),
-                        right.has(SGEXDataComponents.CATALYST_SOURCE.get()))) {
-                    mergeEnchantments(output, right.getOrDefault(DataComponents.ENCHANTMENTS, ItemEnchantments.EMPTY));
-                }
-            } else {
-                return;
-            }
+            ItemStack output = applyKoshirae(left, right);
+            if (output.isEmpty()) return;
             event.setOutput(output);
             event.setCost(3);
             event.setMaterialCost(1);
             return;
         }
 
-        if ((isBladeHost || CoreHelper.hasCore(left, HIDDEN_PROUD_FAMILY)) && isProudSoul(right)) {
-            ItemStack output = left.copy();
-            int count = right.getCount();
-            ItemEnchantments soulEnchantments = EnchantmentHelper.getEnchantmentsForCrafting(right);
-            if (hasDisallowedEnchantment(soulEnchantments)) {
-                return;
-            }
-            int enchantability = Math.max(0, right.getItem().getEnchantmentValue());
-            int currentProud = Math.max(CompatReflection.getCustomInt(output, "slashblade", "proud_soul", 0),
-                    BladeStateAccess.of(output).map(ISlashBladeState::getProudSoulCount).orElse(0));
-            int currentRefine = getEffectiveRefine(output);
-            int newProud = (int) Math.min(Integer.MAX_VALUE,
-                    (long) currentProud + (long) Math.min(5000, enchantability * 10L) * count);
-            int refineLimit = Math.max(10, enchantability);
-            int newRefine = currentRefine < refineLimit ? Math.min(refineLimit, currentRefine + count) : currentRefine;
-            CompatReflection.setCustomInt(output, "slashblade", "proud_soul", newProud);
-            CompatReflection.setCustomInt(output, "slashblade", "refine", newRefine);
-            BladeStateAccess.of(output).ifPresent(state -> {
-                state.setProudSoulCount(newProud);
-                state.setRefine(newRefine);
-                if (newRefine > currentRefine && newRefine < 200) {
-                    state.setMaxDamage(state.getMaxDamage() + 1);
-                }
-                CustomData soulData = right.get(DataComponents.CUSTOM_DATA);
-                if (soulData != null) {
-                    CompoundTag soulTag = soulData.copyTag();
-                    if (soulTag.contains("SpecialAttackType")) {
-                        ResourceLocation sa = ResourceLocation.tryParse(soulTag.getString("SpecialAttackType"));
-                        if (sa != null) {
-                            state.setSlashArtsKey(sa);
-                        }
-                    } else if (soulTag.contains("SpecialEffectType")) {
-                        ResourceLocation effect = ResourceLocation.tryParse(soulTag.getString("SpecialEffectType"));
-                        if (effect != null) {
-                            state.addSpecialEffect(effect);
-                        }
-                    }
-                }
-            });
-            if (!soulEnchantments.isEmpty()) {
-                double chance = proudSoulEnchantChance(right);
-                ItemEnchantments.Mutable enchantments = new ItemEnchantments.Mutable(
-                        EnchantmentHelper.getEnchantmentsForCrafting(output));
-                for (var entry : soulEnchantments.entrySet()) {
-                    for (int i = 0; i < count; i++) {
-                        if (chance >= 1.0D || event.getPlayer().getRandom().nextDouble() < chance) {
-                            int current = enchantments.getLevel(entry.getKey());
-                            int incoming = entry.getIntValue();
-                            int combined = current == incoming ? current + 1 : Math.max(current, incoming);
-                            enchantments.set(entry.getKey(), Math.min(combined, entry.getKey().value().getMaxLevel()));
-                        }
-                    }
-                }
-                EnchantmentHelper.setEnchantments(output, enchantments.toImmutable());
-            }
+        if (left.is(REFORGED_SLASHBLADE.get()) && isProudSoul(right)) {
+            ItemStack output = refine(left, right, event.getPlayer().getRandom());
+            if (output.isEmpty()) return;
             event.setOutput(output);
-            event.setCost(Math.max(1, count));
-            event.setMaterialCost(count);
-            return;
+            event.setCost(Math.max(1, right.getCount()));
+            event.setMaterialCost(right.getCount());
         }
+    }
 
-        if ((isBladeHost || CoreHelper.hasCore(left, KONPAKU_FAMILY))
-                && right.getItem() instanceof EnchantedBookItem) {
-            ItemEnchantments bookEnchants = EnchantmentHelper.getEnchantmentsForCrafting(right);
-            if (!bookEnchants.isEmpty() && !hasDisallowedEnchantment(bookEnchants)) {
-                ItemStack output = left.copy();
-                mergeBladeEnchantments(output, bookEnchants);
-                event.setOutput(output);
-                event.setCost(Math.max(1, bookEnchants.size() * 2));
-                event.setMaterialCost(1);
-            }
+    public static ItemStack refine(ItemStack left, ItemStack right, net.minecraft.util.RandomSource random) {
+        if (!left.is(REFORGED_SLASHBLADE.get()) || !isProudSoul(right)) return ItemStack.EMPTY;
+        ItemStack output = left.copy();
+        int count = right.getCount();
+        ItemEnchantments soulEnchantments = EnchantmentHelper.getEnchantmentsForCrafting(right);
+        if (hasDisallowedEnchantment(soulEnchantments)) {
+            return ItemStack.EMPTY;
         }
+        int enchantability = Math.max(0, right.getItem().getEnchantmentValue());
+        int currentProud = Math.max(CompatReflection.getCustomInt(output, "slashblade", "proud_soul", 0),
+                BladeStateAccess.of(output).map(ISlashBladeState::getProudSoulCount).orElse(0));
+        int currentRefine = getEffectiveRefine(output);
+        int newProud = (int) Math.min(Integer.MAX_VALUE,
+                (long) currentProud + (long) Math.min(5000, enchantability * 10L) * count);
+        int refineLimit = Math.max(10, enchantability);
+        int newRefine = currentRefine < refineLimit ? Math.min(refineLimit, currentRefine + count) : currentRefine;
+        CompatReflection.setCustomInt(output, "slashblade", "proud_soul", newProud);
+        CompatReflection.setCustomInt(output, "slashblade", "refine", newRefine);
+        BladeStateAccess.of(output).ifPresent(state -> {
+            state.setProudSoulCount(newProud);
+            state.setRefine(newRefine);
+            if (newRefine > currentRefine && newRefine < 200) {
+                state.setMaxDamage(state.getMaxDamage() + 1);
+            }
+            CustomData soulData = right.get(DataComponents.CUSTOM_DATA);
+            if (soulData != null) {
+                CompoundTag soulTag = soulData.copyTag();
+                if (soulTag.contains("SpecialAttackType")) {
+                    ResourceLocation sa = ResourceLocation.tryParse(soulTag.getString("SpecialAttackType"));
+                    if (sa != null) {
+                        state.setSlashArtsKey(sa);
+                    }
+                } else if (soulTag.contains("SpecialEffectType")) {
+                    ResourceLocation effect = ResourceLocation.tryParse(soulTag.getString("SpecialEffectType"));
+                    if (effect != null) {
+                        state.addSpecialEffect(effect);
+                    }
+                }
+            }
+        });
+        if (!soulEnchantments.isEmpty()) {
+            double chance = proudSoulEnchantChance(right);
+            ItemEnchantments.Mutable enchantments = new ItemEnchantments.Mutable(
+                    EnchantmentHelper.getEnchantmentsForCrafting(output));
+            for (var entry : soulEnchantments.entrySet()) {
+                for (int i = 0; i < count; i++) {
+                    if (chance >= 1.0D || random.nextDouble() < chance) {
+                        int current = enchantments.getLevel(entry.getKey());
+                        int incoming = entry.getIntValue();
+                        int combined = current == incoming ? current + 1 : Math.max(current, incoming);
+                        enchantments.set(entry.getKey(), Math.min(combined, entry.getKey().value().getMaxLevel()));
+                    }
+                }
+            }
+            EnchantmentHelper.setEnchantments(output, enchantments.toImmutable());
+        }
+        return output;
+    }
+
+    public static ItemStack applyKonpaku(net.minecraft.world.item.crafting.CraftingInput input) {
+        ItemStack blade = ItemStack.EMPTY;
+        ItemStack book = ItemStack.EMPTY;
+        boolean core = false;
+        for (var stack : input.items()) {
+            if (stack.isEmpty()) continue;
+            if (stack.is(REFORGED_SLASHBLADE.get()) && blade.isEmpty()) blade = stack;
+            else if (stack.is(KONPAKU_CORE.get()) && !core) core = true;
+            else if (stack.getItem() instanceof EnchantedBookItem && book.isEmpty()) book = stack;
+            else return ItemStack.EMPTY;
+        }
+        if (blade.isEmpty() || book.isEmpty() || !core) return ItemStack.EMPTY;
+        var enchantments = EnchantmentHelper.getEnchantmentsForCrafting(book);
+        if (enchantments.isEmpty() || hasDisallowedEnchantment(enchantments)) return ItemStack.EMPTY;
+        var output = blade.copyWithCount(1);
+        mergeBladeEnchantments(output, enchantments);
+        return ItemStack.isSameItemSameComponents(output, blade) ? ItemStack.EMPTY : output;
     }
 
     public static boolean isReforgedOrSlashBladeHost(ItemStack stack) {
@@ -571,51 +563,4 @@ public final class SlashBladeModule implements SGEXModule {
         return ITEMS.register(id, () -> new Item(new Item.Properties().stacksTo(1)));
     }
 
-    private static DeferredHolder<Item, Item> core(String id, String family) {
-        return ITEMS.register(id, () -> new SlashBladeCoreItem(new Item.Properties(), family));
-    }
-
-    private static final class SlashBladeCoreItem extends Item {
-        private final String family;
-
-        private SlashBladeCoreItem(Properties properties, String family) {
-            super(properties.stacksTo(1));
-            this.family = family;
-        }
-
-        @Override
-        public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
-            ItemStack coreStack = player.getItemInHand(hand);
-            ItemStack gearStack = player.getItemInHand(hand == InteractionHand.MAIN_HAND
-                    ? InteractionHand.OFF_HAND
-                    : InteractionHand.MAIN_HAND);
-            if (!CoreHelper.isSilentGearItem(gearStack)
-                    || !((GearItem) gearStack.getItem()).getGearType().matches(GearTypes.WEAPON.get())) {
-                return InteractionResultHolder.pass(coreStack);
-            }
-            if (level.isClientSide) {
-                return InteractionResultHolder.success(coreStack);
-            }
-
-            CoreAttachment attachment = new CoreAttachment(
-                    BuiltInRegistries.ITEM.getKey(this),
-                    ResourceLocation.fromNamespaceAndPath("sgex", family),
-                    1,
-                    true,
-                    true,
-                    false,
-                    coreStack.getComponentsPatch()
-            );
-            InstalledCores installed = CoreHelper.getInstalledCores(gearStack)
-                    .with(attachment, CoreInstallMode.PROGRESSION)
-                    .orElse(null);
-            if (installed == null) {
-                return InteractionResultHolder.fail(coreStack);
-            }
-            gearStack.set(SGEXDataComponents.CORES.get(), installed);
-            coreStack.shrink(1);
-            player.getCooldowns().addCooldown(this, 5);
-            return InteractionResultHolder.sidedSuccess(coreStack, false);
-        }
-    }
 }

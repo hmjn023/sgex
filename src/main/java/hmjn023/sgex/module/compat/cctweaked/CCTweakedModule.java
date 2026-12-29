@@ -95,12 +95,15 @@ public final class CCTweakedModule implements SGEXModule {
     public static Map<String, Object> featureStates(Player player) {
         Map<String, Object> states = new LinkedHashMap<>();
         ItemStack chest = player.getItemBySlot(EquipmentSlot.CHEST);
+        var book = hmjn023.sgex.module.compat.irons.IronsSpellbookModule.equippedBook(player);
         for (String feature : MONITORED_FEATURES) {
-            boolean active = false;
+            var family = ResourceLocation.fromNamespaceAndPath("sgex", feature);
+            boolean active = !book.isEmpty() && (CoreHelper.hasCore(book, family)
+                    || CoreEffectHandlers.effectiveTraitLevel(book, feature) > 0);
             for (EquipmentSlot slot : EquipmentSlot.values()) {
                 ItemStack stack = player.getItemBySlot(slot);
                 if (CoreHelper.isSilentGearItem(stack)
-                        && (CoreHelper.hasCore(stack, ResourceLocation.fromNamespaceAndPath("sgex", feature))
+                        && (CoreHelper.hasCore(stack, family)
                         || CoreEffectHandlers.effectiveTraitLevel(stack, feature) > 0)) {
                     active = true;
                     break;

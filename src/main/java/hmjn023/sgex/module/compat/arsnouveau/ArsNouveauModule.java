@@ -16,6 +16,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.component.ItemContainerContents;
 import hmjn023.sgex.registry.SGEXDataComponents;
+import hmjn023.sgex.util.GearExtraction;
 import java.util.List;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModList;
@@ -54,6 +55,23 @@ public final class ArsNouveauModule implements SGEXModule {
 
     public static boolean isAlterative(ResourceLocation family) {
         return ALTERATIVE_FAMILY.equals(family);
+    }
+
+    public static boolean canRemove(ItemStack gear, ResourceLocation family) {
+        return !isAlterative(family) || !ModList.get().isLoaded("ars_nouveau")
+                || !ArsNouveauApiBridge.hasThreads(gear);
+    }
+
+    public static boolean hasThreads(ItemStack gear) {
+        return ModList.get().isLoaded("ars_nouveau") && ArsNouveauApiBridge.hasThreads(gear);
+    }
+
+    public static void listThreads(ItemStack gear, List<GearExtraction.Entry> entries) {
+        if (hasThreads(gear)) ArsNouveauApiBridge.listThreads(gear, entries);
+    }
+
+    public static ItemStack extractThread(ItemStack gear, int index) {
+        return hasThreads(gear) ? ArsNouveauApiBridge.extractThread(gear, index) : ItemStack.EMPTY;
     }
 
     public static void copyArmorThreads(ItemStack source, ItemStack target) {

@@ -4,6 +4,8 @@ import hmjn023.sgex.SGEX;
 import hmjn023.sgex.config.SGEXConfig;
 import hmjn023.sgex.core.CoreEffectHandlers;
 import hmjn023.sgex.util.CoreHelper;
+import hmjn023.sgex.module.compat.draconicevolution.DraconicDamageSources;
+import hmjn023.sgex.core.AttackGear;
 import net.minecraft.network.protocol.game.ClientboundSetExperiencePacket;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
@@ -203,10 +205,13 @@ final class FantasyEndingApiBridge {
             return;
         }
 
-        ItemStack weapon = resolveAttackingGear(attacker);
-        if (weapon.isEmpty()) {
-            return;
-        }
+        if (DraconicDamageSources.isExternalAttack(event.getSource())) return;
+        applyAttack(attacker, AttackGear.weapon(event.getSource()), target);
+    }
+
+    static void applyAttack(LivingEntity attacker, ItemStack weapon, LivingEntity target) {
+        if (ATTACK_GUARD.get() || attacker == target || target.level().isClientSide()
+                || !hasFantasyAttackEffect(weapon)) return;
 
         int feLevel = FantasyEndingModule.effectiveFantasyEndingDamageLevel(weapon);
         int fadeLevel = FantasyEndingModule.effectiveFadePowerLevel(weapon);
@@ -456,18 +461,6 @@ final class FantasyEndingApiBridge {
                 living.removeEffect(effect.getEffect());
             }
         }
-    }
-
-    private static ItemStack resolveAttackingGear(LivingEntity attacker) {
-        ItemStack main = attacker.getMainHandItem();
-        if (hasFantasyAttackEffect(main)) {
-            return main;
-        }
-        ItemStack off = attacker.getOffhandItem();
-        if (hasFantasyAttackEffect(off)) {
-            return off;
-        }
-        return ItemStack.EMPTY;
     }
 
     private static boolean hasFantasyAttackEffect(ItemStack stack) {

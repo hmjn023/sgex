@@ -13,6 +13,8 @@ public final class SGEXBlocks {
     public static final DeferredBlock<Block> ETHERIC_BLOCK = material("etheric_block");
     public static final DeferredBlock<Block> OD_BLOCK = material("od_block");
     public static final DeferredBlock<Block> ASTRAL_BLOCK = material("astral_block");
+    public static final DeferredBlock<GearWorkbenchBlock> GEAR_WORKBENCH =
+            SGEXRegistries.BLOCKS.register("gear_workbench", GearWorkbenchBlock::new);
     public static final DeferredBlock<FluidTransmuterBlock> FLUID_TRANSMUTER = SGEXRegistries.BLOCKS.register(
             "fluid_transmuter",
             FluidTransmuterBlock::new

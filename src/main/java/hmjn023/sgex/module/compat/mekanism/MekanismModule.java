@@ -16,6 +16,7 @@ import mekanism.common.item.gear.ItemHazmatSuitArmor;
 import mekanism.common.registries.MekanismModules;
 import mekanism.common.util.StorageUtils;
 import mekanism.common.util.UnitDisplayUtils.EnergyUnit;
+import hmjn023.sgex.core.AttackGear;
 import hmjn023.sgex.SGEX;
 import hmjn023.sgex.config.SGEXConfig;
 import hmjn023.sgex.module.SGEXModule;
@@ -473,7 +474,7 @@ public final class MekanismModule implements SGEXModule {
         }
 
         if (event.getSource().getEntity() instanceof LivingEntity attacker && isFeatureEnabled(attacker)) {
-            ItemStack weapon = attacker.getMainHandItem();
+            ItemStack weapon = AttackGear.weapon(event.getSource());
             if (!isMekaToolOrEdge(weapon) && CoreHelper.hasCore(weapon, MEKANIC_FAMILY)) {
                 IModuleContainer container = IModuleHelper.INSTANCE.getModuleContainer(weapon);
                 if (container != null) {

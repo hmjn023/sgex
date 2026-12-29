@@ -14,7 +14,10 @@ import net.neoforged.fml.ModList;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
+import java.util.List;
 import java.util.Map;
+import hmjn023.sgex.util.GearExtraction;
+import net.minecraft.resources.ResourceLocation;
 
 public final class DraconicEvolutionModule implements SGEXModule {
     private static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(SGEX.MODID);
@@ -42,6 +45,36 @@ public final class DraconicEvolutionModule implements SGEXModule {
 
     private static DeferredHolder<Item, Item> item(String id) {
         return ITEMS.register(id, () -> new Item(new Item.Properties()));
+    }
+
+    public static boolean canRemove(ItemStack gear, ResourceLocation family) {
+        if (!ModList.get().isLoaded("draconicevolution")) return true;
+        if (family.equals(ResourceLocation.parse("sgex:evolved"))) {
+            return !DraconicEvolutionApiBridge.hasModules(gear);
+        }
+        return !family.equals(ResourceLocation.parse("sgex:inject"))
+                || DraconicEvolutionApiBridge.canShrinkGrid(gear);
+    }
+
+    public static void clearEmptyHost(ItemStack gear) {
+        if (ModList.get().isLoaded("draconicevolution")) DraconicEvolutionApiBridge.clearEmptyHost(gear);
+    }
+
+    public static boolean hasModules(ItemStack gear) {
+        return ModList.get().isLoaded("draconicevolution") && DraconicEvolutionApiBridge.hasModules(gear);
+    }
+
+    public static void listModules(ItemStack gear, List<GearExtraction.Entry> entries) {
+        if (hasModules(gear)) DraconicEvolutionApiBridge.listModules(gear, entries);
+    }
+
+    public static ItemStack extractModule(ItemStack gear, int index, Player player) {
+        return hasModules(gear) ? DraconicEvolutionApiBridge.extractModule(gear, index, player) : ItemStack.EMPTY;
+    }
+
+    public static float projectileDamage(Player player, ItemStack weapon, float damage) {
+        return ModList.get().isLoaded("draconicevolution")
+                ? DraconicEvolutionApiBridge.projectileDamage(player, weapon, damage) : damage;
     }
 
     /** Dispatch an integration's completed attack without loading DE classes when DE is absent. */

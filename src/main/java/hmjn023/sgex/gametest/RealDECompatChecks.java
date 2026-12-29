@@ -18,6 +18,7 @@ import hmjn023.sgex.module.compat.draconicevolution.DraconicEvolutionModule;
 import hmjn023.sgex.module.compat.draconicevolution.DraconicDamageSources;
 import hmjn023.sgex.util.CoreHelper;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
@@ -29,6 +30,7 @@ import net.minecraft.world.damagesource.DamageType;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
+import net.minecraft.world.inventory.ClickType;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.GameType;
 import net.silentchaos512.gear.api.util.DataResource;
@@ -43,6 +45,108 @@ public final class RealDECompatChecks {
     private RealDECompatChecks() {
     }
 
+    static void verifyGridProgression(GameTestHelper helper, ItemStack gear) {
+        var player = helper.makeMockPlayer(GameType.SURVIVAL);
+        String result = BuiltInRegistries.ITEM.getKey(gear.getItem()).toString();
+        var levels = List.of(TechLevel.DRACONIUM, TechLevel.WYVERN, TechLevel.DRACONIC, TechLevel.CHAOTIC);
+        var cores = List.of(DraconicEvolutionModule.DRACONIUM_EVOLVED_CORE, DraconicEvolutionModule.WYVERN_EVOLVED_CORE,
+                DraconicEvolutionModule.DRACONIC_EVOLVED_CORE, DraconicEvolutionModule.CHAOTIC_EVOLVED_CORE);
+        int[] widths = {4, 5, 8, 10};
+        int[] heights = {3, 4, 6, 8};
+        for (int i = 0; i < levels.size(); i++) {
+            gear = SlashBladePartsGameTests.craft(helper, result, gear, new ItemStack(cores.get(i).get()));
+            var tested = gear.copy();
+            verifyGrid(helper, player, tested, levels.get(i), widths[i], heights[i], false);
+            var inject = new ItemStack(DraconicEvolutionModule.INJECT_CORE.get());
+            var expanded = SlashBladePartsGameTests.craft(helper, result, tested, inject);
+            var family = ResourceLocation.parse("sgex:inject");
+            helper.assertTrue(CoreHelper.removeCore(expanded.copy(), family).isPresent(),
+                    "An empty expansion column must be removable");
+            verifyGrid(helper, player, expanded, levels.get(i), widths[i] + 1, heights[i], true);
+            helper.assertTrue(CoreHelper.removeCore(expanded.copy(), family).isEmpty(),
+                    "Removing Inject would strand a module in the extra column");
+            helper.assertTrue(CoreHelper.prepareCoreRemoval(expanded).isEmpty(),
+                    "Core removal would strand installed modules");
+            verifySalvage(helper, expanded, cores.get(i).get());
+            helper.assertTrue(CoreHelper.installCore(expanded, inject, CoreInstallMode.PROGRESSION).isEmpty(),
+                    "Inject may only expand the grid once");
+        }
+    }
+
+    private static void verifySalvage(GameTestHelper helper, ItemStack gear, net.minecraft.world.item.Item tier) {
+        var results = SalvagerChecks.extractThenSalvage(helper, gear);
+        var energy = DEModules.DRACONIUM_ENERGY.get().getItem();
+        int modules = results.stream().filter(out -> out.is(energy)).mapToInt(ItemStack::getCount).sum();
+        helper.assertTrue(modules == 2, "Expected two energy modules from " + gear + ", got " + modules);
+        SalvagerChecks.one(helper, results, tier);
+        SalvagerChecks.one(helper, results, DraconicEvolutionModule.INJECT_CORE.get());
+        var catalystType = hmjn023.sgex.registry.SGEXDataComponents.RECONSTRUCTION_CATALYST.get();
+        var catalyst = gear.getOrDefault(catalystType,
+                net.minecraft.world.item.component.ItemContainerContents.EMPTY).copyOne();
+        if (!catalyst.isEmpty()) {
+            var recovered = SalvagerChecks.one(helper, results, catalyst.getItem());
+            var sourceType = hmjn023.sgex.registry.SGEXDataComponents.CATALYST_SOURCE.get();
+            var source = recovered.get(sourceType).copyOne();
+            helper.assertTrue(source.is(catalyst.get(sourceType).copyOne().getItem()), "Lost catalyst source");
+            var moduleType = com.brandon3055.draconicevolution.init.ItemData.MODULE_ENTITIES.get();
+            helper.assertTrue(!source.has(moduleType) && !recovered.has(moduleType), "Modules duplicated in catalyst");
+        }
+        for (var part : net.silentchaos512.gear.util.GearData.getConstruction(gear).parts()) {
+            SalvagerChecks.one(helper, results, part.getItem().getItem());
+        }
+        int total = results.stream().mapToInt(ItemStack::getCount).sum();
+        helper.assertTrue(total == (catalyst.isEmpty() ? 6 : 7), "Unexpected salvage count " + total);
+    }
+
+    private static void verifyGrid(GameTestHelper helper, Player player, ItemStack gear, TechLevel tier,
+                                   int width, int height, boolean injected) {
+        player.setItemInHand(InteractionHand.MAIN_HAND, gear);
+        var menu = new ModularItemMenu(1, player.getInventory(), new PlayerSlot(player, InteractionHand.MAIN_HAND));
+        var grid = menu.getGrid();
+        int x = width - 1;
+        int y = height - 1;
+        var previous = player.containerMenu;
+        player.containerMenu = menu;
+        try (var host = DECapabilities.getHost(gear)) {
+            helper.assertTrue(host != null && host.getHostTechLevel() == tier
+                            && host.getGridWidth() == width && host.getGridHeight() == height
+                            && menu.getGridWidth() == width && menu.getGridHeight() == height
+                            && grid.getWidth() == width && grid.getHeight() == height,
+                    tier + " expected " + width + "x" + height + ", got " + grid.getWidth() + "x" + grid.getHeight());
+            for (int column = 0; column < width; column++) {
+                for (int row = 0; row < height; row++) {
+                    helper.assertTrue(grid.getCell(host, column, row).isValidCell(),
+                            tier + " invalid cell at " + column + "," + row);
+                }
+            }
+            var corner = grid.getCell(host, x, y);
+            helper.assertTrue(!corner.hasEntity()
+                            && !grid.getCell(host, width, y).isValidCell()
+                            && !grid.getCell(host, x, height).isValidCell(), "Incorrect grid boundary " + tier);
+            if (injected) {
+                helper.assertTrue(grid.getCell(host, x - 1, y).hasEntity(), "Inject lost the original module");
+            }
+            menu.setCarried(new ItemStack(DEModules.DRACONIUM_ENERGY.get().getItem()));
+            grid.cellClicked(host, corner, 0.5, 0.5, 0, ClickType.PICKUP);
+            helper.assertTrue(menu.getCarried().isEmpty() && grid.getCell(host, x, y).hasEntity(),
+                    tier + " cannot install a module in the last cell");
+            host.save();
+        } finally {
+            player.containerMenu = previous;
+        }
+        var restored = ItemStack.parse(player.registryAccess(), gear.save(player.registryAccess()))
+                .orElseThrow();
+        try (var saved = DECapabilities.getHost(restored)) {
+            helper.assertTrue(saved != null && saved.getGridWidth() == width && saved.getGridHeight() == height
+                            && saved.getModuleEntities().size() == (injected ? 2 : 1)
+                            && saved.getModuleEntities().stream().anyMatch(e -> e.getGridX() == x && e.getGridY() == y),
+                    tier + " grid or module changed after reloading");
+            org.slf4j.LoggerFactory.getLogger("sgex").info(
+                    "DE grid {} {} inject={} {}x{} cells={} last cell ({},{}) saved, modules={}",
+                    gear, tier, injected, width, height, width * height, x, y, saved.getModuleEntities().size());
+        }
+    }
+
     public static void run(GameTestHelper helper) {
         MaterialInstance mainMat = MaterialInstance.of(DataResource.material(
                 ResourceLocation.fromNamespaceAndPath(SGEX.MODID, "draconium_crystal")));
@@ -52,6 +156,7 @@ public final class RealDECompatChecks {
         PartInstance rodPart = PartInstance.from(SgItems.ROD.get().create(rodMat));
         ItemStack sword = GearItemSets.SWORD.gearItem().construct(List.of(mainPart, rodPart));
 
+        verifyGridProgression(helper, sword.copy());
         sword = CoreHelper.installCore(
                 sword,
                 new ItemStack(DraconicEvolutionModule.DRACONIUM_EVOLVED_CORE.get()),
@@ -86,6 +191,10 @@ public final class RealDECompatChecks {
         aoeModule.setPos(1, 0);
         hostAfter.addModule(aoeModule, new StackModuleContext(sword, player, EquipmentSlot.MAINHAND));
         hostAfter.save();
+        var mixed = SalvagerChecks.extractThenSalvage(helper, sword);
+        SalvagerChecks.one(helper, mixed, DEModules.DRACONIUM_AOE.get().getItem());
+        SalvagerChecks.one(helper, mixed, DEModules.DRACONIUM_ENERGY.get().getItem());
+        helper.assertTrue(mixed.size() == 5, "Unexpected mixed-module returns");
         try (ModuleHost aoeHost = sword.getCapability(DECapabilities.Host.ITEM)) {
             helper.assertTrue(aoeHost != null && aoeHost.hasDecimal("attack_aoe")
                             && aoeHost.hasInt("mining_aoe") && aoeHost.hasBool("aoe_safe"),

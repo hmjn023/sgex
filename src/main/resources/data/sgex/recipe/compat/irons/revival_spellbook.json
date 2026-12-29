@@ -1,14 +1,25 @@
 {
   "neoforge:conditions": [
-    {"type": "neoforge:mod_loaded", "modid": "irons_spellbooks"}
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "irons_spellbooks"
+    }
   ],
   "type": "sgex:reconstruction_shapeless",
   "category": "equipment",
   "ingredients": [
-    {"item": "sgex:revival_spellbook_blueprint"},
-    {"item": "sgex:catalyst_irons_spellbook"},
-    {"item": "minecraft:leather"},
-    {"item": "silentgear:crimson_steel_ingot"}
+    {
+      "item": "sgex:revival_spellbook_blueprint"
+    },
+    {
+      "item": "silentgear:shield_plate"
+    },
+    {
+      "item": "silentgear:binding"
+    },
+    {
+      "item": "sgex:catalyst_irons_spellbook"
+    }
   ],
   "result": {
     "id": "sgex:revival_spellbook",

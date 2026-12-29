@@ -5,6 +5,8 @@ import hmjn023.sgex.core.ArcaneArmorCore;
 import hmjn023.sgex.core.SGEXCoreDefinitions;
 import hmjn023.sgex.data.CoreAttachment;
 import hmjn023.sgex.data.CoreInstallMode;
+import hmjn023.sgex.module.compat.psi.PsiModule;
+import hmjn023.sgex.module.compat.draconicevolution.DraconicEvolutionModule;
 import hmjn023.sgex.data.InstalledCores;
 import hmjn023.sgex.module.compat.arsnouveau.ArsNouveauModule;
 import hmjn023.sgex.registry.SGEXDataComponents;
@@ -18,8 +20,6 @@ import net.neoforged.fml.ModList;
 import net.silentchaos512.gear.api.item.GearItem;
 import net.silentchaos512.gear.setup.gear.GearTypes;
 
-import java.util.ArrayList;
-import java.util.List;
 import java.util.Optional;
 
 public final class CoreHelper {
@@ -70,8 +70,7 @@ public final class CoreHelper {
         InstalledCores installed = getInstalledCores(gearStack);
         CoreAttachment effectiveAttachment = attachment;
         if (mode == CoreInstallMode.PROGRESSION
-                && definition.level() == 1
-                && definition.maximumLevel() > 1) {
+                && repeatsSameCore(definition)) {
             int currentLevel = installed.entries().stream()
                     .filter(entry -> entry.familyId().equals(attachment.familyId()))
                     .mapToInt(CoreAttachment::level)
@@ -122,7 +121,17 @@ public final class CoreHelper {
         return attachmentFor(coreStack).flatMap(attachment -> installCore(gearStack, attachment, mode));
     }
 
+    private static boolean repeatsSameCore(CoreDefinition definition) {
+        return definition.level() == 1 && definition.maximumLevel() > 1
+                && SGEXCoreDefinitions.all().values().stream().noneMatch(other ->
+                        other.familyId().equals(definition.familyId()) && other.level() > 1);
+    }
+
     public static Optional<CoreRemoval> prepareCoreRemoval(ItemStack gearStack) {
+        return prepareCoreRemoval(gearStack, null);
+    }
+
+    public static Optional<CoreRemoval> prepareCoreRemoval(ItemStack gearStack, ResourceLocation family) {
         if (!isSilentGearItem(gearStack) || gearStack.getCount() != 1) {
             return Optional.empty();
         }
@@ -132,7 +141,11 @@ public final class CoreHelper {
             return Optional.empty();
         }
         CoreAttachment removed = installed.entries().stream()
+                .filter(core -> family == null || core.familyId().equals(family))
                 .filter(CoreAttachment::removable)
+                .filter(core -> PsiModule.canRemove(gearStack, core.familyId())
+                        && ArsNouveauModule.canRemove(gearStack, core.familyId())
+                        && DraconicEvolutionModule.canRemove(gearStack, core.familyId()))
                 .findFirst()
                 .orElse(null);
         if (removed == null) {
@@ -145,6 +158,13 @@ public final class CoreHelper {
 
         ItemStack updatedGear = gearStack.copy();
         InstalledCores remaining = installed.withoutFamily(removed.familyId()).orElse(InstalledCores.EMPTY);
+        // The template has one return slot. Keep remaining levels on the gear for non-stackable cores.
+        if (restored.getCount() > restored.getMaxStackSize()) {
+            var lower = new CoreAttachment(removed.coreId(), removed.familyId(), removed.level() - 1,
+                    removed.removable(), removed.recoverable(), removed.allowOverwrite(), DataComponentPatch.EMPTY);
+            remaining = new InstalledCores(installed.entries().stream().map(c -> c == removed ? lower : c).toList());
+            restored.setCount(1);
+        }
         releaseOptionalPayload(updatedGear, restored, removed);
         writeCores(updatedGear, remaining);
         return Optional.of(new CoreRemoval(updatedGear, restored));
@@ -161,7 +181,10 @@ public final class CoreHelper {
         Optional<CoreAttachment> removed = installed.entries().stream()
                 .filter(core -> core.familyId().equals(familyId) && core.removable())
                 .findFirst();
-        if (removed.isEmpty() || restoreCore(removed.orElseThrow()).isEmpty()) {
+        if (removed.isEmpty() || !PsiModule.canRemove(gearStack, familyId)
+                || !ArsNouveauModule.canRemove(gearStack, familyId)
+                || !DraconicEvolutionModule.canRemove(gearStack, familyId)
+                || restoreCore(removed.orElseThrow()).isEmpty()) {
             return Optional.empty();
         }
 
@@ -175,56 +198,14 @@ public final class CoreHelper {
         return Optional.of(recovered);
     }
 
-    public static Optional<SalvagerRecovery> prepareCoresForSalvager(ItemStack gearStack) {
-        if (!isSilentGearItem(gearStack) || gearStack.getCount() != 1) {
-            return Optional.empty();
-        }
-
-        InstalledCores installed = getInstalledCores(gearStack);
-        if (!installed.isValid()) {
-            return Optional.empty();
-        }
-        List<ItemStack> recovered = new ArrayList<>();
-        List<CoreAttachment> remaining = new ArrayList<>();
-        ItemStack sanitizedGear = gearStack.copy();
-        for (CoreAttachment core : installed.entries()) {
-            if (!core.recoverable()) {
-                remaining.add(core);
-                continue;
-            }
-            Optional<ItemStack> restored = restoreCore(core);
-            if (restored.isEmpty()) {
-                return Optional.empty();
-            }
-            ItemStack recoveredCore = restored.orElseThrow();
-            releaseOptionalPayload(sanitizedGear, recoveredCore, core);
-            recovered.add(recoveredCore);
-        }
-        return Optional.of(new SalvagerRecovery(List.copyOf(recovered), new InstalledCores(remaining), sanitizedGear));
-    }
-
-    /** Removes recoverable entries only when every recovery stack can be reconstructed. */
-    public static Optional<List<ItemStack>> takeCoresForSalvager(ItemStack gearStack) {
-        Optional<SalvagerRecovery> plan = prepareCoresForSalvager(gearStack);
-        if (plan.isEmpty()) {
-            return Optional.empty();
-        }
-        int recoveredIndex = 0;
-        for (CoreAttachment core : getInstalledCores(gearStack).entries()) {
-            if (core.recoverable()) {
-                releaseOptionalPayload(gearStack, plan.orElseThrow().recoveredCores().get(recoveredIndex++), core);
-            }
-        }
-        writeCores(gearStack, plan.orElseThrow().remainingCores());
-        return Optional.of(plan.orElseThrow().recoveredCores());
-    }
-
-    private static Optional<ItemStack> restoreCore(CoreAttachment core) {
+    static Optional<ItemStack> restoreCore(CoreAttachment core) {
         Optional<Item> item = BuiltInRegistries.ITEM.getOptional(core.coreId());
         if (item.isEmpty() || item.orElseThrow() == Items.AIR) {
             return Optional.empty();
         }
         ItemStack restored = new ItemStack(item.orElseThrow());
+        SGEXCoreDefinitions.get(core.coreId()).filter(CoreHelper::repeatsSameCore)
+                .ifPresent(def -> restored.setCount(Math.clamp(core.level(), 1, def.maximumLevel())));
         DataComponentPatch payload = core.recoveryPayload();
         if (!payload.isEmpty()) {
             restored.applyComponents(payload);
@@ -233,6 +214,9 @@ public final class CoreHelper {
     }
 
     private static void releaseOptionalPayload(ItemStack gear, ItemStack recovered, CoreAttachment core) {
+        if (core.familyId().equals(ResourceLocation.parse("sgex:evolved"))) {
+            DraconicEvolutionModule.clearEmptyHost(gear);
+        }
         if (core.familyId().equals(ArcaneArmorCore.FAMILY)) {
             ArsNouveauModule.recoverArmorThreads(gear, recovered);
         }
@@ -256,7 +240,4 @@ public final class CoreHelper {
     public record CoreRemoval(ItemStack updatedGear, ItemStack removedCore) {
     }
 
-    public record SalvagerRecovery(List<ItemStack> recoveredCores, InstalledCores remainingCores,
-                                   ItemStack sanitizedGear) {
-    }
 }

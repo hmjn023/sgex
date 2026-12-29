@@ -1,21 +1,15 @@
 package hmjn023.sgex.mixin;
 
-import hmjn023.sgex.SGEX;
-import hmjn023.sgex.data.InstalledCores;
-import hmjn023.sgex.registry.SGEXDataComponents;
-import hmjn023.sgex.recipe.ReconstructionPayload;
+import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
+import com.llamalad7.mixinextras.sugar.Local;
+import com.llamalad7.mixinextras.sugar.Share;
+import com.llamalad7.mixinextras.sugar.ref.LocalRef;
 import hmjn023.sgex.util.CoreHelper;
-import net.minecraft.core.component.DataComponents;
-import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
+import hmjn023.sgex.util.GearExtraction;
+import hmjn023.sgex.util.SalvagePlan;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.component.CustomData;
-import net.minecraft.world.item.component.ItemContainerContents;
-import net.silentchaos512.gear.block.SgContainerBlockEntity;
 import net.silentchaos512.gear.block.salvager.SalvagerBlockEntity;
 import net.silentchaos512.gear.crafting.recipe.salvage.SalvagingRecipe;
-import net.silentchaos512.gear.gear.part.PartInstance;
-import net.silentchaos512.gear.util.GearData;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -26,149 +20,46 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collection;
-import java.util.List;
 
 @Mixin(value = SalvagerBlockEntity.class, remap = false)
-public abstract class SalvagerBlockEntityMixin extends SgContainerBlockEntity {
-    @Shadow(remap = false)
-    @Final
-    private static int[] SLOTS_OUTPUT;
+public abstract class SalvagerBlockEntityMixin {
+    @Shadow(remap = false) @Final private static int[] SLOTS_OUTPUT;
 
-    private SalvagerBlockEntityMixin() {
-        super(null, null, null, 0);
+    @Inject(method = "canPlaceItem", at = @At("HEAD"), cancellable = true)
+    private void sgex$rejectUpgrades(int slot, ItemStack stack, CallbackInfoReturnable<Boolean> callback) {
+        if (slot == 0 && CoreHelper.isSilentGearItem(stack) && GearExtraction.blocksSalvage(stack)) {
+            callback.setReturnValue(false);
+        }
     }
 
-    @Inject(method = "getSalvagedPartsWithChance", at = @At("RETURN"), cancellable = true, remap = false)
-    private void sgex$includeRecoverableCoresAndCatalysts(
-            SalvagingRecipe recipe,
-            ItemStack gearStack,
-            CallbackInfoReturnable<Collection<ItemStack>> callback
-    ) {
-        InstalledCores installed = CoreHelper.getInstalledCores(gearStack);
-        if (!installed.isValid()) {
-            callback.setReturnValue(List.of(oneItem(gearStack)));
-            return;
-        }
-
-        // Plan core recovery before collecting a separately retained reconstruction
-        // catalyst, so Mekanic state is owned by exactly one of the returned items.
-        ItemStack sanitizedGear = gearStack;
-        if (!installed.entries().isEmpty()) {
-            var preview = CoreHelper.prepareCoresForSalvager(gearStack);
-            if (preview.isEmpty()) {
-                callback.setReturnValue(List.of(oneItem(gearStack)));
-                return;
-            }
-            sanitizedGear = preview.orElseThrow().sanitizedGear();
-        }
-        List<ItemStack> results = new ArrayList<>(callback.getReturnValue());
-        boolean hasCatalysts = sgex$preserveCatalystParts(sanitizedGear, results);
-
-        if (installed.entries().isEmpty()) {
-            if (hasCatalysts) {
-                SalvagerBlockEntity salvager = (SalvagerBlockEntity) (Object) this;
-                long freeSlots = Arrays.stream(SLOTS_OUTPUT).filter(slot -> salvager.getItem(slot).isEmpty()).count();
-                if (results.size() > freeSlots) {
-                    callback.setReturnValue(List.of(oneItem(gearStack)));
-                    return;
-                }
-                callback.setReturnValue(List.copyOf(results));
-            }
-            return;
-        }
-
-        var recoveryPlan = CoreHelper.prepareCoresForSalvager(gearStack);
-        if (recoveryPlan.isEmpty()) {
-            callback.setReturnValue(List.of(oneItem(gearStack)));
-            return;
-        }
-
-        results.addAll(recoveryPlan.orElseThrow().recoveredCores());
-        SalvagerBlockEntity salvager = (SalvagerBlockEntity) (Object) this;
-        long freeSlots = Arrays.stream(SLOTS_OUTPUT).filter(slot -> salvager.getItem(slot).isEmpty()).count();
-        if (results.size() > freeSlots) {
-            callback.setReturnValue(List.of(oneItem(gearStack)));
-            return;
-        }
-
-        if (CoreHelper.takeCoresForSalvager(gearStack).isEmpty()) {
-            callback.setReturnValue(List.of(oneItem(gearStack)));
-            return;
-        }
-        callback.setReturnValue(List.copyOf(results));
+    // Reserve space for the worst case before rolling part losses. Retrying a blocked
+    // machine must neither consume the input nor keep rerolling until parts disappear.
+    @ModifyExpressionValue(method = "tick", at = @At(value = "INVOKE",
+            target = "Lnet/silentchaos512/gear/block/salvager/SalvagerBlockEntity;isOutputFull()Z"))
+    private static boolean sgex$reserve(boolean full, @Local(argsOnly = true) SalvagerBlockEntity machine,
+            @Local SalvagingRecipe recipe, @Share("sgexPlan") LocalRef<SalvagePlan> shared) {
+        var input = machine.getInputItem();
+        if (full || !CoreHelper.isSilentGearItem(input)) return full;
+        long free = Arrays.stream(SLOTS_OUTPUT).filter(slot -> machine.getItem(slot).isEmpty()).count();
+        var plan = SalvagePlan.prepare(input).orElse(null);
+        if (plan == null) return true;
+        long parts = recipe.getPossibleResults(machine).stream().filter(stack -> !plan.replaces(stack)).count();
+        if (parts + plan.outputs().size() > free) return true;
+        shared.set(plan);
+        return false;
     }
 
-    private static boolean sgex$preserveCatalystParts(ItemStack gearStack, List<ItemStack> results) {
-        if (!CoreHelper.isSilentGearItem(gearStack)) {
-            return false;
-        }
-
-        boolean modified = false;
-        ItemStack retainedCatalyst = gearStack.getOrDefault(SGEXDataComponents.RECONSTRUCTION_CATALYST.get(),
-                ItemContainerContents.EMPTY).copyOne();
-        if (!retainedCatalyst.isEmpty()) {
-            retainedCatalyst = ReconstructionPayload.recoverCatalyst(gearStack, retainedCatalyst);
-            boolean replaced = false;
-            for (int i = 0; i < results.size(); i++) {
-                if (ItemStack.isSameItem(results.get(i), retainedCatalyst)) {
-                    results.set(i, retainedCatalyst);
-                    replaced = true;
-                    break;
-                }
-            }
-            if (!replaced) results.add(retainedCatalyst);
-            modified = true;
-        }
-        CustomData gearCustomData = gearStack.get(DataComponents.CUSTOM_DATA);
-
-        for (PartInstance part : GearData.getConstruction(gearStack).parts()) {
-            ItemStack partItem = part.getItem();
-            if (!sgex$isCatalystStack(partItem)) {
-                continue;
-            }
-            ItemStack preserved = oneItem(partItem);
-            if (!preserved.has(DataComponents.CUSTOM_DATA) && gearCustomData != null) {
-                preserved.set(DataComponents.CUSTOM_DATA, gearCustomData);
-            }
-
-            boolean replaced = false;
-            for (int i = 0; i < results.size(); i++) {
-                if (ItemStack.isSameItem(results.get(i), preserved)) {
-                    results.set(i, preserved);
-                    replaced = true;
-                    modified = true;
-                    break;
-                }
-            }
-            if (!replaced) {
-                results.add(preserved);
-                modified = true;
-            }
-        }
-
-        if (gearCustomData != null) {
-            for (ItemStack result : results) {
-                if (sgex$isCatalystStack(result) && !result.has(DataComponents.CUSTOM_DATA)) {
-                    result.set(DataComponents.CUSTOM_DATA, gearCustomData);
-                    modified = true;
-                }
-            }
-        }
-
-        return modified;
-    }
-
-    private static boolean sgex$isCatalystStack(ItemStack stack) {
-        if (stack.isEmpty()) {
-            return false;
-        }
-        ResourceLocation id = BuiltInRegistries.ITEM.getKey(stack.getItem());
-        return SGEX.MODID.equals(id.getNamespace()) && id.getPath().startsWith("catalyst_");
-    }
-
-    private static ItemStack oneItem(ItemStack stack) {
-        ItemStack copy = stack.copy();
-        copy.setCount(1);
-        return copy;
+    @ModifyExpressionValue(method = "tick", at = @At(value = "INVOKE",
+            target = "Lnet/silentchaos512/gear/block/salvager/SalvagerBlockEntity;getSalvagedPartsWithChance("
+                    + "Lnet/silentchaos512/gear/crafting/recipe/salvage/SalvagingRecipe;"
+                    + "Lnet/minecraft/world/item/ItemStack;)Ljava/util/Collection;"))
+    private static Collection<ItemStack> sgex$complete(Collection<ItemStack> rolled,
+            @Share("sgexPlan") LocalRef<SalvagePlan> shared) {
+        var plan = shared.get();
+        if (plan == null) return rolled;
+        var results = new ArrayList<>(rolled);
+        results.removeIf(plan::replaces);
+        results.addAll(plan.outputs());
+        return results;
     }
 }

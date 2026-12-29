@@ -29,6 +29,39 @@ public final class RealMekanismCompatChecks {
     private RealMekanismCompatChecks() {
     }
 
+    static void assertPayload(GameTestHelper helper, ItemStack source, ItemStack target) {
+        var modules = mekanism.common.registries.MekanismDataComponents.MODULE_CONTAINER.get();
+        var energy = mekanism.common.registries.MekanismDataComponents.ATTACHED_ENERGY.get();
+        var ops = helper.getLevel().registryAccess().createSerializationContext(net.minecraft.nbt.NbtOps.INSTANCE);
+        var expected = modules.codecOrThrow().encodeStart(ops, source.get(modules)).getOrThrow();
+        var actual = modules.codecOrThrow().encodeStart(ops, target.get(modules)).getOrThrow();
+        helper.assertTrue(expected.equals(actual), "Module mismatch " + expected + " -> " + actual);
+        helper.assertTrue(java.util.Objects.equals(source.get(energy), target.get(energy)), "Charge mismatch on " + target);
+    }
+
+    public static void verifyRebuilt(GameTestHelper helper, ItemStack gear) {
+        SalvagerChecks.direct(helper, gear);
+        var container = (ModuleContainer) IModuleHelper.INSTANCE.getModuleContainer(gear);
+        int added = container.addModule(helper.getLevel().registryAccess(), gear, MekanismModules.ENERGY_UNIT, 1);
+        helper.assertTrue(added == 1, "Could not install energy unit on " + gear);
+        StorageUtils.getEnergyContainer(gear, 0).setEnergy(1000);
+        var orphan = gear.copy();
+        orphan.remove(hmjn023.sgex.registry.SGEXDataComponents.RECONSTRUCTION_CATALYST.get());
+        SalvagerChecks.blocked(helper, orphan);
+        var results = new java.util.ArrayList<>(SalvagerChecks.extractThenSalvage(helper, gear));
+        var unit = SalvagerChecks.one(helper, results, MekanismModules.ENERGY_UNIT.get().getItemHolder().value());
+        results.remove(unit);
+        var catalyst = SalvagerChecks.one(helper, results, MekanismModule.CATALYST_MEKA_TOOL.get());
+        helper.assertTrue(results.size() == 3, "Wrong Meka-Tool returns");
+        var nativeTool = catalyst.get(hmjn023.sgex.registry.SGEXDataComponents.CATALYST_SOURCE.get()).copyOne();
+        helper.assertTrue(!MekanicCoreItem.hasInstalledModules(nativeTool), "Module duplicated in catalyst");
+        var id = net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(gear.getItem());
+        var rebuilt = SlashBladePartsGameTests.craft(helper, id.toString(), results.toArray(ItemStack[]::new));
+        var rebuiltContainer = (ModuleContainer) IModuleHelper.INSTANCE.getModuleContainer(rebuilt);
+        rebuiltContainer.addModule(helper.getLevel().registryAccess(), rebuilt, MekanismModules.ENERGY_UNIT, 1);
+        assertPayload(helper, gear, rebuilt);
+    }
+
     public static void run(GameTestHelper helper) {
         HolderLookup.Provider registries = helper.getLevel().registryAccess();
 
@@ -38,7 +71,8 @@ public final class RealMekanismCompatChecks {
         PartInstance mainPart = PartInstance.from(GearItemSets.CHESTPLATE.mainPart().create(mainMat));
         ItemStack mekaChest = CoreHelper.installCore(
                 GearItemSets.CHESTPLATE.gearItem().construct(List.of(mainPart)),
-                new ItemStack(MekanismModule.MEKANIC_CORE.get()), CoreInstallMode.PROGRESSION).orElseThrow();
+                new ItemStack(MekanismModule.CATALYST_MEKAPLATE_CHESTPLATE.get()),
+                CoreInstallMode.PROGRESSION).orElseThrow();
         helper.assertTrue(IModuleHelper.INSTANCE.isModuleContainer(mekaChest),
                 "Mekanic Core chestplate must be a Mekanism module container");
         IModuleContainer chestContainer = IModuleHelper.INSTANCE.getModuleContainer(mekaChest);
@@ -87,7 +121,7 @@ public final class RealMekanismCompatChecks {
         // 4. SGear Chestplate with mekanic_core: IModuleContainer
         sgearChest = CoreHelper.installCore(
                 sgearChest,
-                new ItemStack(MekanismModule.MEKANIC_CORE.get()),
+                new ItemStack(MekanismModule.CATALYST_MEKAPLATE_CHESTPLATE.get()),
                 CoreInstallMode.PROGRESSION
         ).orElseThrow();
 
@@ -109,7 +143,7 @@ public final class RealMekanismCompatChecks {
                 "Source jetpack must be installable");
         helper.assertTrue(!MekanicCoreItem.canMergePayload(mekaChest, sgearChest),
                 "Two separately installed modules of the same type must not silently merge");
-        ItemStack duplicateCore = new ItemStack(MekanismModule.MEKANIC_CORE.get());
+        ItemStack duplicateCore = new ItemStack(MekanismModule.CATALYST_MEKAPLATE_CHESTPLATE.get());
         duplicateCore.set(mekanism.common.registries.MekanismDataComponents.MODULE_CONTAINER.get(),
                 mekaChest.get(mekanism.common.registries.MekanismDataComponents.MODULE_CONTAINER.get()));
         helper.assertTrue(CoreHelper.installCore(mekaChest, duplicateCore, CoreInstallMode.PROGRESSION).isEmpty(),
@@ -132,6 +166,23 @@ public final class RealMekanismCompatChecks {
 
         // Installing -> editing native modules/energy -> removing must transfer ownership,
         // rather than cloning the original snapshot and leaving live modules in the gear.
+        var separated = SalvagerChecks.extract(helper, sgearChest,
+                MekanismModules.JETPACK_UNIT.get().getItemHolder().value());
+        helper.assertTrue(!IModuleHelper.INSTANCE.isEnabled(separated.gear(), MekanismModules.JETPACK_UNIT)
+                        && IModuleHelper.INSTANCE.isEnabled(separated.gear(), MekanismModules.ENERGY_UNIT)
+                        && StorageUtils.getEnergyContainer(separated.gear(), 0).getEnergy() == 1_000,
+                "Selective Mekanism extraction changed the other unit or charge");
+        var residual = SalvagerChecks.extractThenSalvage(helper, separated.gear());
+        var residualCore = SalvagerChecks.one(helper, residual, MekanismModule.CATALYST_MEKAPLATE_CHESTPLATE.get());
+        assertPayload(helper, separated.gear(), residualCore);
+        var outputs = SalvagerChecks.extractThenSalvage(helper, sgearChest);
+        var returned = SalvagerChecks.one(helper, outputs, MekanismModule.CATALYST_MEKAPLATE_CHESTPLATE.get());
+        helper.assertTrue(outputs.size() == 2, "Unexpected extra Mekanic outputs");
+        var fresh = GearItemSets.CHESTPLATE.gearItem().construct(List.of(mainPart));
+        var rebuilt = CoreHelper.installCore(fresh, returned, CoreInstallMode.PROGRESSION).orElseThrow();
+        MekanicCoreItem.inheritPayload(returned, rebuilt);
+        assertPayload(helper, sgearChest, returned);
+        assertPayload(helper, sgearChest, rebuilt);
         var removal = CoreHelper.prepareCoreRemoval(sgearChest).orElseThrow();
         var recoveredModules = removal.removedCore().get(
                 mekanism.common.registries.MekanismDataComponents.MODULE_CONTAINER.get());
@@ -160,14 +211,14 @@ public final class RealMekanismCompatChecks {
         retainedCatalyst.set(mekanism.common.registries.MekanismDataComponents.ATTACHED_ENERGY.get(), removedEnergy);
         sgearChest.set(hmjn023.sgex.registry.SGEXDataComponents.RECONSTRUCTION_CATALYST.get(),
                 net.minecraft.world.item.component.ItemContainerContents.fromItems(List.of(retainedCatalyst)));
-        var salvage = CoreHelper.prepareCoresForSalvager(sgearChest).orElseThrow();
-        ItemStack sanitizedCatalyst = salvage.sanitizedGear().get(
+        var split = SalvagerChecks.extract(helper, sgearChest, retainedCatalyst.getItem());
+        ItemStack sanitizedCatalyst = split.gear().get(
                 hmjn023.sgex.registry.SGEXDataComponents.RECONSTRUCTION_CATALYST.get()).copyOne();
         helper.assertTrue(sanitizedCatalyst.get(mekanism.common.registries.MekanismDataComponents.MODULE_CONTAINER.get()) == null,
                 "A separately recovered catalyst must not duplicate modules returned in the core");
-        helper.assertTrue(salvage.recoveredCores().getFirst().get(
+        helper.assertTrue(split.output().get(
                 mekanism.common.registries.MekanismDataComponents.MODULE_CONTAINER.get()) != null,
-                "Salvaging must preserve the modules on the recovered core");
+                "Extraction must preserve the modules on the recovered core");
 
         // 5. Meka-Tool: IModuleContainer + ENERGY_UNIT
         ItemStack mekaTool = new ItemStack(MekanismModule.MEKA_TOOL.get());
@@ -234,5 +285,12 @@ public final class RealMekanismCompatChecks {
                 CoreInstallMode.PROGRESSION).orElseThrow();
         helper.assertTrue(IModuleHelper.INSTANCE.getSupported(sword.getItem()).contains(attackAmplification.get()),
                 "Mekanic SGear sword must support MekaWeapons attack amplification");
+        var mutable = (ModuleContainer) IModuleHelper.INSTANCE.getModuleContainer(sword);
+        helper.assertTrue(mutable.addModule(registries, sword, attackAmplification, 1) == 1, "Missing attack module");
+        var bows = SalvagerChecks.extractThenSalvage(helper, bow);
+        var swords = SalvagerChecks.extractThenSalvage(helper, sword);
+        helper.assertTrue(bows.size() == 2 && swords.size() == 2, "Unexpected MekaWeapons returns");
+        assertPayload(helper, bow, SalvagerChecks.one(helper, bows, MekanismModule.CATALYST_MEKA_BOW.get()));
+        assertPayload(helper, sword, SalvagerChecks.one(helper, swords, MekanismModule.CATALYST_MEKA_TANA.get()));
     }
 }

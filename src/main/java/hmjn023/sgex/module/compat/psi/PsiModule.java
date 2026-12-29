@@ -16,6 +16,7 @@ import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.component.ItemContainerContents;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
@@ -62,20 +63,32 @@ public final class PsiModule implements SGEXModule {
         }
     }
 
+    public static boolean canRemove(ItemStack gear, ResourceLocation family) {
+        if (family.equals(PSIONIZING_FAMILY) && CoreHelper.hasCore(gear, id("socket"))) return false;
+        return !family.equals(PSIONIZING_FAMILY) && !family.equals(id("socket")) || !hasBullets(gear);
+    }
+
+    public static boolean hasBullets(ItemStack gear) {
+        return ModList.get().isLoaded("psi") && hasPsiCore(gear) && PsiApiBridge.hasBullets(gear);
+    }
+
     public static int socketCount(ItemStack stack) {
         if (!hasPsiCore(stack)) {
             return 0;
         }
-        return Math.clamp(CompatReflection.getCustomInt(stack, "psi", "sockets", 1), 1, MAX_EXTRA_SOCKETS + 1);
+        // Old anvil upgrades used a separate counter. Keep those slots and count new ones once.
+        int legacy = Math.clamp(CompatReflection.getCustomInt(stack, "psi", "sockets", 1), 1, 6);
+        int extra = hmjn023.sgex.core.CoreEffectHandlers.level(stack, id("socket"));
+        return Math.min(MAX_EXTRA_SOCKETS + 1, legacy + extra);
     }
 
-    public static boolean addSocket(ItemStack stack) {
-        int sockets = socketCount(stack);
-        if (!hasPsiCore(stack) || sockets >= MAX_EXTRA_SOCKETS + 1) {
-            return false;
-        }
-        CompatReflection.setCustomInt(stack, "psi", "sockets", sockets + 1);
-        return true;
+    public static ItemStack extractSensor(ItemStack gear) {
+        var sensor = gear.remove(SGEXDataComponents.PSI_SENSOR.get());
+        if (sensor == null) return ItemStack.EMPTY;
+        CompatReflection.setCustomBoolean(gear, "psi", "sensor", false);
+        CompatReflection.setCustomString(gear, "psi", "sensor_event",
+                CoreHelper.hasCore(gear, SENSOR_FAMILY) ? "psi.event.spell_detonate" : "");
+        return sensor.copyOne();
     }
 
     public static boolean hasSensor(ItemStack stack) {
@@ -161,9 +174,12 @@ public final class PsiModule implements SGEXModule {
         if (ModList.get().isLoaded("psi") && left.getItem() instanceof GearItem gear
                 && gear.getGearType().matches(GearTypes.HELMET.get())) {
             String sensorType = PsiApiBridge.sensorEventType(right);
-            if (sensorType != null && !sensorType.equals("psi.event.none")) {
+            if (sensorType != null && !sensorType.equals("psi.event.none")
+                    && !left.has(SGEXDataComponents.PSI_SENSOR.get())) {
                 ItemStack output = left.copy();
                 setSensorEvent(output, sensorType);
+                output.set(SGEXDataComponents.PSI_SENSOR.get(),
+                        ItemContainerContents.fromItems(java.util.List.of(right.copyWithCount(1))));
                 event.setOutput(output);
                 event.setCost(2);
                 event.setMaterialCost(1);
@@ -171,14 +187,11 @@ public final class PsiModule implements SGEXModule {
             }
         }
         if (CompatReflection.itemId(right).filter(CAD_SOCKET_BASIC::equals).isPresent()) {
-            if (socketCount(left) < MAX_EXTRA_SOCKETS + 1) {
-                ItemStack output = left.copy();
-                if (addSocket(output)) {
-                    event.setOutput(output);
-                    event.setCost(2);
-                    event.setMaterialCost(1);
-                }
-            }
+            CoreHelper.installCore(left, right.copyWithCount(1), CoreInstallMode.PROGRESSION).ifPresent(output -> {
+                event.setOutput(output);
+                event.setCost(2);
+                event.setMaterialCost(1);
+            });
         }
     }
 

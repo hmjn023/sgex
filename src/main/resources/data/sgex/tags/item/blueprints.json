@@ -12,10 +12,6 @@
     {
       "id": "sgex:blitz_gun_blueprint",
       "required": false
-    },
-    {
-      "id": "sgex:resonance_gauntlet_blueprint",
-      "required": false
     }
   ]
 }

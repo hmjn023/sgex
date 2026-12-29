@@ -26,6 +26,10 @@ public final class SGEXItems {
     public static final DeferredHolder<Item, Item> ASTRAL_NUGGET = item("astral_nugget");
     public static final DeferredHolder<Item, BlockItem> ASTRAL_BLOCK = blockItem("astral_block", "astral");
 
+    public static final DeferredHolder<Item, BlockItem> GEAR_WORKBENCH =
+            SGEXRegistries.ITEMS.register("gear_workbench", () -> new BlockItem(
+                    hmjn023.sgex.block.SGEXBlocks.GEAR_WORKBENCH.get(), new Item.Properties()
+            ));
     public static final DeferredHolder<Item, BlockItem> FLUID_TRANSMUTER =
             SGEXRegistries.ITEMS.register("fluid_transmuter", () -> new BlockItem(
                     hmjn023.sgex.block.SGEXBlocks.FLUID_TRANSMUTER.get(), new Item.Properties()

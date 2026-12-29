@@ -109,6 +109,18 @@ public final class SGEXProductiveMetalworksGameTests {
             helper.succeed();
             return;
         }
+        if (ModList.get().isLoaded("curios")) {
+            var cast = new ItemStack(BuiltInRegistries.ITEM.get(ResourceLocation.parse("sgex:exhausted_glove")));
+            var id = ResourceLocation.parse("sgex:compat/productivemetalworks/casting/resonance_gauntlet");
+            var recipe = helper.getLevel().getRecipeManager().byKey(id).orElseThrow().value();
+            var ingredient = (SizedFluidIngredient) recipe.getClass().getField("fluid").get(recipe);
+            var adapted = CatalystCastingBridge.adapt(recipe, cast, ingredient.getFluids()[0]);
+            var glove = (ItemStack) recipe.getClass().getField("result").get(adapted);
+            var parts = net.silentchaos512.gear.util.GearData.getConstruction(glove).parts();
+            helper.assertTrue(parts.getFirst().getPrimaryMaterial().getId()
+                            .equals(ResourceLocation.parse("silentgear:iron")),
+                    "Casting must retain iron on the gauntlet");
+        }
         Item catalyst = null;
         for (String id : new String[]{"catalyst_gem_head", "catalyst_meka_tool", "catalyst_kinetic_gun"}) {
             ResourceLocation key = ResourceLocation.fromNamespaceAndPath("sgex", id);

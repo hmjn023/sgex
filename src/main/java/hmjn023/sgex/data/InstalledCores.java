@@ -59,8 +59,13 @@ public record InstalledCores(List<CoreAttachment> entries) {
         return installed.entries();
     }
 
+    public List<CoreAttachment> activeEntries() {
+        if (entries.stream().noneMatch(CoreAttachment::isRetiredOvercasting)) return entries;
+        return entries.stream().filter(core -> !core.isRetiredOvercasting()).toList();
+    }
+
     public boolean containsFamily(ResourceLocation familyId) {
-        return entries.stream().anyMatch(entry -> entry.familyId().equals(familyId));
+        return activeEntries().stream().anyMatch(entry -> entry.familyId().equals(familyId));
     }
 
     public Optional<InstalledCores> with(CoreAttachment attachment, CoreInstallMode mode) {

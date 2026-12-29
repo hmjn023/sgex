@@ -144,7 +144,7 @@ final class CCTweakedApiBridge {
                     return MethodResult.of(true);
                 });
             }
-            if (CoreEffectHandlers.effectiveTraitLevel(stack, "overcasting") > 0) {
+            if (IronsSpellbookModule.isOvercastingHost(stack)) {
                 properties.put("getAllSpells", (ILuaFunction) args ->
                         MethodResult.of(IronsSpellbookModule.getAllSpells(stack)));
                 properties.put("getIronsMana", (ILuaFunction) args ->

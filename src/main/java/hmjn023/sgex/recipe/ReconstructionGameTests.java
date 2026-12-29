@@ -4,7 +4,11 @@ import com.hollingsworth.arsnouveau.api.perk.PerkAttributes;
 import com.hollingsworth.arsnouveau.common.perk.MagicCapacityPerk;
 import com.hollingsworth.arsnouveau.setup.registry.DataComponentRegistry;
 import hmjn023.sgex.SGEX;
+import hmjn023.sgex.module.compat.psi.PsiModule;
+import net.neoforged.neoforge.event.AnvilUpdateEvent;
+import net.silentchaos512.gear.gear.part.PartInstance;
 import hmjn023.sgex.core.ArcaneArmorCore;
+import hmjn023.sgex.gametest.SalvagerChecks;
 import hmjn023.sgex.data.CoreInstallMode;
 import hmjn023.sgex.item.SGEXItems;
 import hmjn023.sgex.config.SGEXConfig;
@@ -60,7 +64,8 @@ public final class ReconstructionGameTests {
 
     @GameTest(template = "empty")
     public static void catalystPreservesSourceAndTargetProperties(GameTestHelper helper) {
-        helper.assertTrue(SGEXRegistries.RECONSTRUCTION_PART_SERIALIZER.isBound(), "part recipe serializer missing");
+        helper.assertTrue(SGEXRegistries.RECONSTRUCTION_SHAPELESS_SERIALIZER.isBound(),
+                "part recipe serializer missing");
         ItemStack source = new ItemStack(Items.DIAMOND_SWORD);
         source.set(DataComponents.CUSTOM_NAME, Component.literal("Reconstructed weapon"));
         source.setDamageValue(12);
@@ -102,9 +107,12 @@ public final class ReconstructionGameTests {
             helper.succeed();
             return;
         }
-        ItemStack catalyst = new ItemStack(BuiltInRegistries.ITEM.get(
-                ResourceLocation.fromNamespaceAndPath("sgex", "catalyst_meka_edge")));
-        catalyst.set(DataComponents.CUSTOM_NAME, Component.literal("Original MekaTool"));
+        ItemStack catalyst = CatalystSmithingRecipe.buildCatalyst(
+                new ItemStack(BuiltInRegistries.ITEM.get(ResourceLocation.parse("mekanism:meka_tool"))),
+                new ItemStack(BuiltInRegistries.ITEM.get(ResourceLocation.parse("sgex:catalyst_meka_tool"))), false);
+        var source = catalyst.get(SGEXDataComponents.CATALYST_SOURCE.get()).copyOne();
+        source.set(DataComponents.CUSTOM_NAME, Component.literal("Original MekaTool"));
+        catalyst = CatalystSmithingRecipe.buildCatalyst(source, new ItemStack(catalyst.getItem()), false);
         MaterialInstance iron = MaterialInstance.of(DataResource.material(
                 ResourceLocation.fromNamespaceAndPath("silentgear", "iron")));
         MaterialInstance wood = MaterialInstance.of(DataResource.material(
@@ -112,7 +120,8 @@ public final class ReconstructionGameTests {
         ItemStack main = GearItemSets.SWORD.mainPart().create(iron);
         ItemStack rod = SgItems.ROD.get().create(wood);
         CraftingInput input = CraftingInput.of(3, 1, List.of(catalyst, main, rod));
-        ReconstructionPartRecipe recipe = new ReconstructionPartRecipe(CraftingBookCategory.EQUIPMENT);
+        var recipe = helper.getLevel().getRecipeManager().getRecipeFor(RecipeType.CRAFTING, input, helper.getLevel())
+                .orElseThrow().value();
         helper.assertTrue(recipe.matches(input, helper.getLevel()), "valid gear part assembly should match");
         ItemStack result = recipe.assemble(input, helper.getLevel().registryAccess());
         helper.assertTrue(GearData.getConstruction(result).parts().size() == 2, "gear parts were not retained");
@@ -164,25 +173,199 @@ public final class ReconstructionGameTests {
     }
 
     @GameTest(template = "empty")
-    public static void fixedRecipesConstructRealGear(GameTestHelper helper) {
-        String[][] items = {
-                {"mekanism", "meka_edge"}, {"mekanism", "meka_tool"},
-                {"slashblade", "reforged_slashblade"}, {"irons_spellbooks", "revival_spellbook"},
-                {"tacz", "blitz_gun"}
-        };
-        for (String[] entry : items) {
-            if (!ModList.get().isLoaded(entry[0])) continue;
-            ResourceLocation id = ResourceLocation.fromNamespaceAndPath("sgex", entry[1]);
-            helper.assertTrue(BuiltInRegistries.ITEM.containsKey(id), "missing reconstructed item: " + id);
-            ItemStack constructed = ReconstructionDefaults.construct(new ItemStack(BuiltInRegistries.ITEM.get(id)), List.of());
-            helper.assertTrue(!constructed.isEmpty() && !GearData.getConstruction(constructed).parts().isEmpty(),
-                    "fixed recipe must construct real material parts: " + id);
+    public static void reconstructionPrerequisites(GameTestHelper helper) {
+        var iron = MaterialInstance.of(DataResource.material("iron"));
+        var blade = GearItemSets.SWORD.mainPart().create(iron);
+        var rod = SgItems.ROD.get().create(MaterialInstance.of(DataResource.material("wood")));
+        var sword = GearItemSets.SWORD.gearItem().construct(List.of(PartInstance.from(blade), PartInstance.from(rod)));
+        var helmet = GearItemSets.HELMET.gearItem().construct(List.of(
+                PartInstance.from(GearItemSets.HELMET.mainPart().create(iron))));
+        if (ModList.get().isLoaded("draconicevolution")) {
+            var first = stack("sgex:draconium_evolved_core");
+            helper.assertTrue(craft(helper, helmet, first).isEmpty(), "Evolved helmet");
+            var gear = sword;
+            for (String tier : List.of("draconium", "wyvern", "draconic", "chaotic")) {
+                var core = stack("sgex:" + tier + "_evolved_core");
+                gear = craft(helper, gear, core);
+                helper.assertTrue(!gear.isEmpty() && craft(helper, gear, core).isEmpty(), "Evolved tier " + tier);
+            }
+        }
+        if (ModList.get().isLoaded("projecte")) {
+            var dark = stack("sgex:dark_cluster_core");
+            var red = stack("sgex:red_cluster_core");
+            var upgraded = craft(helper, sword, dark);
+            helper.assertTrue(craft(helper, sword, red).isEmpty() && craft(helper, upgraded, dark).isEmpty()
+                    && !craft(helper, upgraded, red).isEmpty(), "Dark then Red Cluster required");
+        }
+        if (ModList.get().isLoaded("slashblade")) {
+            for (String id : List.of("koshirae_core", "konpaku_core", "hidden_proud_core")) {
+                helper.assertTrue(craft(helper, sword, stack("sgex:" + id)).isEmpty(), "Ordinary sword accepted " + id);
+            }
+        }
+        if (ModList.get().isLoaded("mekanism")) {
+            helper.assertTrue(craft(helper, helmet, stack("sgex:mekanic_core")).isEmpty(), "Generic armor bypass");
+            var tool = CatalystSmithingRecipe.buildCatalyst(stack("mekanism:meka_tool"),
+                    stack("sgex:catalyst_meka_tool"), false);
+            helper.assertTrue(craft(helper, blade, tool).isEmpty(), "MekaEdge without rod");
+            helper.assertTrue(craft(helper, blade, rod, stack("sgex:catalyst_meka_edge")).isEmpty(), "Cheap catalyst");
+            var paxel = craft(helper, GearItemSets.PAXEL.mainPart().create(iron), rod, tool);
+            helper.assertTrue(paxel.is(stack("sgex:meka_tool").getItem())
+                    && GearData.getConstruction(paxel).parts().size() == 2, "Paxel parts missing");
+            hmjn023.sgex.gametest.RealMekanismCompatChecks.verifyRebuilt(helper, paxel);
+            hmjn023.sgex.gametest.RealMekanismCompatChecks.verifyRebuilt(helper, craft(helper, blade, rod, tool));
+        }
+        if (ModList.get().isLoaded("irons_spellbooks")) {
+            var book = CatalystSmithingRecipe.buildCatalyst(stack("irons_spellbooks:wimpy_spell_book"),
+                    stack("sgex:catalyst_irons_spellbook"), false);
+            helper.assertTrue(craft(helper, stack("sgex:revival_spellbook_blueprint"), book, blade).isEmpty(),
+                    "Spellbook without plate and binding");
+            helper.assertTrue(craft(helper, sword, book).isEmpty() && craft(helper, helmet, book).isEmpty()
+                    && CoreHelper.attachmentFor(book).isEmpty(), "Spellbook catalyst still installs as a core");
+            var input = new SmithingRecipeInput(new ItemStack(SGEXItems.RECONSTRUCTION_TEMPLATE.get()), sword, book);
+            helper.assertTrue(helper.getLevel().getRecipeManager().getRecipeFor(RecipeType.SMITHING, input,
+                    helper.getLevel()).isEmpty(), "Overcasting still installable via smithing");
+            var old = new hmjn023.sgex.data.CoreAttachment(ResourceLocation.parse("sgex:catalyst_irons_spellbook"),
+                    ResourceLocation.parse("sgex:overcasting"), 1, false, false, false, book.getComponentsPatch());
+            var legacy = sword.copy();
+            legacy.set(SGEXDataComponents.CORES.get(), new hmjn023.sgex.data.InstalledCores(List.of(old)));
+            helper.assertTrue(net.silentchaos512.gear.util.TraitHelper.getTraitLevel(legacy,
+                    DataResource.trait(old.familyId())) == 0 && !CoreHelper.hasCore(legacy, old.familyId()),
+                    "Retired Overcasting still active");
+            helper.assertTrue(!hmjn023.sgex.util.GearExtraction.blocksSalvage(legacy)
+                            && hmjn023.sgex.util.GearExtraction.entries(legacy).isEmpty(),
+                    "Retired catalyst must not require a workbench");
+            var outputs = SalvagerChecks.extractThenSalvage(helper, legacy);
+            helper.assertTrue(outputs.size() == 3 && ItemStack.isSameItemSameComponents(book,
+                    SalvagerChecks.one(helper, outputs, book.getItem())), "Legacy catalyst lost or duplicated");
+        }
+        if (ModList.get().isLoaded("curios")) {
+            var ingot = new ItemStack(Items.IRON_INGOT);
+            var glove = craft(helper, ingot, ingot, ingot, ingot, stack("sgex:exhausted_glove"),
+                    ingot, ingot, ingot, ingot);
+            helper.assertTrue(glove.is(stack("sgex:resonance_gauntlet").getItem())
+                    && GearData.getConstruction(glove).parts().getFirst().getMaterials().contains(iron),
+                    "Gauntlet lost its material");
         }
         helper.succeed();
     }
 
     @GameTest(template = "empty")
+    public static void workbenchRecipe(GameTestHelper helper) {
+        var iron = new ItemStack(Items.IRON_INGOT);
+        var copper = new ItemStack(Items.COPPER_INGOT);
+        var base = new ItemStack(Items.POLISHED_DEEPSLATE);
+        var bench = craft(helper, iron, new ItemStack(Items.SHEARS), iron,
+                copper, new ItemStack(Items.CRAFTING_TABLE), copper, base, ItemStack.EMPTY, base);
+        helper.assertTrue(bench.is(stack("sgex:gear_workbench").getItem()), "Workbench is not craftable");
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty")
+    public static void workbenchRepeatedCores(GameTestHelper helper) {
+        var iron = MaterialInstance.of(DataResource.material("iron"));
+        var armor = GearItemSets.HELMET.gearItem().construct(List.of(
+                PartInstance.from(GearItemSets.HELMET.mainPart().create(iron))));
+        var sword = GearItemSets.SWORD.gearItem().construct(List.of(
+                PartInstance.from(GearItemSets.SWORD.mainPart().create(iron))));
+        if (ModList.get().isLoaded("botania")) repeat(helper, armor, "nectar_core", 4);
+        if (ModList.get().isLoaded("avaritia")) repeat(helper, sword, "eternity_core", 3);
+        if (ModList.get().isLoaded("fantasy_ending")) {
+            repeat(helper, sword, "fantasy_ending_damage_core", 5);
+            var crowded = repeat(helper, sword, "fade_power_core", 5);
+            if (ModList.get().isLoaded("psi") && ModList.get().isLoaded("avaritia")) {
+                for (String id : List.of("sgex:fantasy_ending_damage_core", "sgex:eternity_core",
+                        "sgex:psionizing_radiation_core", "psi:cad_socket_basic")) {
+                    int levels = switch (id) {
+                        case "sgex:eternity_core" -> 3;
+                        case "sgex:psionizing_radiation_core" -> 1;
+                        default -> 5;
+                    };
+                    for (int i = 0; i < levels; i++) {
+                        crowded = CoreHelper.installCore(crowded, stack(id), CoreInstallMode.PROGRESSION).orElseThrow();
+                    }
+                }
+                var recovered = SalvagerChecks.extractThenSalvage(helper, crowded);
+                helper.assertTrue(recovered.size() == 20, "Workbench lost parts beyond 18 outputs");
+            }
+        }
+        if (ModList.get().isLoaded("ars_nouveau")) {
+            var threaded = repeat(helper, armor, "alterative_core", 3);
+            var holder = new com.hollingsworth.arsnouveau.common.items.data.ArmorPerkHolder().setTier(2);
+            threaded.set(DataComponentRegistry.ARMOR_PERKS.get(), holder.setPerks(List.of(MagicCapacityPerk.INSTANCE)));
+            helper.assertTrue(CoreHelper.prepareCoreRemoval(threaded).isEmpty(), "Threaded core was removable");
+            var outputs = SalvagerChecks.extractThenSalvage(helper, threaded);
+            SalvagerChecks.one(helper, outputs, stack("ars_nouveau:thread_magic_capacity").getItem());
+            helper.assertTrue(outputs.size() == 5, "Unexpected Alterative salvage");
+        }
+        helper.succeed();
+    }
+
+    private static ItemStack repeat(GameTestHelper helper, ItemStack gear, String id, int count) {
+        var core = stack("sgex:" + id);
+        for (int i = 0; i < count; i++) {
+            gear = CoreHelper.installCore(gear, core, CoreInstallMode.PROGRESSION).orElseThrow();
+        }
+        var outputs = SalvagerChecks.extractThenSalvage(helper, gear);
+        helper.assertTrue(outputs.stream().filter(out -> out.is(core.getItem())).mapToInt(ItemStack::getCount).sum()
+                == count && outputs.size() == count + 1, "Wrong recovery count for " + id);
+        var rest = gear;
+        for (int i = 0; i < count; i++) {
+            var removal = CoreHelper.prepareCoreRemoval(rest).orElseThrow();
+            helper.assertTrue(removal.removedCore().getCount() == 1, "Invalid template return " + id);
+            rest = removal.updatedGear();
+        }
+        helper.assertTrue(CoreHelper.prepareCoreRemoval(rest).isEmpty(), "Extra level " + id);
+        return gear;
+    }
+
+    @GameTest(template = "empty")
+    public static void socketProgression(GameTestHelper helper) {
+        if (ModList.get().isLoaded("psi")) {
+            var gear = new ItemStack(GearItemSets.HELMET.gearItem());
+            var socket = stack("psi:cad_socket_basic");
+            helper.assertTrue(craft(helper, gear, socket).isEmpty(), "Socket without prerequisite");
+            gear = craft(helper, gear, stack("sgex:psionizing_radiation_core"));
+            var player = helper.makeMockPlayer(GameType.SURVIVAL);
+            for (int count = 1; count <= 6; count++) {
+                helper.assertTrue(PsiModule.socketCount(gear) == count, "Wrong socket count " + count);
+                if (count == 6) {
+                    var remaining = gear;
+                    for (int slots = 5; slots > 0; slots--) {
+                        var removal = CoreHelper.prepareCoreRemoval(remaining).orElseThrow();
+                        remaining = removal.updatedGear();
+                        helper.assertTrue(removal.removedCore().is(socket.getItem())
+                                && removal.removedCore().getCount() == 1 && PsiModule.socketCount(remaining) == slots,
+                                "Return one non-stackable extension per template before the Psi core");
+                    }
+                }
+                var event = new AnvilUpdateEvent(gear, socket, "", 0, player);
+                NeoForge.EVENT_BUS.post(event);
+                gear = craft(helper, gear, socket);
+                helper.assertTrue(ItemStack.isSameItemSameComponents(gear, event.getOutput()), "Socket paths differ");
+            }
+            helper.assertTrue(gear.isEmpty(), "Seventh socket");
+        }
+        helper.succeed();
+    }
+
+    private static ItemStack stack(String id) {
+        return new ItemStack(BuiltInRegistries.ITEM.getOptional(ResourceLocation.parse(id)).orElseThrow());
+    }
+
+    private static ItemStack craft(GameTestHelper helper, ItemStack... items) {
+        int width = Math.min(3, items.length);
+        var input = CraftingInput.of(width, items.length / width, List.of(items));
+        var level = helper.getLevel();
+        return level.getRecipeManager().getRecipeFor(RecipeType.CRAFTING, input, level)
+                .map(holder -> holder.value().assemble(input, level.registryAccess())).orElse(ItemStack.EMPTY);
+    }
+
+    @GameTest(template = "empty")
     public static void arcaneArmorCoreInheritsSameSlotSpellBonuses(GameTestHelper helper) {
+        var blank = new ItemStack(BuiltInRegistries.ITEM.get(ResourceLocation.parse("sgex:arcane_armor_core")));
+        var helmet = new ItemStack(GearItemSets.HELMET.gearItem());
+        helper.assertTrue(CoreHelper.installCore(helmet, blank, CoreInstallMode.PROGRESSION).isEmpty(),
+                "An arcane armor core without a source must be rejected safely");
         if (ModList.get().isLoaded("irons_spellbooks")) {
             checkArcaneArmorSource(helper, "irons_spellbooks:pyromancer_helmet");
         }
@@ -234,7 +417,9 @@ public final class ReconstructionGameTests {
         var holder = source.get(component).setPerks(List.of(MagicCapacityPerk.INSTANCE));
         source.set(component, holder);
         ItemStack core = forgeArcaneArmorCore(helper, source);
-        ItemStack boots = new ItemStack(GearItemSets.BOOTS.gearItem());
+        var iron = MaterialInstance.of(DataResource.material("iron"));
+        var plates = GearItemSets.BOOTS.mainPart().create(iron);
+        ItemStack boots = GearItemSets.BOOTS.gearItem().construct(List.of(PartInstance.from(plates)));
         ItemStack converted = CoreHelper.installCore(boots, core, CoreInstallMode.PROGRESSION).orElseThrow();
         helper.assertTrue(holder.equals(converted.get(component))
                         && holder.getSlotsForTier(source).equals(holder.getSlotsForTier(converted)),
@@ -252,7 +437,16 @@ public final class ReconstructionGameTests {
             helper.assertTrue(fall.isCanceled() || fall.getDamageMultiplier() == 0 || fall.getDistance() == 0,
                     "Arcanist fall protection must work on the converted boots");
         }
+        var outputs = SalvagerChecks.extractThenSalvage(helper, converted);
+        SalvagerChecks.one(helper, outputs, plates.getItem());
+        var returned = SalvagerChecks.one(helper, outputs, core.getItem());
+        var rebuilt = CoreHelper.installCore(boots, returned, CoreInstallMode.PROGRESSION).orElseThrow();
+        helper.assertTrue(outputs.size() == 2 && holder.equals(rebuilt.get(component)),
+                "Thread changed during salvage and reinstallation");
         converted.set(component, holder.setPerks(List.of()));
+        var cleared = SalvagerChecks.one(helper, SalvagerChecks.extractThenSalvage(helper, converted), core.getItem());
+        helper.assertTrue(cleared.get(SGEXDataComponents.CATALYST_SOURCE.get()).copyOne()
+                .get(component).getPerks().isEmpty(), "Removed thread reappeared after salvage");
         var removal = CoreHelper.prepareCoreRemoval(converted).orElseThrow();
         ItemStack recovered = removal.removedCore().get(SGEXDataComponents.CATALYST_SOURCE.get()).copyOne();
         helper.assertTrue(recovered.get(component).getPerks().isEmpty() && !removal.updatedGear().has(component),

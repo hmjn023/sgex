@@ -108,9 +108,9 @@
 ## 9. Iron's Spells 'n Spellbooks
 
 - **主役装備**: `Revival Spellbook`（Plate + Binding + `catalyst_irons_spellbook`、最大スペルスロット 12）
-- **固有トレイト `Overcasting`**:
-  - 魔法詠唱ダメージを `√(元魔法ダメージ² + SGear攻撃力/魔法攻撃力²)` へ拡張し、攻撃系トレイト（`Sassy`, `Deflection`, `Dragon Force` 等）を魔法ヒットへ統合。
-  - Silent Gear 固有の **`magic_damage` ステータス** が活きる最大の受け皿となり、`Astral`（高 `magic_damage` ＋高 `charging_value`）＋ Starlight Charging との組み合わせが最高峰の魔導書ビルドになる。
+- **固有トレイト `Overcasting`**
+  - 魔法書スロットの再構築魔導書にのみ適用する。魔法の基本ダメージを `√(元魔法ダメージ² + 魔導書の攻撃力²)` で計算し、魔導書の攻撃系トレイトを反映する。`magic_damage` はこの計算には加えない。
+  - 通常の装備には後付けできない。魔導書の固有トレイトと製作時のカタリストは解体の妨げにならない。
 
 ---
 

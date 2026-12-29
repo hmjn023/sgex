@@ -47,9 +47,8 @@ public abstract class GearDataMixin {
             return null;
         }
         List<EmbossmentTraitData> embossed = CoreEffectHandlers.embossedTraits(stack);
-        boolean revivalSpellbook = IronsSpellbookModule.REVIVAL_SPELLBOOK.isBound()
-                && stack.is(IronsSpellbookModule.REVIVAL_SPELLBOOK.get());
-        if (embossed.isEmpty() && !revivalSpellbook) {
+        boolean overcasting = IronsSpellbookModule.isOvercastingHost(stack);
+        if (embossed.isEmpty() && !overcasting) {
             return null;
         }
 
@@ -74,7 +73,7 @@ public abstract class GearDataMixin {
             }
         }
 
-        if (revivalSpellbook && updatedTraits.stream().noneMatch(trait ->
+        if (overcasting && updatedTraits.stream().noneMatch(trait ->
                 trait.getTraitId().equals(IronsSpellbookModule.OVERCASTING_TRAIT))) {
             updatedTraits.add(TraitInstance.of(DataResource.trait(IronsSpellbookModule.OVERCASTING_TRAIT), 1));
         }

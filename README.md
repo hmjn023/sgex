@@ -70,6 +70,10 @@ right slot. This costs three levels. Each of the ProudSoul, kill and refine
 counts keeps the higher value. Look up the Reforged SlashBlade in JEI and
 select the crafting or anvil tab to see these steps.
 
+Craft a Reforged SlashBlade with a Konpaku Core and a compatible enchanted
+book to transfer the enchantments. For refinement, combine the blade with
+a Proud Soul directly at an anvil.
+
 ### Catalysts and Blitz Guns
 
 At a smithing table, place a Reconstruction Template, the original weapon
@@ -78,9 +82,21 @@ This consumes a TaCZ gun. A SlashBlade stays in the base slot by default.
 With `shouldConsumeSlashblade` enabled, smithing consumes the blade and
 transfers its full state.
 
-Craft a Blitz Gun with its reusable blueprint, the gun catalyst, two
-Crimson Steel Ingots and gunpowder. Use a configured TaCZ gun as the
+Craft a Blitz Gun with its reusable blueprint, the gun catalyst, a
+Silent Gear shield plate and a rod. Use a configured TaCZ gun as the
 source to carry over its gun ID and ammunition.
+
+Use a shield plate, binding, reusable Revival Spellbook blueprint and spellbook
+catalyst to reconstruct a spellbook. Alternatively, install the spellbook catalyst
+on damageable Silent Gear equipment to grant Overcasting permanently.
+
+A Meka-Tool catalyst and a rod need a sword blade for MekaEdge or a paxel head
+for the rebuilt Meka-Tool. Surround an Exhausted Glove with eight compatible
+ingots to make a Resonance Gauntlet.
+
+JEI shows upgrade examples under the uses of each core. Install Evolved cores
+in order (Draconium, Wyvern, Draconic, Chaotic) and Dark Cluster before Red.
+Install Psionizing Radiation before adding up to five Basic CAD Sockets.
 
 ## Mekanism and ProjectE armor cores
 

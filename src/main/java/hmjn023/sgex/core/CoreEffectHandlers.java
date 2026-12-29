@@ -5,7 +5,9 @@ import hmjn023.sgex.data.InstalledCores;
 import hmjn023.sgex.util.CoreHelper;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
+import net.silentchaos512.gear.api.item.GearItem;
 import net.silentchaos512.gear.api.traits.TraitInstance;
+import net.silentchaos512.gear.setup.gear.GearTypes;
 import net.silentchaos512.gear.util.TraitHelper;
 
 import java.util.List;
@@ -18,7 +20,7 @@ public final class CoreEffectHandlers {
     }
 
     public static int level(ItemStack gear, ResourceLocation familyId) {
-        return installed(gear).entries().stream()
+        return installed(gear).activeEntries().stream()
                 .filter(core -> core.familyId().equals(familyId))
                 .mapToInt(CoreAttachment::level)
                 .max()
@@ -62,16 +64,23 @@ public final class CoreEffectHandlers {
         if (tier == 0) {
             return EvolvedProfile.NONE;
         }
-        int multiplier = 1 << (2 * (tier - 1));
-        int inject = level(gear, ResourceLocation.fromNamespaceAndPath("sgex", "inject"));
-        return new EvolvedProfile(tier, tier * 4 + inject, tier * 3 + inject * 3, 16_000_000L * multiplier);
+        long capacity = 16_000_000L << (2 * (tier - 1));
+        int extraColumn = level(gear, ResourceLocation.fromNamespaceAndPath("sgex", "inject")) > 0 ? 1 : 0;
+        // Preserve the lower-tier sizes of legacy armor carrying Evolved.
+        boolean armor = gear.getItem() instanceof GearItem item && item.getGearType().matches(GearTypes.ARMOR.get());
+        return switch (tier) {
+            case 1 -> new EvolvedProfile(tier, (armor ? 5 : 4) + extraColumn, armor ? 4 : 3, capacity);
+            case 2 -> new EvolvedProfile(tier, (armor ? 6 : 5) + extraColumn, armor ? 5 : 4, capacity);
+            case 3 -> new EvolvedProfile(tier, 8 + extraColumn, 6, capacity);
+            default -> new EvolvedProfile(tier, 10 + extraColumn, 8, capacity);
+        };
     }
 
     private static InstalledCores installed(ItemStack gear) {
         return CoreHelper.getInstalledCores(gear);
     }
 
-    public record EvolvedProfile(int tier, int moduleSlots, int upgradeSlots, long energyCapacity) {
+    public record EvolvedProfile(int tier, int gridWidth, int gridHeight, long energyCapacity) {
         public static final EvolvedProfile NONE = new EvolvedProfile(0, 0, 0, 0L);
     }
 }

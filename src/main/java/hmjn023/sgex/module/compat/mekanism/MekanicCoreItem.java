@@ -5,6 +5,9 @@ import hmjn023.sgex.data.CoreInstallMode;
 import hmjn023.sgex.data.InstalledCores;
 import hmjn023.sgex.registry.SGEXDataComponents;
 import hmjn023.sgex.util.CoreHelper;
+import hmjn023.sgex.util.GearExtraction;
+import mekanism.api.MekanismAPI;
+import mekanism.common.registries.MekanismDataComponents;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
@@ -153,6 +156,43 @@ public final class MekanicCoreItem extends Item {
         } catch (LinkageError ignored) {
             // Mekanism classes absent in minimal test environments.
         }
+    }
+
+    public static void listModules(ItemStack gear, List<GearExtraction.Entry> entries) {
+        var stored = gear.get(MekanismDataComponents.MODULE_CONTAINER.get());
+        if (stored == null) return;
+        for (var module : stored.typedModules().values()) {
+            var type = module.getData();
+            entries.add(new GearExtraction.Entry(GearExtraction.Kind.MEKA, MekanismAPI.MODULE_REGISTRY.getId(type),
+                    new ItemStack(type.getItemHolder()), "×" + module.getInstalledCount(), ""));
+        }
+    }
+
+    public static ItemStack extractModule(ItemStack gear, int id, Player player) {
+        var registry = MekanismAPI.MODULE_REGISTRY;
+        var type = registry.byId(id);
+        var key = MekanismDataComponents.MODULE_CONTAINER.get();
+        var before = gear.get(key);
+        if (type == null || before == null || !before.typedModules().containsKey(type)) return ItemStack.EMPTY;
+        int count = before.typedModules().get(type).getInstalledCount();
+        var energy = gear.get(MekanismDataComponents.ATTACHED_ENERGY.get());
+        before.removeModule(player.registryAccess(), gear, registry.wrapAsHolder(type), 1);
+        var after = gear.get(key);
+        var remaining = after == null ? null : after.typedModules().get(type);
+        if ((remaining == null ? 0 : remaining.getInstalledCount()) != count - 1) return ItemStack.EMPTY;
+        // Removing an energy unit can reduce capacity below the charge the player owns.
+        if (energy != null && energy.containers().stream().anyMatch(value -> value > 0)) {
+            var storage = mekanism.common.util.StorageUtils.getEnergyContainer(gear, 0);
+            if (storage == null || energy.containers().getFirst() > storage.getMaxEnergy()
+                    || !energy.equals(gear.get(MekanismDataComponents.ATTACHED_ENERGY.get()))) return ItemStack.EMPTY;
+        }
+        return new ItemStack(type.getItemHolder());
+    }
+
+    public static boolean hasInstalledModules(ItemStack gear) {
+        var modules = gear.get(mekanism.common.registries.MekanismDataComponents.MODULE_CONTAINER.get());
+        return (modules != null && !modules.modules().isEmpty())
+                || !gear.getOrDefault(GroupACompatDataComponents.MEKANISM_MODULES.get(), List.of()).isEmpty();
     }
 
     /** Move the current module/energy state back to the recovered core, never leave two usable copies. */

@@ -70,12 +70,10 @@ import net.silentchaos512.gear.gear.part.PartInstance;
 import net.silentchaos512.gear.gear.trait.Trait;
 import net.silentchaos512.gear.item.GearItemSet;
 import net.silentchaos512.gear.setup.GearItemSets;
-import net.silentchaos512.gear.setup.SgBlocks;
 import net.silentchaos512.gear.setup.SgItems;
 import net.silentchaos512.gear.setup.SgRegistries;
 import net.silentchaos512.gear.setup.gear.GearProperties;
 import net.silentchaos512.gear.setup.gear.GearTypes;
-import net.silentchaos512.gear.block.salvager.SalvagerBlockEntity;
 import net.silentchaos512.gear.util.GearData;
 import net.silentchaos512.gear.util.TraitHelper;
 
@@ -240,8 +238,8 @@ public final class SGEXGameTests {
         );
         helper.assertTrue(!remaining.get(1).isEmpty(), "Removed core should be returned in remaining items");
 
-        // 6. Non-removable cores: overload_core, override_core, konpaku_core
-        for (String nonRemovableId : List.of("overload_core", "override_core", "konpaku_core")) {
+        // 6. Non-removable cores on ordinary swords
+        for (String nonRemovableId : List.of("overload_core", "override_core")) {
             ItemStack testGear = createGear(GearItemSets.SWORD, ResourceLocation.fromNamespaceAndPath("silentgear", "iron"));
             CoreAttachment attachment = attachmentFromDef(nonRemovableId);
             ItemStack installed = CoreHelper.installCore(testGear, attachment, CoreInstallMode.PROGRESSION)
@@ -292,14 +290,47 @@ public final class SGEXGameTests {
     }
 
     @GameTest(template = "empty")
-    public static void salvagerCoreRecovery(GameTestHelper helper) {
-        BlockPos salvagerPos = new BlockPos(1, 1, 1);
-        helper.setBlock(salvagerPos, SgBlocks.SALVAGER.get());
+    public static void workbenchOptionalParts(GameTestHelper helper) {
+        var iron = ResourceLocation.parse("silentgear:iron");
+        var pick = createGear(GearItemSets.PICKAXE, iron);
+        var material = MaterialInstance.of(DataResource.material("diamond"));
+        var tip = SgItems.TIP.get().create(material);
+        var coating = SgItems.COATING.get().create(MaterialInstance.of(DataResource.material("gold")));
+        GearData.addUpgradePart(pick, PartInstance.from(tip));
+        GearData.addUpgradePart(pick, PartInstance.from(coating));
+        GearData.recalculateGearData(pick, null);
+        pick.setDamageValue(pick.getMaxDamage() / 2);
+        var first = SalvagerChecks.extract(helper, pick, coating.getItem());
+        helper.assertTrue(ItemStack.isSameItemSameComponents(first.output(), coating)
+                && GearData.getConstruction(first.gear()).parts().size() == 3
+                && first.gear().getDamageValue() > 0, "Lost coating data or repaired the tool");
+        var second = SalvagerChecks.extract(helper, first.gear(), tip.getItem());
+        helper.assertTrue(ItemStack.isSameItemSameComponents(second.output(), tip)
+                && GearData.getConstruction(second.gear()).parts().size() == 2
+                && hmjn023.sgex.util.GearExtraction.entries(second.gear()).isEmpty(),
+                "Lost tip data or exposed structural parts");
 
-        BlockEntity be = helper.getBlockEntity(salvagerPos);
-        helper.assertTrue(be instanceof SalvagerBlockEntity, "Expected SalvagerBlockEntity at " + salvagerPos);
-        SalvagerBlockEntity salvager = (SalvagerBlockEntity) be;
+        var leather = MaterialInstance.of(DataResource.material("leather"));
+        var boots = createArmor(GearItemSets.BOOTS, iron);
+        var lining = SgItems.LINING.get().create(leather);
+        GearData.addUpgradePart(boots, PartInstance.from(lining));
+        var unlined = SalvagerChecks.extract(helper, boots, lining.getItem());
+        helper.assertTrue(ItemStack.isSameItemSameComponents(lining, unlined.output()), "Lost lining");
+        var grip = SgItems.GRIP.get().create(leather);
+        var binding = SgItems.BINDING.get().create(MaterialInstance.of(DataResource.material("string")));
+        var tool = second.gear();
+        GearData.addUpgradePart(tool, PartInstance.from(grip));
+        GearData.addUpgradePart(tool, PartInstance.from(binding));
+        var unbound = SalvagerChecks.extract(helper, tool, binding.getItem());
+        var bare = SalvagerChecks.extract(helper, unbound.gear(), grip.getItem());
+        helper.assertTrue(ItemStack.isSameItemSameComponents(binding, unbound.output())
+                && ItemStack.isSameItemSameComponents(grip, bare.output())
+                && GearData.getConstruction(bare.gear()).parts().size() == 2, "Grip or binding changed");
+        helper.succeed();
+    }
 
+    @GameTest(template = "empty")
+    public static void selectiveWorkbenchRecovery(GameTestHelper helper) {
         ItemStack boots = createArmor(GearItemSets.BOOTS, ResourceLocation.fromNamespaceAndPath("silentgear", "iron"));
         ItemStack celestialCore = new ItemStack(SGEXItems.CELESTIAL_CORE.get());
         boots = CoreHelper.installCore(boots, celestialCore, CoreInstallMode.PROGRESSION).orElseThrow();
@@ -308,35 +339,13 @@ public final class SGEXGameTests {
         new EmbossmentTraitData(sgexId("sassy"), 1).writeTo(embossCore);
         boots = CoreHelper.installCore(boots, embossCore, CoreInstallMode.PROGRESSION).orElseThrow();
 
-        salvager.setItem(0, boots);
-
-        BlockPos worldPos = helper.absolutePos(salvagerPos);
-        var state = helper.getBlockState(salvagerPos);
-        for (int tick = 0; tick < 400 && !salvager.getInputItem().isEmpty(); tick++) {
-            SalvagerBlockEntity.tick(helper.getLevel(), worldPos, state, salvager);
-        }
-
-        helper.assertTrue(salvager.getInputItem().isEmpty(), "Salvager should have consumed the input gear");
-
-        boolean foundCelestial = false;
-        boolean foundEmbossment = false;
-        for (int slot = 1; slot < salvager.getContainerSize(); slot++) {
-            ItemStack out = salvager.getItem(slot);
-            if (out.isEmpty()) {
-                continue;
-            }
-            if (out.is(SGEXItems.CELESTIAL_CORE.get())) {
-                foundCelestial = true;
-            } else if (out.is(SGEXItems.EMBOSSMENT_CORE.get())) {
-                var traitData = EmbossmentTraitData.read(out);
-                if (traitData.isPresent() && traitData.orElseThrow().traitId().equals(sgexId("sassy"))) {
-                    foundEmbossment = true;
-                }
-            }
-        }
-
-        helper.assertTrue(foundCelestial, "Salvager should recover celestial_core");
-        helper.assertTrue(foundEmbossment, "Salvager should recover embossment_core with EmbossmentTraitData");
+        SalvagerChecks.blocked(helper, boots);
+        var first = SalvagerChecks.extract(helper, boots, embossCore.getItem());
+        helper.assertTrue(EmbossmentTraitData.read(first.output()).orElseThrow().traitId().equals(sgexId("sassy"))
+                        && CoreHelper.hasCore(first.gear(), sgexId("celestial")), "Wrong core or lost trait");
+        var results = SalvagerChecks.extractThenSalvage(helper, first.gear());
+        SalvagerChecks.one(helper, results, celestialCore.getItem());
+        helper.assertTrue(results.size() == 2, "Duplicate core after removal");
         helper.succeed();
     }
 
@@ -460,6 +469,9 @@ public final class SGEXGameTests {
                 afloatDamage == 15.0F,
                 "afloat while riding should add +5.0 damage (total 15.0), got: " + afloatDamage
         );
+        // Compare two hits under identical conditions, without independent Apothic critical rolls.
+        BuiltInRegistries.ATTRIBUTE.getHolder(ResourceLocation.parse("apothic_attributes:crit_chance"))
+                .map(player::getAttribute).ifPresent(attribute -> attribute.setBaseValue(0));
         // The native Silent Gear damage event must finish all weapon traits before
         // Deflection bypasses armor. Afloat's +5 must be applied exactly once.
         PartInstance ethericMain = PartInstance.from(GearItemSets.SWORD.mainPart().create(

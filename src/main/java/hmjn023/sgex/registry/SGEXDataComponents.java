@@ -30,6 +30,13 @@ public final class SGEXDataComponents {
                             .networkSynchronized(ItemContainerContents.STREAM_CODEC)
             );
 
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<ItemContainerContents>> PSI_SENSOR =
+            SGEXRegistries.DATA_COMPONENTS.registerComponentType(
+                    "psi_sensor",
+                    builder -> builder.persistent(ItemContainerContents.CODEC)
+                            .networkSynchronized(ItemContainerContents.STREAM_CODEC)
+            );
+
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<Boolean>> SLASHBLADE_FULL_INHERIT =
             SGEXRegistries.DATA_COMPONENTS.registerComponentType(
                     "slashblade_full_inherit",

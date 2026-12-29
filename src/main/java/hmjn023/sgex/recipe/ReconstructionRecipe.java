@@ -15,7 +15,13 @@ import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.world.item.crafting.ShapedRecipe;
 import net.minecraft.world.item.crafting.ShapelessRecipe;
 import net.minecraft.world.level.Level;
+import hmjn023.sgex.registry.SGEXDataComponents;
+import hmjn023.sgex.module.compat.slashblade.SlashBladeModule;
+import net.silentchaos512.gear.api.item.GearItem;
+import net.silentchaos512.gear.gear.material.MaterialInstance;
 import net.silentchaos512.gear.gear.part.PartInstance;
+import net.silentchaos512.gear.setup.GearItemSets;
+import net.silentchaos512.gear.setup.gear.PartTypes;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -54,7 +60,16 @@ public final class ReconstructionRecipe implements CraftingRecipe {
     @Override
     public boolean matches(CraftingInput input, Level level) {
         if (!delegate.matches(input, level)) return false;
-        return !isBlade(delegate.getResultItem(level.registryAccess())) || bladeParts(input).size() == 3;
+        ItemStack result = delegate.getResultItem(level.registryAccess());
+        if (isBlade(result)) return isKonpaku(result)
+                ? !SlashBladeModule.applyKonpaku(input).isEmpty() : bladeParts(input).size() == 3;
+        if (isGauntlet(result)) return metals(input).size() == 8;
+        return equipment(input) != null;
+    }
+
+    // Konpaku upgrades an existing blade, while new blades use three parts.
+    public boolean isKonpaku(ItemStack result) {
+        return isBlade(result) && getIngredients().stream().anyMatch(ingredient -> ingredient.test(result));
     }
 
     private static boolean isBlade(ItemStack stack) {
@@ -101,24 +116,72 @@ public final class ReconstructionRecipe implements CraftingRecipe {
         if (result.isEmpty()) return result;
 
         if (isBlade(result)) {
+            if (isKonpaku(result)) return SlashBladeModule.applyKonpaku(input);
             var blade = bladeParts(input);
-            return blade.isEmpty() ? ItemStack.EMPTY : ReconstructionDefaults.construct(result, blade);
+            return !blade.isEmpty() && result.getItem() instanceof GearItem gear
+                    ? gear.construct(blade) : ItemStack.EMPTY;
         }
 
-        List<PartInstance> parts = new ArrayList<>();
+        if (isGauntlet(result)) {
+            var materials = metals(input);
+            return materials.size() == 8 ? gauntlet(result, materials) : ItemStack.EMPTY;
+        }
+        var assembly = equipment(input);
+        if (assembly == null || !(result.getItem() instanceof GearItem gear)) return ItemStack.EMPTY;
+        ItemStack built = gear.construct(List.of(assembly.main(), assembly.secondary()));
+        if (!built.isEmpty()) ReconstructionPayload.inheritCatalyst(assembly.catalyst(), built);
+        return built;
+    }
+
+    // The JSON fixes the exact part IDs. Validate the actual materials and retain
+    // both parts in canonical order, even when the grid is reversed.
+    private static Assembly equipment(CraftingInput input) {
+        PartInstance main = null;
+        PartInstance secondary = null;
         ItemStack catalyst = ItemStack.EMPTY;
-        for (ItemStack stack : input.items()) {
+        for (var stack : input.items()) {
             if (stack.isEmpty()) continue;
-            PartInstance part = PartInstance.from(stack, false);
-            if (part != null && part.isValid()) parts.add(part);
             var id = BuiltInRegistries.ITEM.getKey(stack.getItem());
-            if (!id.getNamespace().equals("sgex") || !id.getPath().startsWith("catalyst_")) continue;
-
-            catalyst = stack;
+            if (id.getNamespace().equals("sgex") && id.getPath().endsWith("_blueprint")) continue;
+            if (id.getNamespace().equals("sgex") && id.getPath().startsWith("catalyst_")) {
+                if (stack.getOrDefault(SGEXDataComponents.CATALYST_SOURCE.get(),
+                        net.minecraft.world.item.component.ItemContainerContents.EMPTY).copyOne().isEmpty()) return null;
+                catalyst = stack;
+                continue;
+            }
+            var part = PartInstance.from(stack, false);
+            if (part == null || !part.isValid() || part.getMaterials().isEmpty()) return null;
+            if (part.getType() == PartTypes.MAIN.get()) main = part;
+            else secondary = part;
         }
-        result = ReconstructionDefaults.construct(result, parts);
-        if (result.isEmpty()) return ItemStack.EMPTY;
-        if (!catalyst.isEmpty()) ReconstructionPayload.inheritCatalyst(catalyst, result);
-        return result;
+        return main == null || secondary == null || catalyst.isEmpty() ? null : new Assembly(main, secondary, catalyst);
+    }
+
+    private record Assembly(PartInstance main, PartInstance secondary, ItemStack catalyst) {}
+
+    public static boolean isGauntlet(ItemStack stack) {
+        return BuiltInRegistries.ITEM.getKey(stack.getItem()).getPath().equals("resonance_gauntlet");
+    }
+
+    public static boolean isGauntletMaterial(ItemStack stack) {
+        var material = MaterialInstance.from(stack);
+        return material != null && material.allowedInPart(PartTypes.MAIN.get());
+    }
+
+    private static List<MaterialInstance> metals(CraftingInput input) {
+        var materials = new ArrayList<MaterialInstance>();
+        for (int i = 0; i < input.size(); i++) {
+            if (i == 4) continue;
+            var stack = input.getItem(i);
+            if (!isGauntletMaterial(stack)) return List.of();
+            materials.add(MaterialInstance.from(stack));
+        }
+        return materials;
+    }
+
+    public static ItemStack gauntlet(ItemStack blank, List<MaterialInstance> metals) {
+        var band = PartInstance.from(GearItemSets.BRACELET.mainPart().create(metals), false);
+        if (band == null || !band.isValid() || !(blank.getItem() instanceof GearItem gear)) return ItemStack.EMPTY;
+        return gear.construct(List.of(band));
     }
 }

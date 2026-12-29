@@ -1,5 +1,8 @@
 package hmjn023.sgex.module.compat.productivemetalworks;
 
+import hmjn023.sgex.recipe.ReconstructionRecipe;
+import net.silentchaos512.gear.gear.material.MaterialInstance;
+import net.minecraft.world.item.Items;
 import com.mojang.logging.LogUtils;
 import hmjn023.sgex.config.SGEXConfig;
 import hmjn023.sgex.recipe.CatalystSmithingRecipe;
@@ -48,8 +51,9 @@ public final class CatalystCastingBridge {
 
     public static Object adapt(Object recipe, ItemStack cast, FluidStack fluid, ItemStack pendingOutput,
                                HolderLookup.Provider registries) {
-        if (recipe == null || cast.isEmpty() || !RECONSTRUCTION_FLUID.equals(
-                BuiltInRegistries.FLUID.getKey(fluid.getFluid()))) {
+        if (recipe == null || cast.isEmpty()) return recipe;
+        boolean glove = BuiltInRegistries.ITEM.getKey(cast.getItem()).toString().equals("sgex:exhausted_glove");
+        if (!glove && !RECONSTRUCTION_FLUID.equals(BuiltInRegistries.FLUID.getKey(fluid.getFluid()))) {
             return recipe;
         }
         try {
@@ -57,6 +61,15 @@ public final class CatalystCastingBridge {
             Field resultField = recipeClass.getField("result");
             ItemStack template = (ItemStack) resultField.get(recipe);
             ResourceLocation resultId = BuiltInRegistries.ITEM.getKey(template.getItem());
+            if (glove && resultId.toString().equals("sgex:resonance_gauntlet")) {
+                var iron = MaterialInstance.from(new ItemStack(Items.IRON_INGOT));
+                if (iron == null) return null;
+                var gauntlet = ReconstructionRecipe.gauntlet(template, java.util.Collections.nCopies(8, iron));
+                if (gauntlet.isEmpty()) return null;
+                var field = recipeClass.getField("fluid");
+                return recipeClass.getConstructor(Ingredient.class, field.getType(), ItemStack.class, boolean.class)
+                        .newInstance(recipeClass.getField("cast").get(recipe), field.get(recipe), gauntlet, true);
+            }
             if (!resultId.getNamespace().equals("sgex") || !resultId.getPath().startsWith("catalyst_")) {
                 return recipe;
             }

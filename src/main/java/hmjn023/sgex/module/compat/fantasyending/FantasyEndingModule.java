@@ -89,6 +89,10 @@ public final class FantasyEndingModule implements SGEXModule {
         }
     }
 
+    public static void afterExternalHit(LivingEntity attacker, ItemStack gear, LivingEntity target) {
+        if (ModList.get().isLoaded(MOD_ID)) FantasyEndingApiBridge.applyAttack(attacker, gear, target);
+    }
+
     public static int effectiveFantasyEndingDamageLevel(ItemStack gear) {
         if (!CoreHelper.isSilentGearItem(gear)) {
             return 0;

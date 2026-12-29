@@ -16,6 +16,8 @@ import com.hollingsworth.arsnouveau.common.perk.RepairingPerk;
 import com.hollingsworth.arsnouveau.common.items.data.ArmorPerkHolder;
 import com.hollingsworth.arsnouveau.common.items.data.ReactiveCasterData;
 import com.hollingsworth.arsnouveau.setup.registry.DataComponentRegistry;
+import com.hollingsworth.arsnouveau.common.perk.EmptyPerk;
+import hmjn023.sgex.util.GearExtraction;
 import hmjn023.sgex.SGEX;
 import hmjn023.sgex.config.SGEXConfig;
 import hmjn023.sgex.core.ArcaneArmorCore;
@@ -159,6 +161,33 @@ final class ArsNouveauApiBridge {
                 tickable.tick(gear, player.level(), player, instance);
             }
         }
+    }
+
+    static boolean hasThreads(ItemStack gear) {
+        var holder = gear.get(DataComponentRegistry.ARMOR_PERKS.get());
+        return holder != null && holder.getPerks().stream().anyMatch(perk -> !(perk instanceof EmptyPerk));
+    }
+
+    static void listThreads(ItemStack gear, List<GearExtraction.Entry> entries) {
+        var perks = gear.get(DataComponentRegistry.ARMOR_PERKS.get()).getPerks();
+        for (int i = 0; i < perks.size(); i++) {
+            var perk = perks.get(i);
+            if (perk instanceof EmptyPerk) continue;
+            var item = PerkRegistry.getPerkItemMap().get(perk.getRegistryName());
+            if (item != null) entries.add(new GearExtraction.Entry(GearExtraction.Kind.THREAD, i,
+                    new ItemStack(item), "#" + (i + 1), ""));
+        }
+    }
+
+    static ItemStack extractThread(ItemStack gear, int index) {
+        var type = DataComponentRegistry.ARMOR_PERKS.get();
+        var holder = gear.get(type);
+        var perks = new java.util.ArrayList<>(holder.getPerks());
+        var old = perks.set(index, EmptyPerk.INSTANCE);
+        var item = PerkRegistry.getPerkItemMap().get(old.getRegistryName());
+        if (item == null || old instanceof EmptyPerk) return ItemStack.EMPTY;
+        gear.set(type, holder.setPerks(perks));
+        return new ItemStack(item);
     }
 
     static void copyArmorThreads(ItemStack source, ItemStack target) {

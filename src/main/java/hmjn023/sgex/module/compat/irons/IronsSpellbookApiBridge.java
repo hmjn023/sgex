@@ -8,8 +8,14 @@ import io.redspace.ironsspellbooks.api.spells.ISpellContainer;
 import io.redspace.ironsspellbooks.api.spells.SpellData;
 import io.redspace.ironsspellbooks.api.spells.SpellSlot;
 import io.redspace.ironsspellbooks.api.util.Utils;
+import io.redspace.ironsspellbooks.damage.SpellDamageSource;
+import io.redspace.ironsspellbooks.entity.spells.AbstractMagicProjectile;
 import io.redspace.ironsspellbooks.item.SpellBook;
+import java.util.Arrays;
+import java.util.List;
+import java.util.Objects;
 import net.minecraft.network.chat.Component;
+import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.player.Player;
@@ -19,15 +25,12 @@ import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.Level;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModList;
+import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
 import net.silentchaos512.gear.api.item.GearItem;
 import net.silentchaos512.gear.api.item.GearType;
 import net.silentchaos512.gear.setup.gear.GearTypes;
 import net.silentchaos512.gear.util.TraitHelper;
 import top.theillusivec4.curios.api.CuriosApi;
-
-import java.util.Arrays;
-import java.util.List;
-import java.util.Objects;
 
 /**
  * Native 1.21.1 Iron's Spells 'n Spellbooks API integration.
@@ -39,6 +42,7 @@ final class IronsSpellbookApiBridge {
 
     static void initialize(IEventBus modEventBus, IEventBus neoForgeEventBus) {
         neoForgeEventBus.addListener(IronsSpellbookApiBridge::onSpellDamage);
+        neoForgeEventBus.addListener(IronsSpellbookApiBridge::onSpellJoin);
     }
 
     static Item createRevivalSpellbook(Item.Properties properties) {
@@ -62,11 +66,7 @@ final class IronsSpellbookApiBridge {
         if (!(event.getSpellDamageSource().getEntity() instanceof Player player)) {
             return;
         }
-        if (ModList.get().isLoaded("computercraft")
-                && !hmjn023.sgex.module.compat.cctweaked.CCTweakedModule.isFeatureEnabled(player, "overcasting")) {
-            return;
-        }
-        ItemStack casterGear = findOvercastingGear(player);
+        ItemStack casterGear = spellWeapon(player, event.getSpellDamageSource());
         if (casterGear.isEmpty()) {
             return;
         }
@@ -76,7 +76,35 @@ final class IronsSpellbookApiBridge {
         event.setAmount(finalDamage);
     }
 
-    private static ItemStack findOvercastingGear(Player player) {
+    // Hold the casting stack, including an empty source, across equipment changes in flight.
+    private static final java.util.Map<Entity, ItemStack> CASTERS = new java.util.WeakHashMap<>();
+
+    static boolean isSpell(DamageSource source) {
+        return source instanceof SpellDamageSource;
+    }
+
+    static boolean isSpellProjectile(Entity entity) {
+        return entity instanceof AbstractMagicProjectile;
+    }
+
+    private static void onSpellJoin(EntityJoinLevelEvent event) {
+        if (!event.getLevel().isClientSide() && event.getEntity() instanceof AbstractMagicProjectile shot
+                && shot.getOwner() instanceof Player player) {
+            CASTERS.putIfAbsent(shot, event.loadedFromDisk() ? ItemStack.EMPTY : findOvercastingGear(player));
+        }
+    }
+
+    static ItemStack spellWeapon(Player player, DamageSource source) {
+        if (!(source instanceof SpellDamageSource)) return ItemStack.EMPTY;
+        if (ModList.get().isLoaded("computercraft")
+                && !hmjn023.sgex.module.compat.cctweaked.CCTweakedModule.isFeatureEnabled(player, "overcasting")) {
+            return ItemStack.EMPTY;
+        }
+        var original = CASTERS.get(source.getDirectEntity());
+        return original != null ? original : findOvercastingGear(player);
+    }
+
+    static ItemStack findOvercastingGear(Player player) {
         ItemStack equippedSpellbook = Utils.getPlayerSpellbookStack(player);
         if (equippedSpellbook != null && IronsSpellbookModule.isOvercastingHost(equippedSpellbook)) {
             return equippedSpellbook;

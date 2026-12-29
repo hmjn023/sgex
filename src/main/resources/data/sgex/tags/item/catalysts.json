@@ -6,10 +6,6 @@
       "required": false
     },
     {
-      "id": "sgex:catalyst_meka_edge",
-      "required": false
-    },
-    {
       "id": "sgex:catalyst_mekaplate_helmet",
       "required": false
     },

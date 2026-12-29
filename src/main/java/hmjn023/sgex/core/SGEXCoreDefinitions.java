@@ -35,14 +35,13 @@ public final class SGEXCoreDefinitions {
 
         Map<ResourceLocation, CoreDefinition> map = new LinkedHashMap<>();
         add(map, "embossment_core", "embossment", 1, 1, true, true, true, SGEXCoreDefinitions::isGear);
-        add(map, "draconium_evolved_core", "evolved", 1, 4, true, true, false, SGEXCoreDefinitions::isGear);
-        add(map, "wyvern_evolved_core", "evolved", 2, 4, true, true, false, SGEXCoreDefinitions::isGear);
-        add(map, "draconic_evolved_core", "evolved", 3, 4, true, true, false, SGEXCoreDefinitions::isGear);
-        add(map, "chaotic_evolved_core", "evolved", 4, 4, true, true, false, SGEXCoreDefinitions::isGear);
+        add(map, "draconium_evolved_core", "evolved", 1, 4, true, true, false, SGEXCoreDefinitions::isEvolvedTarget);
+        add(map, "wyvern_evolved_core", "evolved", 2, 4, true, true, false, SGEXCoreDefinitions::isEvolvedTarget);
+        add(map, "draconic_evolved_core", "evolved", 3, 4, true, true, false, SGEXCoreDefinitions::isEvolvedTarget);
+        add(map, "chaotic_evolved_core", "evolved", 4, 4, true, true, false, SGEXCoreDefinitions::isEvolvedTarget);
         add(map, "inject_core", "inject", 1, 1, true, true, false, SGEXCoreDefinitions::isGear);
         add(map, "radiation_shielding_core", "radiation_shielding", 1, 1, true, true, false,
                 SGEXCoreDefinitions::isArmor);
-        add(map, "mekanic_core", "mekanic", 1, 1, true, true, false, SGEXCoreDefinitions::isArmor);
         add(map, "catalyst_mekaplate_helmet", "mekanic", 1, 1, true, true, false, SGEXCoreDefinitions::isHelmet);
         add(map, "catalyst_mekaplate_chestplate", "mekanic", 1, 1, true, true, false, SGEXCoreDefinitions::isChestplate);
         add(map, "catalyst_mekaplate_leggings", "mekanic", 1, 1, true, true, false, SGEXCoreDefinitions::isLeggings);
@@ -59,7 +58,9 @@ public final class SGEXCoreDefinitions {
         add(map, "psionizing_radiation_core", "psionizing_radiation", 1, 1, true, true, false,
                 SGEXCoreDefinitions::isGear);
         addForeign(map, ResourceLocation.fromNamespaceAndPath("psi", "cad_socket_basic"),
-                "socket", 1, 5, true, true, false, SGEXCoreDefinitions::isGear);
+                "socket", 1, 5, true, true, false, stack ->
+                        CoreHelper.hasCore(stack, id("psionizing_radiation"))
+                                && hmjn023.sgex.module.compat.psi.PsiModule.socketCount(stack) < 6);
         add(map, "sensor_core", "sensor", 1, 1, true, true, false, SGEXCoreDefinitions::isHelmet);
         add(map, "cardboard_core", "cardboard", 1, 1, true, true, false, SGEXCoreDefinitions::isArmor);
         add(map, "modem_core", "modem", 1, 1, true, true, false, SGEXCoreDefinitions::isChestplate);
@@ -68,9 +69,6 @@ public final class SGEXCoreDefinitions {
                 "endestshot", 1, 1, true, true, false, SGEXCoreDefinitions::isRangedWeapon);
         add(map, "nectar_core", "nectar", 1, 4, true, true, false, SGEXCoreDefinitions::isArmor);
         add(map, "eternity_core", "eternity", 1, 3, true, true, false, SGEXCoreDefinitions::isGear);
-        add(map, "konpaku_core", "konpaku", 1, 1, false, false, false, SGEXCoreDefinitions::isGear);
-        add(map, "koshirae_core", "koshirae", 1, 1, true, true, false, SGEXCoreDefinitions::isGear);
-        add(map, "hidden_proud_core", "hidden_proud", 1, 1, true, true, false, SGEXCoreDefinitions::isGear);
         add(map, "ahrim_core", "ahrim", 1, 1, true, true, false, SGEXCoreDefinitions::isHelmet);
         add(map, "dharok_core", "dharok", 1, 1, true, true, false, SGEXCoreDefinitions::isHelmet);
         add(map, "guthan_core", "guthan", 1, 1, true, true, false, SGEXCoreDefinitions::isHelmet);
@@ -207,6 +205,11 @@ public final class SGEXCoreDefinitions {
 
     private static boolean isHarvestToolOrWeapon(ItemStack stack) {
         return matches(stack, GearTypes.HARVEST_TOOL) || matches(stack, GearTypes.TOOL) || isMeleeWeapon(stack);
+    }
+
+    private static boolean isEvolvedTarget(ItemStack stack) {
+        return !isArmor(stack) && (matches(stack, GearTypes.HARVEST_TOOL) || isMeleeWeapon(stack)
+                || isRangedWeapon(stack));
     }
 
     private static boolean isNonArmorGear(ItemStack stack) {

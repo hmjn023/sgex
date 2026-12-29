@@ -85,6 +85,15 @@ final class PsiApiBridge {
         }
     }
 
+    static boolean hasBullets(ItemStack gear) {
+        var socketable = createSocketable(gear);
+        if (socketable == null) return false;
+        for (int slot = 0; slot < PsiModule.socketCount(gear); slot++) {
+            if (!socketable.getBulletInSocket(slot).isEmpty()) return true;
+        }
+        return false;
+    }
+
     private static SGearSocketable createSocketable(ItemStack stack) {
         int sockets = PsiModule.socketCount(stack);
         return sockets > 0 ? new SGearSocketable(stack, sockets) : null;

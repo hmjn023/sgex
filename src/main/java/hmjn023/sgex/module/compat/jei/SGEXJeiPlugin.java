@@ -54,6 +54,10 @@ public final class SGEXJeiPlugin implements IModPlugin {
     @Override
     public void registerRecipes(IRecipeRegistration registration) {
         ReconstructionExtension.registerParts(registration);
+        CoreRecipeExamples.register(registration);
+        net.minecraft.core.registries.BuiltInRegistries.ITEM.getOptional(ResourceLocation.parse("sgex:exhausted_glove"))
+                .ifPresent(glove -> registration.addItemStackInfo(new ItemStack(glove),
+                        net.minecraft.network.chat.Component.translatable("tooltip.sgex.glove_drop")));
         ReconstructionExtension.registerKoshirae(registration, weaponExamples);
         registration.addRecipes(
                 FluidTransmutationCategory.RECIPE_TYPE,

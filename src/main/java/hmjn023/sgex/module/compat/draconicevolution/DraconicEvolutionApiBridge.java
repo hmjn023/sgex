@@ -30,6 +30,7 @@ import hmjn023.sgex.SGEX;
 import hmjn023.sgex.core.CoreEffectHandlers;
 import hmjn023.sgex.module.compat.cctweaked.CCTweakedModule;
 import hmjn023.sgex.module.compat.irons.CompatReflection;
+import hmjn023.sgex.core.AttackGear;
 import hmjn023.sgex.util.CoreHelper;
 import hmjn023.sgex.util.AreaMiningGuard;
 import net.minecraft.ChatFormatting;
@@ -37,6 +38,8 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
+import com.brandon3055.draconicevolution.init.ItemData;
+import hmjn023.sgex.util.GearExtraction;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.level.ServerLevel;
@@ -87,8 +90,6 @@ import java.util.Set;
 final class DraconicEvolutionApiBridge {
     private static final ResourceLocation EVOLVED_FAMILY =
             ResourceLocation.fromNamespaceAndPath(SGEX.MODID, "evolved");
-    private static final ResourceLocation INJECT_FAMILY =
-            ResourceLocation.fromNamespaceAndPath(SGEX.MODID, "inject");
     private static final ResourceLocation DE_SPEED_MODIFIER_ID =
             ResourceLocation.fromNamespaceAndPath(SGEX.MODID, "de_module_speed");
     private static final ThreadLocal<Boolean> AOE_ATTACK = ThreadLocal.withInitial(() -> false);
@@ -99,6 +100,55 @@ final class DraconicEvolutionApiBridge {
     }
 
     private DraconicEvolutionApiBridge() {
+    }
+
+    static boolean hasModules(ItemStack gear) {
+        return !gear.getOrDefault(ItemData.MODULE_ENTITIES.get(), List.of()).isEmpty();
+    }
+
+    static void clearEmptyHost(ItemStack gear) {
+        if (hasModules(gear)) return;
+        gear.remove(ItemData.MODULE_ENTITIES.get());
+        gear.remove(ItemData.HOST_CAP_HOLDER.get());
+        gear.remove(ItemData.ENERGY_CAP_HOLDER.get());
+    }
+
+    static boolean canShrinkGrid(ItemStack gear) {
+        int newWidth = CoreEffectHandlers.evolvedProfile(gear).gridWidth() - 1;
+        var modules = gear.get(ItemData.MODULE_ENTITIES.get());
+        return modules == null || modules.stream().allMatch(module -> module.getMaxGridX() <= newWidth);
+    }
+
+    static void listModules(ItemStack gear, List<GearExtraction.Entry> entries) {
+        var installed = gear.get(ItemData.MODULE_ENTITIES.get());
+        for (int i = 0; i < installed.size(); i++) {
+            var module = installed.get(i);
+            String position = (module.getGridX() + 1) + "," + (module.getGridY() + 1);
+            entries.add(new GearExtraction.Entry(GearExtraction.Kind.DE, i,
+                    new ItemStack(module.getModule().getItem()), position, ""));
+        }
+    }
+
+    // Work on the transaction's private copy. Follow DE's normal grid pickup sequence.
+    static ItemStack extractModule(ItemStack gear, int index, Player player) {
+        var installed = gear.get(ItemData.MODULE_ENTITIES.get());
+        var selected = installed.get(index);
+        int before = installed.size();
+        try (var host = DECapabilities.getHost(gear)) {
+            if (host == null || host.getModuleEntities().size() != before) return ItemStack.EMPTY;
+            for (var module : List.copyOf(host.getModuleEntities())) {
+                if (module.getGridX() != selected.getGridX() || module.getGridY() != selected.getGridY()
+                        || module.getModule() != selected.getModule()) continue;
+                if (!host.checkRemoveModule(module, new ArrayList<>())) return ItemStack.EMPTY;
+                var item = new ItemStack(module.getModule().getItem());
+                var context = new StackModuleContext(gear, player, EquipmentSlot.MAINHAND);
+                module.saveEntityToStack(item, context);
+                host.removeModule(module, context);
+                host.save();
+                return host.getModuleEntities().size() == before - 1 ? item : ItemStack.EMPTY;
+            }
+        }
+        return ItemStack.EMPTY;
     }
 
     static long[] getOPAmount(ItemStack stack) {
@@ -244,16 +294,14 @@ final class DraconicEvolutionApiBridge {
         if (profile.tier() <= 0 || !(stack.getItem() instanceof GearItem gearItem)) {
             return null;
         }
-        int inject = CoreEffectHandlers.level(stack, INJECT_FAMILY);
         TechLevel techLevel = toTechLevel(profile.tier());
         GearType gearType = gearItem.getGearType();
-        int[] gridSize = computeGridSize(profile.tier(), inject, gearType);
         ModuleCategory[] categories = resolveCategories(gearType);
 
         ModuleHostImpl host = new ModuleHostImpl(
                 techLevel,
-                gridSize[0],
-                gridSize[1],
+                profile.gridWidth(),
+                profile.gridHeight(),
                 "sgex_evolved",
                 ModuleCfg.removeInvalidModules,
                 categories
@@ -298,36 +346,6 @@ final class DraconicEvolutionApiBridge {
             case 2 -> TechLevel.WYVERN;
             case 3 -> TechLevel.DRACONIC;
             default -> TechLevel.CHAOTIC;
-        };
-    }
-
-    private static int[] computeGridSize(int tier, int inject, GearType gearType) {
-        boolean isArmor = gearType.matches(GearTypes.ARMOR.get());
-        int baseWidth;
-        int baseHeight;
-        switch (tier) {
-            case 1 -> {
-                baseWidth = isArmor ? 5 : 4;
-                baseHeight = isArmor ? 4 : 3;
-            }
-            case 2 -> {
-                baseWidth = isArmor ? 6 : 5;
-                baseHeight = isArmor ? 5 : 4;
-            }
-            case 3 -> {
-                baseWidth = isArmor ? 8 : 6;
-                baseHeight = isArmor ? 6 : 5;
-            }
-            default -> {
-                baseWidth = isArmor ? 10 : 8;
-                baseHeight = isArmor ? 8 : 6;
-            }
-        }
-        int widthBonus = (inject + 1) / 2;
-        int heightBonus = inject / 2;
-        return new int[]{
-                Math.min(12, baseWidth + widthBonus),
-                Math.min(10, baseHeight + heightBonus)
         };
     }
 
@@ -537,12 +555,27 @@ final class DraconicEvolutionApiBridge {
         }
         if (AOE_ATTACK.get() || DraconicDamageSources.isExternalAttack(event.getSource())
                 || !(event.getSource().getEntity() instanceof Player player)
-                || event.getSource().getDirectEntity() != player || event.getNewDamage() <= 0.0F
+                || event.getNewDamage() <= 0.0F
                 || !evolvedEnabled(player)) {
             return;
         }
-        ItemStack weapon = player.getMainHandItem();
+        // Arrow weapon data is a detached copy and cannot pay OP.
+        if (event.getSource().getDirectEntity() instanceof net.minecraft.world.entity.projectile.AbstractArrow) return;
+        ItemStack weapon = AttackGear.weapon(event.getSource());
+        if (weapon.isEmpty()) return;
         applyEvolvedHit(player, weapon, event.getEntity(), event.getSource());
+    }
+
+    static float projectileDamage(Player player, ItemStack weapon, float damage) {
+        if (!evolvedEnabled(player) || !isEvolvedGear(weapon)) return damage;
+        try (ModuleHost host = DECapabilities.getHost(weapon)) {
+            if (host == null) return damage;
+            var data = host.getModuleData(ModuleTypes.PROJ_MODIFIER);
+            if (data == null || data.damage() == 0) return damage;
+            var storage = weapon.getCapability(CapabilityOP.ITEM);
+            if (storage == null || storage.getOPStored() < Math.max(1, EquipCfg.energyAttack)) return damage;
+            return damage * Math.max(0.0F, 1.0F + data.damage());
+        }
     }
 
     /** Called once after integrations such as TaCZ complete their own attack event. */
@@ -649,7 +682,16 @@ final class DraconicEvolutionApiBridge {
             direct = player;
         }
         DamageSource bonusSource = new DamageSource(original.typeHolder(), direct, player, original.sourcePositionRaw());
-        boolean hit = target.hurt(bonusSource, payableDamage);
+        // A supplemental hit must not be reduced by the triggering hit's hurt cooldown.
+        // Keep the original cooldown intact for subsequent independent attacks.
+        int cooldown = target.invulnerableTime;
+        boolean hit;
+        try {
+            target.invulnerableTime = 0;
+            hit = target.hurt(DraconicDamageSources.markExternal(bonusSource), payableDamage);
+        } finally {
+            target.invulnerableTime = cooldown;
+        }
         if (!hit) {
             storage.modifyEnergyStored(withdrawn);
         }

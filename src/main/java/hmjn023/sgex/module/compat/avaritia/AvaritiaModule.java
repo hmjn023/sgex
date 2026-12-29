@@ -1,5 +1,6 @@
 package hmjn023.sgex.module.compat.avaritia;
 
+import hmjn023.sgex.core.AttackGear;
 import hmjn023.sgex.SGEX;
 import hmjn023.sgex.config.SGEXConfig;
 import hmjn023.sgex.core.CoreEffectHandlers;
@@ -171,7 +172,7 @@ public final class AvaritiaModule implements SGEXModule {
         }
 
         if (event.getSource().getEntity() instanceof LivingEntity attacker) {
-            ItemStack weapon = attacker.getMainHandItem();
+            ItemStack weapon = AttackGear.weapon(event.getSource());
             if (!OMNIPOTENCE_EXPLOSION.get()
                     && CoreEffectHandlers.effectiveTraitLevel(weapon, "omnipotence") > 0 && hasInfinityArmor(victim)) {
                 boolean pvpAllowed = !(victim instanceof Player p)
@@ -243,13 +244,10 @@ public final class AvaritiaModule implements SGEXModule {
                 || !(projectile.getOwner() instanceof LivingEntity owner)) {
             return;
         }
+        if (hmjn023.sgex.module.compat.irons.IronsSpellbookModule.isSpellProjectile(projectile)) return;
         ItemStack weapon = projectile instanceof AbstractArrow arrow ? arrow.getWeaponItem() : null;
         if (weapon == null || weapon.isEmpty()) {
             weapon = owner.getMainHandItem();
-        }
-        if (!CoreHelper.hasCore(weapon, ENDESTSHOT_FAMILY)
-                && CoreHelper.hasCore(owner.getOffhandItem(), ENDESTSHOT_FAMILY)) {
-            weapon = owner.getOffhandItem();
         }
         if (CoreHelper.hasCore(weapon, ENDESTSHOT_FAMILY)) {
             projectile.addTag(ENDESTSHOT_TAG);

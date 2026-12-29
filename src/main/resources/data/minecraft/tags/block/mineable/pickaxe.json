@@ -5,6 +5,7 @@
         "sgex:od_block",
         "sgex:astral_block",
         "sgex:fluid_transmuter",
+        "sgex:gear_workbench",
         {
             "id": "sgex:seared_rf_furnace",
             "required": false

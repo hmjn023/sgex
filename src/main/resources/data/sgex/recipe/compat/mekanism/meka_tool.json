@@ -1,16 +1,25 @@
 {
-  "neoforge:conditions": [{"type": "neoforge:mod_loaded", "modid": "mekanism"}],
-  "type": "sgex:reconstruction_shaped",
-  "category": "equipment",
-  "pattern": [
-    "III",
-    " C ",
-    " R "
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "mekanism"
+    }
   ],
-  "key": {
-    "I": {"item": "mekanism:ingot_refined_obsidian"},
-    "C": {"item": "sgex:catalyst_meka_tool"},
-    "R": {"item": "mekanism:alloy_atomic"}
-  },
-  "result": {"id": "sgex:meka_tool", "count": 1}
+  "type": "sgex:reconstruction_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    {
+      "item": "silentgear:paxel_head"
+    },
+    {
+      "item": "silentgear:rod"
+    },
+    {
+      "item": "sgex:catalyst_meka_tool"
+    }
+  ],
+  "result": {
+    "id": "sgex:meka_tool",
+    "count": 1
+  }
 }

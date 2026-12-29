@@ -1,11 +1,10 @@
 package hmjn023.sgex.module.compat.irons;
 
 import hmjn023.sgex.SGEX;
-import hmjn023.sgex.core.CoreEffectHandlers;
 import hmjn023.sgex.module.SGEXModule;
 import hmjn023.sgex.module.SGEXModuleRegistry;
-import hmjn023.sgex.util.CoreHelper;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.entity.player.Player;
@@ -51,12 +50,24 @@ public final class IronsSpellbookModule implements SGEXModule {
         return (float) Math.hypot(spellDamage, gearAttackDamage);
     }
 
-    static boolean isOvercastingHost(ItemStack stack) {
-        if (stack.isEmpty()) {
-            return false;
-        }
-        return CoreHelper.isSilentGearItem(stack)
-                && CoreEffectHandlers.effectiveTraitLevel(stack, OVERCASTING_TRAIT.getPath()) > 0;
+    public static boolean isSpell(DamageSource source) {
+        return ModList.get().isLoaded(MOD_ID) && IronsSpellbookApiBridge.isSpell(source);
+    }
+
+    public static boolean isSpellProjectile(net.minecraft.world.entity.Entity entity) {
+        return ModList.get().isLoaded(MOD_ID) && IronsSpellbookApiBridge.isSpellProjectile(entity);
+    }
+
+    public static ItemStack equippedBook(Player player) {
+        return ModList.get().isLoaded(MOD_ID) ? IronsSpellbookApiBridge.findOvercastingGear(player) : ItemStack.EMPTY;
+    }
+
+    public static ItemStack spellWeapon(Player player, DamageSource source) {
+        return ModList.get().isLoaded(MOD_ID) ? IronsSpellbookApiBridge.spellWeapon(player, source) : ItemStack.EMPTY;
+    }
+
+    public static boolean isOvercastingHost(ItemStack stack) {
+        return REVIVAL_SPELLBOOK.isBound() && stack.is(REVIVAL_SPELLBOOK.get());
     }
 
     public static List<String> getAllSpells(Player player) {

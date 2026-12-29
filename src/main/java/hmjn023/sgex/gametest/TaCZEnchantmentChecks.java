@@ -50,6 +50,7 @@ public final class TaCZEnchantmentChecks {
 
         EntityKineticBullet bullet = new EntityKineticBullet(EntityKineticBullet.TYPE, helper.getLevel());
         bullet.setOwner(player);
+        bullet.getPersistentData().put("sgex:blitz_firing_gun", gun.save(helper.getLevel().registryAccess()));
         DamageSource source = helper.getLevel().damageSources().indirectMagic(bullet, player);
         var sources = Pair.of(source, source);
         var baseline = new EntityHurtByGunEvent.Pre(bullet, zombie, player, gunId, gunId,
@@ -63,6 +64,7 @@ public final class TaCZEnchantmentChecks {
         var enchantments = helper.getLevel().registryAccess().registryOrThrow(Registries.ENCHANTMENT);
         gun.enchant(enchantments.getHolderOrThrow(Enchantments.SHARPNESS), 2);
         gun.enchant(enchantments.getHolderOrThrow(Enchantments.FIRE_ASPECT), 1);
+        bullet.getPersistentData().put("sgex:blitz_firing_gun", gun.save(helper.getLevel().registryAccess()));
         var enchanted = new EntityHurtByGunEvent.Pre(bullet, zombie, player, gunId, gunId,
                 10.0F, sources, false, 1.0F, LogicalSide.SERVER);
         NeoForge.EVENT_BUS.post(enchanted);

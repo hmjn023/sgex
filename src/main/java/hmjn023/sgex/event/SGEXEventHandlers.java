@@ -7,8 +7,6 @@ import hmjn023.sgex.core.CoreEffectHandlers;
 import hmjn023.sgex.core.EmbossmentTraitData;
 import hmjn023.sgex.core.SGEXCoreDefinitions;
 import hmjn023.sgex.data.CoreAttachment;
-import hmjn023.sgex.data.InstalledCores;
-import hmjn023.sgex.registry.SGEXDataComponents;
 import hmjn023.sgex.registry.SGEXRegistries;
 import hmjn023.sgex.util.CoreHelper;
 import net.minecraft.ChatFormatting;
@@ -170,14 +168,18 @@ public final class SGEXEventHandlers {
             return;
         }
 
-        InstalledCores installed = stack.getOrDefault(SGEXDataComponents.CORES.get(), InstalledCores.EMPTY);
-        if (installed.entries().isEmpty()) {
+        if (hmjn023.sgex.util.GearExtraction.blocksSalvage(stack)) {
+            event.getToolTip().add(Component.translatable("tooltip.sgex.workbench_required")
+                    .withStyle(ChatFormatting.YELLOW));
+        }
+        var installed = CoreHelper.getInstalledCores(stack).activeEntries();
+        if (installed.isEmpty()) {
             return;
         }
 
-        event.getToolTip().add(Component.translatable("tooltip.sgex.installed_cores", installed.entries().size())
+        event.getToolTip().add(Component.translatable("tooltip.sgex.installed_cores", installed.size())
                 .withStyle(ChatFormatting.GOLD));
-        installed.entries().forEach(core -> {
+        installed.forEach(core -> {
             String itemKey = "item." + core.coreId().getNamespace() + "." + core.coreId().getPath();
             Component coreName = Component.translatable(itemKey);
             ChatFormatting color = colorForCore(core);

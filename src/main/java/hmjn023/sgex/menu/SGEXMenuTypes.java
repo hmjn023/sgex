@@ -19,6 +19,10 @@ public final class SGEXMenuTypes {
                     )
             ));
 
+    public static final DeferredHolder<MenuType<?>, MenuType<GearWorkbenchMenu>> GEAR_WORKBENCH =
+            SGEXRegistries.MENU_TYPES.register("gear_workbench", () -> new MenuType<>(
+                    GearWorkbenchMenu::new, net.minecraft.world.flag.FeatureFlags.DEFAULT_FLAGS));
+
     private SGEXMenuTypes() {
     }
 

@@ -1,0 +1,12 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "tacz"
+    }
+  ],
+  "type": "silentgear:salvaging/gear",
+  "ingredient": {
+    "item": "sgex:blitz_gun"
+  }
+}

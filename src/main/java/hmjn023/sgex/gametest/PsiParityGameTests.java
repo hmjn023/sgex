@@ -61,6 +61,24 @@ public final class PsiParityGameTests {
         helper.assertTrue(PsiModule.hasSensor(output), "Sensor should be installed");
         helper.assertTrue("psi.event.underwater".equals(PsiModule.sensorEvent(output)),
                 "Installed sensor must retain its own event type");
+        var socket = SlashBladePartsGameTests.item("psi", "cad_socket_basic");
+        var expanded = output.copy();
+        for (int i = 0; i < 5; i++) {
+            expanded = CoreHelper.installCore(expanded, socket, CoreInstallMode.PROGRESSION).orElseThrow();
+        }
+        var socketable = vazkii.psi.api.cad.ISocketable.socketable(expanded);
+        var bullet = SlashBladePartsGameTests.item("psi", "spell_bullet");
+        socketable.setBulletInSocket(5, bullet);
+        helper.assertTrue(PsiModule.hasBullets(expanded), "Missing Psi bullet");
+        SalvagerChecks.blocked(helper, expanded);
+        socketable.setBulletInSocket(5, ItemStack.EMPTY);
+        var results = SalvagerChecks.extractThenSalvage(helper, expanded);
+        SalvagerChecks.one(helper, results, sensor);
+        SalvagerChecks.one(helper, results, PsiModule.PSIONIZING_RADIATION_CORE.get());
+        helper.assertTrue(results.stream().filter(stack -> stack.is(socket.getItem()))
+                        .mapToInt(ItemStack::getCount).sum() == 5
+                        && results.stream().mapToInt(ItemStack::getCount).sum() == 8,
+                "Expected five socket extensions, one sensor, one core and the helmet part");
         player.setItemSlot(EquipmentSlot.HEAD, output);
         PsiArmorEvent.post(new PsiArmorEvent(player, PsiArmorEvent.ON_FIRE));
         helper.assertTrue(CompatReflection.getCustomInt(output, "psi", "times_cast", 0) == 0,

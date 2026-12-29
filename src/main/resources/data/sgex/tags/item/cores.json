@@ -107,22 +107,6 @@
     {
       "id": "sgex:sensor_core",
       "required": false
-    },
-    {
-      "id": "sgex:konpaku_core",
-      "required": false
-    },
-    {
-      "id": "sgex:koshirae_core",
-      "required": false
-    },
-    {
-      "id": "sgex:hidden_proud_core",
-      "required": false
-    },
-    {
-      "id": "sgex:mekanic_core",
-      "required": false
     }
   ]
 }

@@ -1,7 +1,0 @@
-{
-  "type": "minecraft:crafting_shapeless",
-  "category": "misc",
-  "ingredients": [{"item": "sgex:reconstruction_core"}, {"item": "mekanism:alloy_atomic"}, {"item": "mekanism:energy_tablet"}],
-  "result": {"id": "sgex:catalyst_meka_edge"},
-  "neoforge:conditions": [{"type": "neoforge:mod_loaded", "modid": "mekanism"}]
-}

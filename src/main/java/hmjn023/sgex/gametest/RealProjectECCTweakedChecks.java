@@ -256,7 +256,8 @@ public final class RealProjectECCTweakedChecks {
             }
             if (ModList.get().isLoaded("mekanism")) {
                 ItemStack withMekanic = CoreHelper.installCore(modemChest,
-                        new ItemStack(hmjn023.sgex.module.compat.mekanism.MekanismModule.MEKANIC_CORE.get()),
+                        new ItemStack(hmjn023.sgex.module.compat.mekanism.MekanismModule
+                                .CATALYST_MEKAPLATE_CHESTPLATE.get()),
                         CoreInstallMode.PROGRESSION).orElseThrow();
                 player.setItemSlot(EquipmentSlot.CHEST, withMekanic);
             }

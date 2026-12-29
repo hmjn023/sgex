@@ -50,7 +50,27 @@ public final class DraconicDamageSources {
 
     /** Mark a TaCZ bullet's non-armor-piercing part, even when it pretends to be melee damage. */
     public static DamageSource forExternalGear(Player player, ItemStack weapon, DamageSource original) {
-        return new ExternalAttackDamageSource(forGear(player, weapon, original));
+        return new ExternalAttackDamageSource(forGear(player, weapon, original), weapon);
+    }
+
+    public static DamageSource markExternal(DamageSource source) {
+        return markExternal(source, ItemStack.EMPTY);
+    }
+
+    public static DamageSource markExternal(DamageSource source, ItemStack weapon) {
+        return new ExternalAttackDamageSource(source, weapon);
+    }
+
+    public static ItemStack externalWeapon(DamageSource source) {
+        return source instanceof ExternalAttackDamageSource attack ? attack.weapon : ItemStack.EMPTY;
+    }
+
+    public static void recordHit(DamageSource source) {
+        if (source instanceof ExternalAttackDamageSource external) external.hit = true;
+    }
+
+    public static boolean dealtDamage(DamageSource source) {
+        return source instanceof ExternalAttackDamageSource external && external.hit;
     }
 
     public static boolean isExternalAttack(DamageSource source) {
@@ -58,8 +78,12 @@ public final class DraconicDamageSources {
     }
 
     private static final class ExternalAttackDamageSource extends DamageSource {
-        private ExternalAttackDamageSource(DamageSource source) {
+        private final ItemStack weapon;
+        private boolean hit;
+
+        private ExternalAttackDamageSource(DamageSource source, ItemStack weapon) {
             super(source.typeHolder(), source.getDirectEntity(), source.getEntity(), source.sourcePositionRaw());
+            this.weapon = weapon;
         }
     }
 }

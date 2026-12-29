@@ -82,8 +82,9 @@ public final class ArcaneArmorCore {
     }
 
     private static Optional<ItemStack> sourceForSlot(CoreAttachment attachment, EquipmentSlot slot) {
-        return attachment.recoveryPayload().get(SGEXDataComponents.CATALYST_SOURCE.get())
-                .map(ItemContainerContents::copyOne)
+        var payload = attachment.recoveryPayload().get(SGEXDataComponents.CATALYST_SOURCE.get());
+        if (payload == null) return Optional.empty();
+        return payload.map(ItemContainerContents::copyOne)
                 .filter(source -> source.is(SOURCES) && !CoreHelper.isSilentGearItem(source)
                         && source.getItem() instanceof ArmorItem armor && armor.getEquipmentSlot() == slot);
     }

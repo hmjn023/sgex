@@ -1,6 +1,7 @@
 package hmjn023.sgex.gametest;
 
 import hmjn023.sgex.SGEX;
+import net.minecraft.core.registries.BuiltInRegistries;
 import hmjn023.sgex.block.SGEXBlocks;
 import hmjn023.sgex.core.EmbossmentTraitData;
 import hmjn023.sgex.core.SGEXEmbossmentInstallationRecipe;
@@ -24,7 +25,7 @@ import hmjn023.sgex.module.compat.tacz.TaCZModule;
 import hmjn023.sgex.recipe.CoreInstallationRecipe;
 import hmjn023.sgex.recipe.CoreRemovalRecipe;
 import hmjn023.sgex.recipe.CoreSmithingRecipe;
-import hmjn023.sgex.recipe.ReconstructionPartRecipe;
+import hmjn023.sgex.recipe.CatalystSmithingRecipe;
 import hmjn023.sgex.util.CoreHelper;
 import io.redspace.ironsspellbooks.api.events.SpellDamageEvent;
 import io.redspace.ironsspellbooks.api.registry.SpellRegistry;
@@ -356,7 +357,8 @@ public final class SGEXIntegrationGameTests {
 
         // 4a. Mekanic Core on SGear chestplate -> FE storage capability
         ItemStack chest = buildChestplate("od");
-        chest = CoreHelper.installCore(chest, new ItemStack(MekanismModule.MEKANIC_CORE.get()), CoreInstallMode.PROGRESSION).orElseThrow();
+        chest = CoreHelper.installCore(chest, new ItemStack(MekanismModule.CATALYST_MEKAPLATE_CHESTPLATE.get()),
+                CoreInstallMode.PROGRESSION).orElseThrow();
         var chestEnergy = chest.getCapability(Capabilities.EnergyStorage.ITEM);
         helper.assertTrue(chestEnergy != null, "SGear armor with Mekanic Core should expose FE capability");
         int received = chestEnergy.receiveEnergy(100_000, false);
@@ -665,20 +667,28 @@ public final class SGEXIntegrationGameTests {
             helper.assertTrue(TraitHelper.getTraitLevel(existingBook, overcasting) == 1,
                     "Revival Spellbooks saved without the trait must also get Overcasting");
 
-            MaterialInstance wood = MaterialInstance.of(DataResource.material("wood"));
-            ReconstructionPartRecipe recipe = new ReconstructionPartRecipe(CraftingBookCategory.EQUIPMENT);
+            MaterialInstance binding = MaterialInstance.of(DataResource.material("string"));
+            var source = new ItemStack(BuiltInRegistries.ITEM.get(
+                    ResourceLocation.parse("irons_spellbooks:wimpy_spell_book")));
+            var catalyst = CatalystSmithingRecipe.buildCatalyst(source,
+                    new ItemStack(IronsSpellbookModule.CATALYST_IRONS_SPELLBOOK.get()), false);
             float previousDamage = 10.0F;
             for (String material : List.of("iron", "diamond")) {
                 MaterialInstance mainMaterial = MaterialInstance.of(DataResource.material(material));
-                ItemStack main = GearItemSets.SWORD.mainPart().create(mainMaterial);
+                ItemStack main = GearItemSets.SHIELD.mainPart().create(mainMaterial);
                 CraftingInput input = CraftingInput.of(2, 2, List.of(
                         new ItemStack(IronsSpellbookModule.REVIVAL_SPELLBOOK_BLUEPRINT.get()),
-                        new ItemStack(IronsSpellbookModule.CATALYST_IRONS_SPELLBOOK.get()),
-                        main, SgItems.ROD.get().create(wood)));
+                        catalyst.copy(), main, SgItems.BINDING.get().create(binding)));
+                var recipe = level.getRecipeManager().getRecipeFor(RecipeType.CRAFTING, input, level)
+                        .orElseThrow().value();
                 helper.assertTrue(recipe.matches(input, level), "Revival Spellbook parts must be craftable: " + material);
                 ItemStack book = recipe.assemble(input, level.registryAccess());
                 helper.assertTrue(TraitHelper.getTraitLevel(book, overcasting) == 1,
                         "Crafted Revival Spellbook must have Overcasting I: " + material);
+                var direct = SalvagerChecks.direct(helper, book);
+                var restored = SalvagerChecks.one(helper, direct, catalyst.getItem());
+                helper.assertTrue(restored.get(hmjn023.sgex.registry.SGEXDataComponents.CATALYST_SOURCE.get())
+                        .copyOne().is(source.getItem()), "Lost original spellbook during direct salvage");
                 Utils.setPlayerSpellbookStack(player, book);
                 ItemStack equipped = Utils.getPlayerSpellbookStack(player);
                 helper.assertTrue(equipped != null && ItemStack.isSameItemSameComponents(book, equipped),

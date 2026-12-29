@@ -14,7 +14,11 @@ import net.minecraft.world.item.crafting.CraftingInput;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.item.crafting.SmithingRecipeInput;
 
+import net.silentchaos512.gear.gear.material.MaterialInstance;
+import net.silentchaos512.gear.api.util.DataResource;
+import net.silentchaos512.gear.setup.SgItems;
 import java.util.List;
+import net.silentchaos512.gear.setup.GearItemSets;
 
 /** Build the comparison pair through the same recipes used by players. */
 public final class TaCZVisualCheck {
@@ -30,10 +34,10 @@ public final class TaCZVisualCheck {
         var recipes = level.getRecipeManager();
         var catalyst = recipes.getRecipeFor(RecipeType.SMITHING, smithing, level)
                 .orElseThrow().value().assemble(smithing, access);
-        var steel = new ItemStack(BuiltInRegistries.ITEM.getOptional(
-                ResourceLocation.parse("silentgear:crimson_steel_ingot")).orElseThrow());
-        var grid = CraftingInput.of(3, 2, List.of(new ItemStack(TaCZModule.BLITZ_GUN_BLUEPRINT.get()), catalyst,
-                steel, steel.copy(), new ItemStack(Items.GUNPOWDER), ItemStack.EMPTY));
+        var steel = MaterialInstance.of(DataResource.material(ResourceLocation.parse("silentgear:crimson_steel")));
+        var wood = MaterialInstance.of(DataResource.material(ResourceLocation.parse("silentgear:wood")));
+        var grid = CraftingInput.of(2, 2, List.of(new ItemStack(TaCZModule.BLITZ_GUN_BLUEPRINT.get()), catalyst,
+                GearItemSets.SHIELD.mainPart().create(steel), SgItems.ROD.get().create(wood)));
         var rebuilt = recipes.getRecipeFor(RecipeType.CRAFTING, grid, level)
                 .orElseThrow().value().assemble(grid, access);
         if (!rebuilt.is(TaCZModule.BLITZ_GUN.get()) || !id.equals(IGun.getIGunOrNull(rebuilt).getGunId(rebuilt))) {

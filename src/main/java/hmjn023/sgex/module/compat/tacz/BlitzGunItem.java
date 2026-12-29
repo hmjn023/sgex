@@ -7,12 +7,14 @@ package hmjn023.sgex.module.compat.tacz;
 import com.tacz.guns.item.ModernKineticGunItem;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.silentchaos512.gear.api.item.GearItem;
 import net.silentchaos512.gear.api.item.GearType;
-import net.silentchaos512.gear.setup.gear.GearTypes;
+import net.silentchaos512.gear.setup.gear.GearProperties;
+import net.silentchaos512.gear.setup.SgDataComponents;
 import net.silentchaos512.gear.util.GearData;
 import net.silentchaos512.gear.util.GearHelper;
 
@@ -26,12 +28,20 @@ public final class BlitzGunItem extends ModernKineticGunItem implements GearItem
 
     @Override
     public GearType getGearType() {
-        return GearTypes.RANGED_WEAPON.get();
+        return TaCZModule.BLITZ_TYPE.get();
     }
 
     @Override
     public void inventoryTick(ItemStack stack, Level level, Entity entity, int slot, boolean selected) {
         super.inventoryTick(stack, level, entity, slot, selected);
+        // Previously crafted guns can still carry the old cached ranged-only stats.
+        if (!level.isClientSide()) {
+            var stats = stack.get(SgDataComponents.GEAR_PROPERTIES);
+            if (stats != null && !stats.properties().containsKey(GearProperties.ATTACK_DAMAGE.get())
+                    && !GearData.getConstruction(stack).parts().isEmpty()) {
+                GearData.recalculateGearData(stack, entity instanceof Player player ? player : null);
+            }
+        }
         GearHelper.inventoryTick(stack, level, entity, slot, selected);
     }
 

@@ -67,7 +67,13 @@ public final class CoexistenceRealChecks {
                 CompoundTag metadata = new CompoundTag();
                 metadata.putString("coexistence_test", "preserved");
                 gear.set(DataComponents.CUSTOM_DATA, CustomData.of(metadata));
-                ItemStack mekanic = new ItemStack(MekanismModule.MEKANIC_CORE.get());
+                ItemStack mekanic = new ItemStack(switch (slot) {
+                    case HEAD -> MekanismModule.CATALYST_MEKAPLATE_HELMET.get();
+                    case CHEST -> MekanismModule.CATALYST_MEKAPLATE_CHESTPLATE.get();
+                    case LEGS -> MekanismModule.CATALYST_MEKAPLATE_LEGGINGS.get();
+                    case FEET -> MekanismModule.CATALYST_MEKAPLATE_BOOTS.get();
+                    default -> throw new IllegalStateException();
+                });
                 ItemStack first = gemFirst ? gemCore : mekanic;
                 ItemStack second = gemFirst ? mekanic : gemCore;
                 gear = install(helper, recipe, gear, first);
@@ -107,18 +113,13 @@ public final class CoexistenceRealChecks {
                         "Gem damage reduction and Mekanic shield must both run on " + slot
                                 + ", damage=" + event.getNewDamage() + ", FE=" + charged + "->" + afterHit);
 
-                var salvage = CoreHelper.prepareCoresForSalvager(gear).orElseThrow();
-                helper.assertTrue(salvage.recoveredCores().size() == 2
-                                && salvage.recoveredCores().stream().anyMatch(stack -> stack.is(gemCore.getItem()))
-                                && salvage.recoveredCores().stream().anyMatch(stack -> stack.is(MekanismModule.MEKANIC_CORE.get())
-                                        && stack.get(MekanismDataComponents.MODULE_CONTAINER.get()) != null
-                                        && stack.get(MekanismDataComponents.ATTACHED_ENERGY.get()) != null),
-                        "Salvaging must recover both cores and transfer the current Mekanic payload on " + slot);
-                helper.assertTrue(salvage.sanitizedGear().get(MekanismDataComponents.MODULE_CONTAINER.get()) == null
-                                && salvage.sanitizedGear().get(MekanismDataComponents.ATTACHED_ENERGY.get()) == null,
-                        "Salvaging must not duplicate the Mekanic payload on " + slot);
+                var outputs = SalvagerChecks.extractThenSalvage(helper, gear);
+                var fromMachine = SalvagerChecks.one(helper, outputs, mekanic.getItem());
+                SalvagerChecks.one(helper, outputs, gemCore.getItem());
+                helper.assertTrue(outputs.size() == 3, "Wrong salvage count on " + slot);
+                RealMekanismCompatChecks.assertPayload(helper, gear, fromMachine);
                 helper.assertTrue(IModuleHelper.INSTANCE.isEnabled(gear, MekanismModules.ENERGY_UNIT),
-                        "Preparing salvage must not mutate the original gear on " + slot);
+                        "Workbench must not mutate the original gear on " + slot);
 
                 CoreHelper.removeCore(gear, gemFamilies.get(i)).orElseThrow();
                 helper.assertTrue(CoreHelper.hasCore(gear, MEKANIC)
@@ -140,7 +141,7 @@ public final class CoexistenceRealChecks {
                                 && gear.getCapability(PECapabilities.MODE_CHANGER_ITEM_CAPABILITY) != null
                                 && gear.getCapability(PECapabilities.CHARGE_ITEM_CAPABILITY) != null,
                         "Removing Mekanic must preserve ProjectE capabilities on " + slot);
-                ItemStack recovered = new ItemStack(MekanismModule.MEKANIC_CORE.get());
+                ItemStack recovered = new ItemStack(mekanic.getItem());
                 recovered.applyComponents(removed.recoveryPayload());
                 var modules = recovered.get(MekanismDataComponents.MODULE_CONTAINER.get());
                 helper.assertTrue(modules != null && modules.hasEnabled(MekanismModules.ENERGY_UNIT),
