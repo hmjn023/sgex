@@ -103,11 +103,6 @@ dependencies {
     compileOnly "curse.maven:mekanism-weapons-929829:8951656"
     compileOnly "curse.maven:timeless-and-classics-zero-1028108:9623169"
 
-    def localFantasyEndingJars = fileTree(dir: '../fantasy_ending/build/libs', include: ['fantasy_ending-*.jar'])
-    if (!localFantasyEndingJars.isEmpty()) {
-        compileOnly localFantasyEndingJars
-    }
-
     if (project.hasProperty('withCompatRuntime')) {
         runtimeOnly "mekanism:Mekanism:1.21.1-10.7.19.85"
         runtimeOnly "curse.maven:draconic-evolution-223565:8797042"
@@ -126,8 +121,14 @@ dependencies {
         runtimeOnly "curse.maven:apotheosis-313970:8993983"
     }
 
-    if (project.hasProperty('withFantasyEndingRuntime') && !localFantasyEndingJars.isEmpty()) {
-        runtimeOnly localFantasyEndingJars
+    if (project.hasProperty('withFantasyEndingRuntime')) {
+        def fantasyEnding = providers.gradleProperty('fantasyEndingJar')
+        def jars = fantasyEnding.isPresent() ? files(fantasyEnding.get()) :
+                fileTree(dir: '../fantasy_ending/build/libs', include: ['fantasy_ending-*.jar'])
+        if (jars.files.size() != 1 || !jars.singleFile.isFile()) {
+            throw new GradleException('Specify one Fantasy Ending runtime JAR with -PfantasyEndingJar=/path/to/mod.jar')
+        }
+        runtimeOnly jars
         runtimeOnly "top.theillusivec4.curios:curios-neoforge:9.6.0+1.21.1"
         runtimeOnly "curse.maven:geckolib-388172:7415496"
         runtimeOnly "curse.maven:irons-spells-n-spellbooks-855414:7605616"

@@ -1,12 +1,5 @@
 package hmjn023.sgex.module.compat.fantasyending;
 
-import com.mega.uom.common.attribute.ModAttributes;
-import com.mega.uom.common.capability.ModCapabilities;
-import com.mega.uom.common.capability.entity.runic.IRunicShieldCapability;
-import com.mega.uom.common.damagesource.ModDamageSources;
-import com.mega.uom.common.items.armor.FantasyEndingArmorItem;
-import com.mega.uom.util.entity.EntityASMUtil;
-import com.mega.uom.util.entity.EntityActuallyHurt;
 import hmjn023.sgex.SGEX;
 import hmjn023.sgex.config.SGEXConfig;
 import hmjn023.sgex.core.CoreEffectHandlers;
@@ -49,7 +42,7 @@ import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
-/** Direct bridge to local Fantasy Ending APIs; loaded only when fantasy_ending is present. */
+/** Fantasy Ending integration; loaded only when fantasy_ending is present. */
 final class FantasyEndingApiBridge {
     private static final ThreadLocal<Boolean> ATTACK_GUARD = ThreadLocal.withInitial(() -> false);
     private static final Map<UUID, Integer> SHOCKWAVE_HITS = new ConcurrentHashMap<>();
@@ -62,9 +55,9 @@ final class FantasyEndingApiBridge {
         boolean hasReconstructedPiece = false;
         for (EquipmentSlot slot : armorSlots) {
             ItemStack equipped = entity.getItemBySlot(slot);
-            if (equipped.getItem() instanceof FantasyEndingArmorItem) continue;
+            if (FantasyEndingAccess.isArmor(equipped.getItem())) continue;
             boolean reconstructed = hmjn023.sgex.core.ArcaneArmorCore.findSourceArmor(equipped, slot)
-                    .filter(source -> source.getItem() instanceof FantasyEndingArmorItem).isPresent();
+                    .filter(source -> FantasyEndingAccess.isArmor(source.getItem())).isPresent();
             if (!reconstructed) return false;
             hasReconstructedPiece = true;
         }
@@ -93,17 +86,17 @@ final class FantasyEndingApiBridge {
             int dsLevel = CoreEffectHandlers.effectiveTraitLevel(stack, "dream_shadow");
             if (dsLevel > 0) {
                 event.addModifier(
-                        ModAttributes.getDsDamageResistance(),
+                        FantasyEndingAccess.DS_RESISTANCE,
                         new AttributeModifier(id("ds_res_" + slotSuffix), 0.03D * dsLevel, AttributeModifier.Operation.ADD_MULTIPLIED_BASE),
                         slotGroup
                 );
                 event.addModifier(
-                        ModAttributes.getMagicDamageResistance(),
+                        FantasyEndingAccess.MAGIC_RESISTANCE,
                         new AttributeModifier(id("ds_magic_res_" + slotSuffix), 0.04D * dsLevel, AttributeModifier.Operation.ADD_MULTIPLIED_BASE),
                         slotGroup
                 );
                 event.addModifier(
-                        ModAttributes.getVoidDamageResistance(),
+                        FantasyEndingAccess.VOID_RESISTANCE,
                         new AttributeModifier(id("ds_void_res_" + slotSuffix), 0.04D * dsLevel, AttributeModifier.Operation.ADD_MULTIPLIED_BASE),
                         slotGroup
                 );
@@ -112,17 +105,17 @@ final class FantasyEndingApiBridge {
             int starLevel = CoreEffectHandlers.effectiveTraitLevel(stack, "starlight_resonance");
             if (starLevel > 0) {
                 event.addModifier(
-                        ModAttributes.EVASION,
+                        FantasyEndingAccess.EVASION,
                         new AttributeModifier(id("star_evasion_" + slotSuffix), 0.05D * starLevel, AttributeModifier.Operation.ADD_VALUE),
                         slotGroup
                 );
                 event.addModifier(
-                        ModAttributes.FANTASY_SPELL_POWER,
+                        FantasyEndingAccess.FANTASY_SPELL_POWER,
                         new AttributeModifier(id("star_spell_" + slotSuffix), 0.12D * starLevel, AttributeModifier.Operation.ADD_MULTIPLIED_BASE),
                         slotGroup
                 );
                 event.addModifier(
-                        ModAttributes.getMagicDamageResistance(),
+                        FantasyEndingAccess.MAGIC_RESISTANCE,
                         new AttributeModifier(id("star_magic_res_" + slotSuffix), 0.06D * starLevel, AttributeModifier.Operation.ADD_MULTIPLIED_BASE),
                         slotGroup
                 );
@@ -131,17 +124,17 @@ final class FantasyEndingApiBridge {
             int feArmorLevel = CoreEffectHandlers.effectiveTraitLevel(stack, "fantasy_ending_armor");
             if (feArmorLevel > 0) {
                 event.addModifier(
-                        ModAttributes.getFeDamageResistance(),
+                        FantasyEndingAccess.FE_RESISTANCE,
                         new AttributeModifier(id("fe_res_" + slotSuffix), 0.12D * feArmorLevel, AttributeModifier.Operation.ADD_MULTIPLIED_BASE),
                         slotGroup
                 );
                 event.addModifier(
-                        ModAttributes.getFeDamage(),
+                        FantasyEndingAccess.FE_DAMAGE,
                         new AttributeModifier(id("fe_armor_dmg_" + slotSuffix), 3.0D * feArmorLevel, AttributeModifier.Operation.ADD_VALUE),
                         slotGroup
                 );
                 event.addModifier(
-                        ModAttributes.getDsDamage(),
+                        FantasyEndingAccess.DS_DAMAGE,
                         new AttributeModifier(id("fe_armor_ds_dmg_" + slotSuffix), 4.0D * feArmorLevel, AttributeModifier.Operation.ADD_VALUE),
                         slotGroup
                 );
@@ -156,7 +149,7 @@ final class FantasyEndingApiBridge {
                         slotGroup
                 );
                 event.addModifier(
-                        ModAttributes.EVASION,
+                        FantasyEndingAccess.EVASION,
                         new AttributeModifier(id("fe_armor_evasion_" + slotSuffix), 0.06D * feArmorLevel, AttributeModifier.Operation.ADD_VALUE),
                         slotGroup
                 );
@@ -167,7 +160,7 @@ final class FantasyEndingApiBridge {
         int feLevel = FantasyEndingModule.effectiveFantasyEndingDamageLevel(stack);
         if (feLevel > 0) {
             event.addModifier(
-                    ModAttributes.getFeDamage(),
+                    FantasyEndingAccess.FE_DAMAGE,
                     new AttributeModifier(id("fe_weapon_dmg"), 4.0D * feLevel, AttributeModifier.Operation.ADD_VALUE),
                     EquipmentSlotGroup.MAINHAND
             );
@@ -176,7 +169,7 @@ final class FantasyEndingApiBridge {
         int dsLevel = CoreEffectHandlers.effectiveTraitLevel(stack, "dream_shadow");
         if (dsLevel > 0) {
             event.addModifier(
-                    ModAttributes.getDsDamage(),
+                    FantasyEndingAccess.DS_DAMAGE,
                     new AttributeModifier(id("ds_weapon_dmg"), 4.0D * dsLevel, AttributeModifier.Operation.ADD_VALUE),
                     EquipmentSlotGroup.MAINHAND
             );
@@ -185,12 +178,12 @@ final class FantasyEndingApiBridge {
         int starLevel = CoreEffectHandlers.effectiveTraitLevel(stack, "starlight_resonance");
         if (starLevel > 0) {
             event.addModifier(
-                    ModAttributes.FANTASY_SPELL_POWER,
+                    FantasyEndingAccess.FANTASY_SPELL_POWER,
                     new AttributeModifier(id("star_weapon_spell"), 0.15D * starLevel, AttributeModifier.Operation.ADD_MULTIPLIED_BASE),
                     EquipmentSlotGroup.MAINHAND
             );
             event.addModifier(
-                    ModAttributes.EVASION,
+                    FantasyEndingAccess.EVASION,
                     new AttributeModifier(id("star_weapon_evasion"), 0.04D * starLevel, AttributeModifier.Operation.ADD_VALUE),
                     EquipmentSlotGroup.MAINHAND
             );
@@ -224,8 +217,8 @@ final class FantasyEndingApiBridge {
 
         boolean isDummy = target.getType().getDescriptionId().startsWith("entity.dummmmmmy");
         float attackScale = attacker instanceof Player player ? player.getAttackStrengthScale(0.5F) : 1.0F;
-        float feAttr = attributeValue(attacker, ModAttributes.getFeDamage());
-        float dsAttr = attributeValue(attacker, ModAttributes.getDsDamage());
+        float feAttr = attributeValue(attacker, FantasyEndingAccess.FE_DAMAGE);
+        float dsAttr = attributeValue(attacker, FantasyEndingAccess.DS_DAMAGE);
 
         ATTACK_GUARD.set(true);
         try {
@@ -238,7 +231,7 @@ final class FantasyEndingApiBridge {
                         SGEXConfig.FADE_POWER_MULTIPLIER.get()
                 );
                 if (fadeDelta > 0.0F) {
-                    EntityASMUtil.addDelta(target, -fadeDelta);
+                    FantasyEndingAccess.addDelta(target, -fadeDelta);
                 }
             }
 
@@ -251,15 +244,14 @@ final class FantasyEndingApiBridge {
                         SGEXConfig.FANTASY_ENDING_DAMAGE_MULTIPLIER.get()
                 );
                 if (feDamage > 0.0F) {
-                    DamageSource feSource = ModDamageSources.causeDeathFeDamage(attacker);
-                    new EntityActuallyHurt(target).actuallyHurt(feSource, feDamage, true);
+                    FantasyEndingAccess.hurt(target, attacker, feDamage);
                 }
             }
 
             if (dsLevel > 0 && !target.isDeadOrDying()) {
                 float dsDamage = (4.0F * dsLevel + dsAttr * 0.25F) * Math.max(0.2F, Math.min(1.0F, attackScale));
                 if (dsDamage > 0.0F) {
-                    target.hurt(ModDamageSources.causeDeathDsDamage(attacker), dsDamage);
+                    target.hurt(FantasyEndingAccess.dreamShadowSource(attacker), dsDamage);
                 }
             }
 
@@ -326,14 +318,10 @@ final class FantasyEndingApiBridge {
             );
             if (profile.active()) {
                 if (player.tickCount % 10 == 0) {
-                    IRunicShieldCapability shield = ModCapabilities.getCapability(player, ModCapabilities.FE_SHIELD_EC);
+                    var shield = FantasyEndingAccess.shield(player);
                     if (shield != null) {
-                        shield.setMaxLifeTime(1 + 1024 * 20);
-                        shield.setPerCooldowns(profile.cooldownTicks());
-                        shield.setDamageResistance(profile.damageResistance());
-                        shield.setOutResistance(profile.outResistance());
-                        shield.setSpawnRunic(false);
-                        shield.setLevel((short) Math.max(shield.getLevel(), 1000 * profile.pieces()));
+                        shield.configure(profile.cooldownTicks(), profile.damageResistance(),
+                                profile.outResistance(), profile.pieces());
                     }
                 }
                 if (profile.restoresHealthDelta()) {
@@ -387,7 +375,7 @@ final class FantasyEndingApiBridge {
             LAST_STAND_COOLDOWN_UNTIL.put(player.getUUID(), now + profile.cooldownTicks());
         }
 
-        float baseRespawnXp = FantasyEndingArmorItem.getRespawnXP(player);
+        float baseRespawnXp = FantasyEndingAccess.getRespawnXP(player);
         int xpCost = Math.max(1, Math.round(baseRespawnXp * 10.0F * profile.xpCostMultiplier()));
         player.giveExperiencePoints(-xpCost);
         if (player.connection != null) {
@@ -402,7 +390,7 @@ final class FantasyEndingApiBridge {
                 profile.minimumReviveHealth(),
                 Math.min(player.getMaxHealth(), Math.max(baseRespawnXp, player.getMaxHealth() * profile.reviveHealthRatio()))
         );
-        EntityASMUtil.setHealthDelta(player, 0.0F);
+        FantasyEndingAccess.setHealthDelta(player, 0.0F);
         player.setHealth(targetHealth);
         player.deathTime = 0;
         if (profile.cleanseDebuffs()) {
@@ -451,13 +439,13 @@ final class FantasyEndingApiBridge {
     }
 
     private static void recoverHealthDelta(LivingEntity living) {
-        float delta = EntityASMUtil.getHealthDelta(living);
+        float delta = FantasyEndingAccess.getHealthDelta(living);
         if (delta <= -1.0F) {
-            EntityASMUtil.addDelta(living, 0.1F);
+            FantasyEndingAccess.addDelta(living, 0.1F);
         } else if (delta >= 1.0F) {
-            EntityASMUtil.addDelta(living, -0.1F);
+            FantasyEndingAccess.addDelta(living, -0.1F);
         } else if (Math.abs(delta) > 0.0F) {
-            EntityASMUtil.setHealthDelta(living, 0.0F);
+            FantasyEndingAccess.setHealthDelta(living, 0.0F);
         }
     }
 

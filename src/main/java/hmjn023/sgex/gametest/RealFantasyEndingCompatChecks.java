@@ -1,11 +1,8 @@
 package hmjn023.sgex.gametest;
 
-import com.mega.uom.common.attribute.ModAttributes;
-import com.mega.uom.common.capability.ModCapabilities;
-import com.mega.uom.common.capability.entity.runic.IRunicShieldCapability;
-import com.mega.uom.util.entity.EntityASMUtil;
 import hmjn023.sgex.SGEX;
 import hmjn023.sgex.data.CoreInstallMode;
+import hmjn023.sgex.module.compat.fantasyending.FantasyEndingAccess;
 import hmjn023.sgex.module.compat.fantasyending.FantasyEndingModule;
 import hmjn023.sgex.util.CoreHelper;
 import net.minecraft.core.BlockPos;
@@ -59,15 +56,15 @@ public final class RealFantasyEndingCompatChecks {
         ItemStack starSword = buildSword("star_particle");
         ItemStack feChest = buildArmor(EquipmentSlot.CHEST, "fantasy_ending");
 
-        helper.assertTrue(hasAttribute(feSword, EquipmentSlot.MAINHAND, ModAttributes.getFeDamage()),
+        helper.assertTrue(hasAttribute(feSword, EquipmentSlot.MAINHAND, FantasyEndingAccess.FE_DAMAGE),
                 "Fantasy Ending sword should expose ModAttributes.FANTASY_ENDING_DAMAGE");
-        helper.assertTrue(hasAttribute(dsSword, EquipmentSlot.MAINHAND, ModAttributes.getDsDamage()),
+        helper.assertTrue(hasAttribute(dsSword, EquipmentSlot.MAINHAND, FantasyEndingAccess.DS_DAMAGE),
                 "Dream Shadow sword should expose ModAttributes.DREAM_SHADOW_DAMAGE");
-        helper.assertTrue(hasAttribute(starSword, EquipmentSlot.MAINHAND, ModAttributes.FANTASY_SPELL_POWER),
+        helper.assertTrue(hasAttribute(starSword, EquipmentSlot.MAINHAND, FantasyEndingAccess.FANTASY_SPELL_POWER),
                 "Star Particle sword should expose ModAttributes.FANTASY_SPELL_POWER");
-        helper.assertTrue(hasAttribute(starSword, EquipmentSlot.MAINHAND, ModAttributes.EVASION),
+        helper.assertTrue(hasAttribute(starSword, EquipmentSlot.MAINHAND, FantasyEndingAccess.EVASION),
                 "Star Particle sword should expose ModAttributes.EVASION");
-        helper.assertTrue(hasAttribute(feChest, EquipmentSlot.CHEST, ModAttributes.getFeDamageResistance()),
+        helper.assertTrue(hasAttribute(feChest, EquipmentSlot.CHEST, FantasyEndingAccess.FE_RESISTANCE),
                 "Fantasy Ending armor should expose ModAttributes.FANTASY_ENDING_DAMAGE_RESISTANCE");
         helper.assertTrue(hasAttribute(feChest, EquipmentSlot.CHEST, Attributes.MAX_HEALTH),
                 "Fantasy Ending armor should expose Attributes.MAX_HEALTH");
@@ -83,12 +80,12 @@ public final class RealFantasyEndingCompatChecks {
         IronGolem golem = helper.spawn(EntityType.IRON_GOLEM, new BlockPos(2, 2, 3));
         Zombie bystander = helper.spawn(EntityType.ZOMBIE, new BlockPos(4, 2, 3));
         float golemHpBefore = golem.getHealth();
-        float deltaBefore = EntityASMUtil.getHealthDelta(golem);
+        float deltaBefore = FantasyEndingAccess.getHealthDelta(golem);
         float bystanderHpBefore = bystander.getHealth();
 
         // Trigger 1st hit: verify Fade Power reduces healthDelta and FantasyEnding Damage hurts target
         golem.hurt(level.damageSources().playerAttack(attacker), 2.0F);
-        float deltaAfter = EntityASMUtil.getHealthDelta(golem);
+        float deltaAfter = FantasyEndingAccess.getHealthDelta(golem);
         helper.assertTrue(deltaAfter < deltaBefore,
                 "Fade Power should reduce target healthDelta, before=" + deltaBefore + " after=" + deltaAfter);
         helper.assertTrue(golem.getHealth() < golemHpBefore - 2.0F || !golem.isAlive(),
@@ -124,7 +121,7 @@ public final class RealFantasyEndingCompatChecks {
         player.tickCount = 10;
         NeoForge.EVENT_BUS.post(new PlayerTickEvent.Post(player));
 
-        IRunicShieldCapability shield = ModCapabilities.getCapability(player, ModCapabilities.FE_SHIELD_EC);
+        var shield = FantasyEndingAccess.shield(player);
         helper.assertTrue(shield != null, "Player should have FE_SHIELD_EC capability");
         helper.assertTrue(Math.abs(shield.getDamageResistance() - 32.0F) < 0.01F,
                 "1-piece Runic Shield should set resistance to 32, got: " + shield.getDamageResistance());
@@ -133,14 +130,14 @@ public final class RealFantasyEndingCompatChecks {
 
         // 4-piece Fantasy Ending armor -> 128 resistance, 20t cooldown, and healthDelta auto-recovery
         equipFullArmor(player, "fantasy_ending");
-        EntityASMUtil.setHealthDelta(player, -5.0F);
+        FantasyEndingAccess.setHealthDelta(player, -5.0F);
         player.tickCount = 20;
         NeoForge.EVENT_BUS.post(new PlayerTickEvent.Post(player));
         helper.assertTrue(Math.abs(shield.getDamageResistance() - 128.0F) < 0.01F,
                 "4-piece Runic Shield should set resistance to 128, got: " + shield.getDamageResistance());
         helper.assertTrue(shield.getPerCooldowns() == 20,
                 "4-piece Runic Shield should set cooldown to 20, got: " + shield.getPerCooldowns());
-        helper.assertTrue(EntityASMUtil.getHealthDelta(player) > -5.0F,
+        helper.assertTrue(FantasyEndingAccess.getHealthDelta(player) > -5.0F,
                 "4-piece Runic Shield should automatically recover negative healthDelta");
 
         // 4-piece Dream Shadow armor cancels wither damage
@@ -154,7 +151,7 @@ public final class RealFantasyEndingCompatChecks {
                 "4-piece Dream Shadow armor should cancel wither incoming damage");
 
         clearArmor(player);
-        EntityASMUtil.setHealthDelta(player, 0.0F);
+        FantasyEndingAccess.setHealthDelta(player, 0.0F);
     }
 
     private static void verifyLastStandStagedRevive(GameTestHelper helper) {
@@ -172,14 +169,14 @@ public final class RealFantasyEndingCompatChecks {
         player.experienceLevel = 30;
         player.experienceProgress = 0.5F;
         player.setHealth(1.0F);
-        EntityASMUtil.setHealthDelta(player, -6.0F);
+        FantasyEndingAccess.setHealthDelta(player, -6.0F);
 
         LivingDeathEvent firstDeath = new LivingDeathEvent(player, level.damageSources().generic());
         NeoForge.EVENT_BUS.post(firstDeath);
         helper.assertTrue(firstDeath.isCanceled(), "1-piece Last Stand should cancel lethal death event");
         helper.assertTrue(player.getHealth() >= 4.0F, "1-piece Last Stand should restore health, got: " + player.getHealth());
-        helper.assertTrue(EntityASMUtil.getHealthDelta(player) == 0.0F,
-                "Last Stand should reset healthDelta to 0, got: " + EntityASMUtil.getHealthDelta(player));
+        helper.assertTrue(FantasyEndingAccess.getHealthDelta(player) == 0.0F,
+                "Last Stand should reset healthDelta to 0, got: " + FantasyEndingAccess.getHealthDelta(player));
 
         LivingDeathEvent duringCooldown = new LivingDeathEvent(player, level.damageSources().generic());
         NeoForge.EVENT_BUS.post(duringCooldown);
@@ -203,7 +200,7 @@ public final class RealFantasyEndingCompatChecks {
         helper.assertTrue(fullDeath2.isCanceled(), "4-piece Last Stand should trigger consecutively with no cooldown");
 
         clearArmor(player);
-        EntityASMUtil.setHealthDelta(player, 0.0F);
+        FantasyEndingAccess.setHealthDelta(player, 0.0F);
     }
 
     private static boolean hasAttribute(ItemStack stack, EquipmentSlot slot, Holder<Attribute> target) {

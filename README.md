@@ -94,10 +94,15 @@ all compatibility mods. The profiles include the required runtime dependencies:
 
 ```sh
 ./gradlew runGameTestServer -PwithPsiRuntime
-./gradlew runGameTestServer -PwithArsRuntime
+./gradlew runGameTestServer -PwithArsRuntime -PwithTaczRuntime
+./gradlew runGameTestServer -PwithFantasyEndingRuntime -PfantasyEndingJar=/path/to/fantasy_ending.jar
 ./gradlew runGameTestServer -PwithMekaWeaponsRuntime
 ./gradlew runGameTestServer -PwithPmwRuntime
 ```
+
+The standard build does not require Fantasy Ending. Its optional runtime test
+uses the JAR specified above or a single `fantasy_ending-*.jar` in
+`../fantasy_ending/build/libs/`. Tested with 2.7.20-neoforge.1.
 
 `withPmwRuntime` requires `../mc-setup/my-server/mods/productivemetalworks-1.21.1-1.15.1.jar`;
 the Psi profile also uses the local Patchouli JAR if present and otherwise
