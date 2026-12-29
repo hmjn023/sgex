@@ -19,7 +19,7 @@
     "id": "sgex:cardboard_core",
     "count": 1
   },
-  "acceptMirrored": false,
+  "accept_mirrored": false,
   "neoforge:conditions": [
     {
       "type": "neoforge:mod_loaded",

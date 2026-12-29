@@ -21,6 +21,18 @@ config="sgex.slashblade.mixins.json"
 [[mixins]]
 config="sgex.apotheosis.mixins.json"
 
+[[mixins]]
+config="sgex.ars_nouveau.mixins.json"
+
+[[mixins]]
+config="sgex.projecte.mixins.json"
+
+[[mixins]]
+config="sgex.productivemetalworks.mixins.json"
+
+[[mixins]]
+config="sgex.create.mixins.json"
+
 [[dependencies.sgex]]
 modId="neoforge"
 type="required"
@@ -53,6 +65,13 @@ side="BOTH"
 modId="mekanism"
 type="optional"
 versionRange="[10.7,)"
+ordering="AFTER"
+side="BOTH"
+
+[[dependencies.sgex]]
+modId="mekaweapons"
+type="optional"
+versionRange="[1,)"
 ordering="AFTER"
 side="BOTH"
 

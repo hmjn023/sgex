@@ -1,0 +1,596 @@
+{
+  "parent": "minecraft:block/block",
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "particle": "#brick",
+    "brick": "minecraft:block/polished_blackstone_bricks",
+    "rim": "sgex:block/rf_furnace/seared_active",
+    "fuel": "sgex:block/rf_furnace/fuel"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        0,
+        0
+      ],
+      "to": [
+        16,
+        16,
+        16
+      ],
+      "faces": {
+        "north": {
+          "texture": "#brick",
+          "cullface": "north"
+        },
+        "south": {
+          "texture": "#brick",
+          "cullface": "south"
+        },
+        "west": {
+          "texture": "#brick",
+          "cullface": "west"
+        },
+        "east": {
+          "texture": "#brick",
+          "cullface": "east"
+        },
+        "up": {
+          "texture": "#brick",
+          "cullface": "up"
+        },
+        "down": {
+          "texture": "#brick",
+          "cullface": "down"
+        }
+      }
+    },
+    {
+      "from": [
+        4,
+        4,
+        -0.85
+      ],
+      "to": [
+        12,
+        12,
+        0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            4,
+            4,
+            12,
+            12
+          ],
+          "texture": "#fuel",
+          "cullface": "north",
+          "tintindex": 0
+        }
+      }
+    },
+    {
+      "from": [
+        4,
+        4,
+        -1
+      ],
+      "to": [
+        12,
+        12,
+        0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            4,
+            4,
+            12,
+            12
+          ],
+          "texture": "#rim",
+          "cullface": "north"
+        },
+        "west": {
+          "uv": [
+            11,
+            4,
+            12,
+            12
+          ],
+          "texture": "#rim",
+          "cullface": "north"
+        },
+        "east": {
+          "uv": [
+            4,
+            4,
+            5,
+            12
+          ],
+          "texture": "#rim",
+          "cullface": "north"
+        },
+        "up": {
+          "uv": [
+            4,
+            4,
+            12,
+            5
+          ],
+          "texture": "#rim",
+          "cullface": "north",
+          "rotation": 180
+        },
+        "down": {
+          "uv": [
+            4,
+            11,
+            12,
+            12
+          ],
+          "texture": "#rim",
+          "cullface": "north",
+          "rotation": 180
+        }
+      }
+    },
+    {
+      "from": [
+        4,
+        4,
+        16
+      ],
+      "to": [
+        12,
+        12,
+        16.85
+      ],
+      "faces": {
+        "south": {
+          "uv": [
+            4,
+            4,
+            12,
+            12
+          ],
+          "texture": "#fuel",
+          "cullface": "south",
+          "tintindex": 0
+        }
+      }
+    },
+    {
+      "from": [
+        4,
+        4,
+        16
+      ],
+      "to": [
+        12,
+        12,
+        17
+      ],
+      "faces": {
+        "south": {
+          "uv": [
+            4,
+            4,
+            12,
+            12
+          ],
+          "texture": "#rim",
+          "cullface": "south"
+        },
+        "east": {
+          "uv": [
+            11,
+            4,
+            12,
+            12
+          ],
+          "texture": "#rim",
+          "cullface": "south"
+        },
+        "west": {
+          "uv": [
+            4,
+            4,
+            5,
+            12
+          ],
+          "texture": "#rim",
+          "cullface": "south"
+        },
+        "up": {
+          "uv": [
+            4,
+            4,
+            12,
+            5
+          ],
+          "texture": "#rim",
+          "cullface": "south"
+        },
+        "down": {
+          "uv": [
+            4,
+            11,
+            12,
+            12
+          ],
+          "texture": "#rim",
+          "cullface": "south"
+        }
+      }
+    },
+    {
+      "from": [
+        -0.85,
+        4,
+        4
+      ],
+      "to": [
+        0,
+        12,
+        12
+      ],
+      "faces": {
+        "west": {
+          "uv": [
+            4,
+            4,
+            12,
+            12
+          ],
+          "texture": "#fuel",
+          "cullface": "west",
+          "tintindex": 0
+        }
+      }
+    },
+    {
+      "from": [
+        -1,
+        4,
+        4
+      ],
+      "to": [
+        0,
+        12,
+        12
+      ],
+      "faces": {
+        "west": {
+          "uv": [
+            4,
+            4,
+            12,
+            12
+          ],
+          "texture": "#rim",
+          "cullface": "west"
+        },
+        "north": {
+          "uv": [
+            4,
+            4,
+            5,
+            12
+          ],
+          "texture": "#rim",
+          "cullface": "west"
+        },
+        "south": {
+          "uv": [
+            11,
+            4,
+            12,
+            12
+          ],
+          "texture": "#rim",
+          "cullface": "west"
+        },
+        "up": {
+          "uv": [
+            4,
+            4,
+            12,
+            5
+          ],
+          "texture": "#rim",
+          "cullface": "west",
+          "rotation": 90
+        },
+        "down": {
+          "uv": [
+            4,
+            11,
+            12,
+            12
+          ],
+          "texture": "#rim",
+          "cullface": "west",
+          "rotation": 270
+        }
+      }
+    },
+    {
+      "from": [
+        16,
+        4,
+        4
+      ],
+      "to": [
+        16.85,
+        12,
+        12
+      ],
+      "faces": {
+        "east": {
+          "uv": [
+            4,
+            4,
+            12,
+            12
+          ],
+          "texture": "#fuel",
+          "cullface": "east",
+          "tintindex": 0
+        }
+      }
+    },
+    {
+      "from": [
+        16,
+        4,
+        4
+      ],
+      "to": [
+        17,
+        12,
+        12
+      ],
+      "faces": {
+        "east": {
+          "uv": [
+            4,
+            4,
+            12,
+            12
+          ],
+          "texture": "#rim",
+          "cullface": "east"
+        },
+        "north": {
+          "uv": [
+            11,
+            4,
+            12,
+            12
+          ],
+          "texture": "#rim",
+          "cullface": "east"
+        },
+        "south": {
+          "uv": [
+            4,
+            4,
+            5,
+            12
+          ],
+          "texture": "#rim",
+          "cullface": "east"
+        },
+        "up": {
+          "uv": [
+            4,
+            4,
+            12,
+            5
+          ],
+          "texture": "#rim",
+          "cullface": "east",
+          "rotation": 270
+        },
+        "down": {
+          "uv": [
+            4,
+            11,
+            12,
+            12
+          ],
+          "texture": "#rim",
+          "cullface": "east",
+          "rotation": 90
+        }
+      }
+    },
+    {
+      "from": [
+        4,
+        16,
+        4
+      ],
+      "to": [
+        12,
+        16.85,
+        12
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            4,
+            4,
+            12,
+            12
+          ],
+          "texture": "#fuel",
+          "cullface": "up",
+          "tintindex": 0
+        }
+      }
+    },
+    {
+      "from": [
+        4,
+        16,
+        4
+      ],
+      "to": [
+        12,
+        17,
+        12
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            4,
+            4,
+            12,
+            12
+          ],
+          "texture": "#rim",
+          "cullface": "up"
+        },
+        "north": {
+          "uv": [
+            4,
+            4,
+            12,
+            5
+          ],
+          "texture": "#rim",
+          "cullface": "up",
+          "rotation": 180
+        },
+        "east": {
+          "uv": [
+            11,
+            4,
+            12,
+            12
+          ],
+          "texture": "#rim",
+          "cullface": "up",
+          "rotation": 90
+        },
+        "south": {
+          "uv": [
+            4,
+            11,
+            12,
+            12
+          ],
+          "texture": "#rim",
+          "cullface": "up"
+        },
+        "west": {
+          "uv": [
+            4,
+            4,
+            5,
+            12
+          ],
+          "texture": "#rim",
+          "cullface": "up",
+          "rotation": 270
+        }
+      }
+    },
+    {
+      "from": [
+        4,
+        -0.85,
+        4
+      ],
+      "to": [
+        12,
+        0,
+        12
+      ],
+      "faces": {
+        "down": {
+          "uv": [
+            4,
+            4,
+            12,
+            12
+          ],
+          "texture": "#fuel",
+          "cullface": "down",
+          "tintindex": 0
+        }
+      }
+    },
+    {
+      "from": [
+        4,
+        -1,
+        4
+      ],
+      "to": [
+        12,
+        0,
+        12
+      ],
+      "faces": {
+        "down": {
+          "uv": [
+            4,
+            4,
+            12,
+            12
+          ],
+          "texture": "#rim",
+          "cullface": "down"
+        },
+        "north": {
+          "uv": [
+            4,
+            11,
+            12,
+            12
+          ],
+          "texture": "#rim",
+          "cullface": "down",
+          "rotation": 180
+        },
+        "east": {
+          "uv": [
+            11,
+            4,
+            12,
+            12
+          ],
+          "texture": "#rim",
+          "cullface": "down",
+          "rotation": 270
+        },
+        "south": {
+          "uv": [
+            4,
+            4,
+            12,
+            5
+          ],
+          "texture": "#rim",
+          "cullface": "down"
+        },
+        "west": {
+          "uv": [
+            4,
+            4,
+            5,
+            12
+          ],
+          "texture": "#rim",
+          "cullface": "down",
+          "rotation": 90
+        }
+      }
+    }
+  ]
+}

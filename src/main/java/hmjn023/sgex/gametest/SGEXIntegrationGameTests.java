@@ -24,7 +24,12 @@ import hmjn023.sgex.module.compat.tacz.TaCZModule;
 import hmjn023.sgex.recipe.CoreInstallationRecipe;
 import hmjn023.sgex.recipe.CoreRemovalRecipe;
 import hmjn023.sgex.recipe.CoreSmithingRecipe;
+import hmjn023.sgex.recipe.ReconstructionPartRecipe;
 import hmjn023.sgex.util.CoreHelper;
+import io.redspace.ironsspellbooks.api.events.SpellDamageEvent;
+import io.redspace.ironsspellbooks.api.registry.SpellRegistry;
+import io.redspace.ironsspellbooks.api.util.Utils;
+import io.redspace.ironsspellbooks.damage.SpellDamageSource;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.Registries;
@@ -71,6 +76,9 @@ import net.silentchaos512.gear.gear.material.MaterialInstance;
 import net.silentchaos512.gear.gear.part.PartInstance;
 import net.silentchaos512.gear.setup.GearItemSets;
 import net.silentchaos512.gear.setup.SgItems;
+import net.silentchaos512.gear.setup.gear.GearProperties;
+import net.silentchaos512.gear.util.GearData;
+import net.silentchaos512.gear.util.TraitHelper;
 
 import java.util.Collections;
 import java.util.List;
@@ -84,6 +92,36 @@ import java.util.List;
 @EventBusSubscriber(modid = SGEX.MODID, bus = EventBusSubscriber.Bus.MOD)
 public final class SGEXIntegrationGameTests {
     private SGEXIntegrationGameTests() {
+    }
+
+    private static final class HealTrackingPlayer extends Player {
+        private final java.util.List<Float> requestedHealing = new java.util.ArrayList<>();
+
+        private HealTrackingPlayer(ServerLevel level) {
+            super(level, BlockPos.ZERO, 0.0F,
+                    new com.mojang.authlib.GameProfile(java.util.UUID.randomUUID(), "sgex-will-test"));
+        }
+
+        @Override
+        public void heal(float amount) {
+            requestedHealing.add(amount);
+            super.heal(amount);
+        }
+
+        @Override
+        public boolean isSpectator() {
+            return false;
+        }
+
+        @Override
+        public boolean isCreative() {
+            return false;
+        }
+
+        @Override
+        public boolean isLocalPlayer() {
+            return true;
+        }
     }
 
     @SubscribeEvent
@@ -289,8 +327,16 @@ public final class SGEXIntegrationGameTests {
         helper.assertTrue(!out.isEmpty(), "Apotheosis AnvilUpdateEvent should produce enchanted output");
         helper.assertTrue(out.getEnchantmentLevel(smite) == 5,
                 "Overload core should allow conflicting Smite V alongside Sharpness, got: " + out.getEnchantmentLevel(smite));
-        helper.assertTrue(out.getEnchantmentLevel(sharpness) == 15,
-                "Override core should combine Sharpness V + X to 15 (over vanilla cap), got: " + out.getEnchantmentLevel(sharpness));
+        helper.assertTrue(out.getEnchantmentLevel(sharpness) == 11,
+                "Override core should combine Sharpness V + X to XI, got: " + out.getEnchantmentLevel(sharpness));
+
+        ItemStack overrideOnly = buildSword("astral");
+        overrideOnly = CoreHelper.installCore(overrideOnly, new ItemStack(ApotheosisModule.OVERRIDE_CORE.get()),
+                CoreInstallMode.PROGRESSION).orElseThrow();
+        AnvilUpdateEvent missingEnchantment = new AnvilUpdateEvent(overrideOnly, book, "", 0, player);
+        NeoForge.EVENT_BUS.post(missingEnchantment);
+        helper.assertTrue(missingEnchantment.getOutput().isEmpty(),
+                "Override must not add an enchantment that has not already reached the maximum");
 
         helper.assertTrue(CoreHelper.prepareCoreRemoval(out).isEmpty(),
                 "Overload & Override cores must not be removable");
@@ -316,7 +362,7 @@ public final class SGEXIntegrationGameTests {
         int received = chestEnergy.receiveEnergy(100_000, false);
         helper.assertTrue(received > 0 && chestEnergy.getEnergyStored() > 0, "Mekanic Core armor should store FE");
 
-        // 4b. MekaEdge mode switching + FE durability replacement
+        // 4b. Legacy SGEX mode data is inert; MekaEdge uses Mekanism's tool behavior.
         ItemStack mekaEdge = new ItemStack(MekanismModule.MEKA_EDGE.get());
         var edgeEnergy = mekaEdge.getCapability(Capabilities.EnergyStorage.ITEM);
         helper.assertTrue(edgeEnergy != null, "MekaEdge should expose FE capability");
@@ -325,16 +371,20 @@ public final class SGEXIntegrationGameTests {
         player.setShiftKeyDown(true);
         player.setItemInHand(InteractionHand.MAIN_HAND, mekaEdge);
         mekaEdge.getItem().use(level, player, InteractionHand.MAIN_HAND);
-        helper.assertTrue(MekaEdgeItem.getMode(mekaEdge) != initialMode, "Shift-use should cycle MekaEdge mode");
+        helper.assertTrue(MekaEdgeItem.getMode(mekaEdge) == initialMode,
+                "Shift-use must not activate the removed SGEX-only mode");
         float speed = mekaEdge.getDestroySpeed(Blocks.STONE.defaultBlockState());
-        helper.assertTrue(speed >= 8.0F, "Powered MekaEdge should have boosted mining speed, got: " + speed);
+        float nativeSpeed = mekanism.common.registries.MekanismItems.MEKA_TOOL.get()
+                .getDestroySpeed(mekaEdge, Blocks.STONE.defaultBlockState());
+        helper.assertTrue(Math.abs(speed - nativeSpeed) < 0.001F,
+                "MekaEdge mining speed must use native Mekanism behavior, got: " + speed);
 
         int energyBefore = edgeEnergy.getEnergyStored();
         int remainingDmg = mekaEdge.getItem().damageItem(mekaEdge, 5, player, item -> {});
-        helper.assertTrue(remainingDmg == 0 && edgeEnergy.getEnergyStored() < energyBefore,
-                "Powered MekaEdge should absorb durability damage using FE");
+        helper.assertTrue(remainingDmg == 0 && edgeEnergy.getEnergyStored() == energyBefore,
+                "Mekanic must prevent durability damage without a separate FE charge");
 
-        // 4c. Radiation Shielding Core cancels radiation damage
+        // 4c. Radiation shielding is proportional to each protected armor slot.
         ItemStack radChest = CoreHelper.installCore(
                 buildChestplate("od"),
                 new ItemStack(MekanismModule.RADIATION_SHIELDING_CORE.get()),
@@ -350,13 +400,28 @@ public final class SGEXIntegrationGameTests {
         };
         var radEvent = new net.neoforged.neoforge.event.entity.living.LivingDamageEvent.Pre(player, new DamageContainer(customRad, 20.0F));
         NeoForge.EVENT_BUS.post(radEvent);
-        helper.assertTrue(radEvent.getNewDamage() == 0.0F,
-                "Radiation Shielding Core should reduce radiation damage to 0, got: " + radEvent.getNewDamage());
+        helper.assertTrue(radEvent.getNewDamage() > 0.0F,
+                "A single radiation-shielding piece must not cancel all radiation damage");
+        ItemStack leggings = GearItemSets.LEGGINGS.gearItem().construct(List.of(PartInstance.from(
+                GearItemSets.LEGGINGS.mainPart().create(MaterialInstance.of(DataResource.material(sgexId("od")))))));
+        List<ItemStack> pieces = List.of(buildHelmet("od"), buildChestplate("od"), leggings, buildBoots("od"));
+        List<net.minecraft.world.item.ArmorItem.Type> slots = List.of(net.minecraft.world.item.ArmorItem.Type.HELMET,
+                net.minecraft.world.item.ArmorItem.Type.CHESTPLATE, net.minecraft.world.item.ArmorItem.Type.LEGGINGS,
+                net.minecraft.world.item.ArmorItem.Type.BOOTS);
+        for (int i = 0; i < pieces.size(); i++) {
+            ItemStack protectedPiece = CoreHelper.installCore(pieces.get(i),
+                    new ItemStack(MekanismModule.RADIATION_SHIELDING_CORE.get()),
+                    CoreInstallMode.PROGRESSION).orElseThrow();
+            var shielding = mekanism.common.capabilities.Capabilities.RADIATION_SHIELDING.getCapability(protectedPiece, null);
+            double expected = mekanism.common.item.gear.ItemHazmatSuitArmor.getShieldingByArmor(slots.get(i));
+            helper.assertTrue(shielding != null && Math.abs(shielding.getRadiationShielding() - expected) < 0.00001,
+                    "Radiation shielding must use the native Hazmat coefficient for " + slots.get(i));
+        }
 
         helper.succeed();
     }
 
-    /** 5. Draconic Evolution & Avaritia: Tiered OP/FE capacity + Omnipotence one-shot combat */
+    /** 5. Draconic Evolution: tiered OP/FE capacity. */
     @GameTest(template = "empty", timeoutTicks = 100)
     public static void draconicEvolvedAndAvaritiaCombos(GameTestHelper helper) {
         if (!ModList.get().isLoaded("draconicevolution")) {
@@ -383,16 +448,54 @@ public final class SGEXIntegrationGameTests {
         helper.assertTrue(chaoticEnergy.getMaxEnergyStored() > dracEnergy.getMaxEnergyStored(),
                 "Chaotic evolved capacity should exceed Draconium capacity");
 
-        // Omnipotence combat test on real Zombie
+        helper.succeed();
+    }
+
+    /** Avaritia's own profile must exercise Omnipotence even when DE is absent. */
+    @GameTest(template = "empty", timeoutTicks = 100)
+    public static void avaritiaOmnipotenceCombat(GameTestHelper helper) {
+        if (!ModList.get().isLoaded("avaritia")) {
+            helper.succeed();
+            return;
+        }
+        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
         ItemStack infinitySword = buildSword("infinity");
         player.setItemInHand(InteractionHand.MAIN_HAND, infinitySword);
         Zombie zombie = helper.spawn(EntityType.ZOMBIE, new BlockPos(2, 2, 2));
-        DamageSource atk = level.damageSources().playerAttack(player);
-        LivingIncomingDamageEvent dmgEvent = new LivingIncomingDamageEvent(zombie, new DamageContainer(atk, 5.0F));
-        NeoForge.EVENT_BUS.post(dmgEvent);
-        helper.assertTrue(dmgEvent.getAmount() >= 1000.0F || !zombie.isAlive(),
-                "Infinity sword with Omnipotence should deal lethal damage, got: " + dmgEvent.getAmount());
+        // Omnipotence runs after an actual melee hit, not while an incoming event is merely posted.
+        player.attack(zombie);
+        helper.assertTrue(!zombie.isAlive(),
+                "Infinity sword with Omnipotence should kill the zombie after a melee hit");
 
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty", timeoutTicks = 100)
+    public static void avaritiaMaterialRecipesAndTags(GameTestHelper helper) {
+        if (!ModList.get().isLoaded("avaritia")) {
+            helper.succeed();
+            return;
+        }
+        ServerLevel level = helper.getLevel();
+        String[] materials = {"blazing", "crystal_matrix", "neutron", "infinity"};
+        String[] itemIds = {"blaze_cube", "crystal_matrix_ingot", "neutron_ingot", "infinity_ingot"};
+        String[] tags = {"blazing", "crystal_matrix", "neutronium", "infinity"};
+        for (int i = 0; i < materials.length; i++) {
+            ResourceLocation itemId = ResourceLocation.fromNamespaceAndPath("avaritia", itemIds[i]);
+            helper.assertTrue(net.minecraft.core.registries.BuiltInRegistries.ITEM.containsKey(itemId),
+                    "Avaritia material item must exist: " + itemId);
+            ItemStack item = new ItemStack(net.minecraft.core.registries.BuiltInRegistries.ITEM.get(itemId));
+            var tag = net.minecraft.tags.ItemTags.create(ResourceLocation.fromNamespaceAndPath("c", "ingots/" + tags[i]));
+            helper.assertTrue(item.is(tag), "SGear material ingredient tag must include " + itemId);
+            ResourceLocation recipeId = sgexId("compat/avaritia/molten_" + materials[i] + "_bucket");
+            var recipe = level.getRecipeManager().byKey(recipeId);
+            helper.assertTrue(recipe.isPresent(), "Avaritia bucket recipe must load: " + recipeId);
+            ItemStack bucket = new ItemStack(i == 0 || i == 3 ? Items.LAVA_BUCKET : Items.WATER_BUCKET);
+            CraftingInput input = CraftingInput.of(2, 1, List.of(item, bucket));
+            helper.assertTrue(recipe.orElseThrow().value() instanceof net.minecraft.world.item.crafting.CraftingRecipe crafting
+                            && crafting.matches(input, level),
+                    "Avaritia bucket recipe must accept its actual item: " + recipeId);
+        }
         helper.succeed();
     }
 
@@ -402,22 +505,33 @@ public final class SGEXIntegrationGameTests {
         ServerLevel level = helper.getLevel();
         Player player = helper.makeMockPlayer(GameType.SURVIVAL);
 
-        // 6a. Create Cardboard Core stealth cancels Zombie targeting while sneaking
+        // 6a. Create stealth requires four enhanced armor pieces and no active flight.
         if (ModList.get().isLoaded("create")) {
-            ItemStack cardboardChest = CoreHelper.installCore(
-                    buildChestplate("astral"),
-                    new ItemStack(CreateModule.CARDBOARD_CORE.get()),
-                    CoreInstallMode.PROGRESSION
-            ).orElseThrow();
-            player.setItemSlot(EquipmentSlot.CHEST, cardboardChest);
-            player.setShiftKeyDown(true);
+            MaterialInstance mat = MaterialInstance.of(DataResource.material(sgexId("astral")));
+            ItemStack legs = GearItemSets.LEGGINGS.gearItem().construct(List.of(
+                    PartInstance.from(GearItemSets.LEGGINGS.mainPart().create(mat))));
+            player.setPose(net.minecraft.world.entity.Pose.CROUCHING);
             player.getAbilities().flying = false;
-            Zombie zombie = helper.spawn(EntityType.ZOMBIE, new BlockPos(2, 2, 2));
-            LivingChangeTargetEvent targetEvent = new LivingChangeTargetEvent(
-                    zombie, player, LivingChangeTargetEvent.LivingTargetType.MOB_TARGET);
-            NeoForge.EVENT_BUS.post(targetEvent);
-            helper.assertTrue(targetEvent.isCanceled() || targetEvent.getNewAboutToBeSetTarget() == null,
-                    "Cardboard core while sneaking should prevent mob targeting");
+            player.setItemSlot(EquipmentSlot.CHEST, CoreHelper.installCore(
+                    buildChestplate("astral"), new ItemStack(CreateModule.CARDBOARD_CORE.get()),
+                    CoreInstallMode.PROGRESSION).orElseThrow());
+            helper.assertTrue(!CreateModule.hasCardboardStealth(player),
+                    "One cardboard core must not activate stealth");
+            helper.assertTrue(!nativeCreateStealth(player),
+                    "Create's stealth handler must reject one cardboard core");
+            ItemStack[] otherPieces = { buildHelmet("astral"), legs, buildBoots("astral") };
+            EquipmentSlot[] slots = { EquipmentSlot.HEAD, EquipmentSlot.LEGS, EquipmentSlot.FEET };
+            for (int i = 0; i < slots.length; i++) {
+                player.setItemSlot(slots[i], CoreHelper.installCore(otherPieces[i],
+                        new ItemStack(CreateModule.CARDBOARD_CORE.get()), CoreInstallMode.PROGRESSION).orElseThrow());
+            }
+            helper.assertTrue(CreateModule.hasCardboardStealth(player), "Full set should activate stealth");
+            helper.assertTrue(nativeCreateStealth(player),
+                    "Create's stealth handler must recognize all four cardboard cores");
+            player.getAbilities().flying = true;
+            helper.assertTrue(!CreateModule.hasCardboardStealth(player), "Flying should disable stealth");
+            helper.assertTrue(!nativeCreateStealth(player), "Create's stealth handler must reject flying");
+            player.getAbilities().flying = false;
         }
 
         // 6b. Botania Verac core install check (ancient wills are helmet-only per spec)
@@ -429,25 +543,63 @@ public final class SGEXIntegrationGameTests {
             ).orElseThrow();
             helper.assertTrue(CoreHelper.hasCore(botaniaHelm, sgexId("verac")),
                     "Verac core should install on SGear helmet");
+            botaniaHelm = CoreHelper.installCore(botaniaHelm, new ItemStack(BotaniaModule.GUTHAN_CORE.get()),
+                    CoreInstallMode.PROGRESSION).orElseThrow();
+            helper.assertTrue(CoreHelper.hasCore(botaniaHelm, sgexId("guthan")),
+                    "Guthan core should remain installed alongside Verac");
+            HealTrackingPlayer willPlayer = new HealTrackingPlayer(level);
+            willPlayer.setItemSlot(EquipmentSlot.HEAD, botaniaHelm);
+            willPlayer.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.IRON_SWORD));
+            willPlayer.setHealth(10.0F);
+            Zombie willTarget = helper.spawn(EntityType.ZOMBIE, new BlockPos(3, 2, 2));
+            NeoForge.EVENT_BUS.post(new net.neoforged.neoforge.event.entity.player.CriticalHitEvent(
+                    willPlayer, willTarget, 1.5F, true));
+            LivingIncomingDamageEvent willDamage = new LivingIncomingDamageEvent(willTarget,
+                    new DamageContainer(level.damageSources().playerAttack(willPlayer), 8.0F));
+            NeoForge.EVENT_BUS.post(willDamage);
+            helper.assertTrue(willDamage.isCanceled(), "Verac must replace the original attack");
+            float expectedHealing = willDamage.getAmount() * 0.25F;
+            helper.assertTrue(willPlayer.requestedHealing.stream()
+                            .anyMatch(amount -> Math.abs(amount - expectedHealing) < 0.0001F),
+                    "Guthan must request one quarter of the incoming damage (incoming=" + willDamage.getAmount()
+                            + ", requested=" + willPlayer.requestedHealing + ")");
+            helper.assertTrue(willPlayer.getMainHandItem().getDamageValue() == 1,
+                    "Verac must consume one weapon durability");
         }
 
-        // 6c. ProjectE Singular Gem Armor 4-piece abilities + fall damage immunity
+        // 6c. ProjectE abilities attach to ordinary Silent Gear armor.
         if (ModList.get().isLoaded("projecte")) {
-            player.setItemSlot(EquipmentSlot.HEAD, new ItemStack(ProjectEModule.SINGULAR_GEM_HELMET.get()));
-            player.setItemSlot(EquipmentSlot.CHEST, new ItemStack(ProjectEModule.SINGULAR_GEM_CHESTPLATE.get()));
-            player.setItemSlot(EquipmentSlot.LEGS, new ItemStack(ProjectEModule.SINGULAR_GEM_LEGGINGS.get()));
-            player.setItemSlot(EquipmentSlot.FEET, new ItemStack(ProjectEModule.SINGULAR_GEM_BOOTS.get()));
-            helper.assertTrue(ProjectEModule.hasRebuiltAbility(player.getItemBySlot(EquipmentSlot.HEAD), EquipmentSlot.HEAD),
-                    "Singular Gem Helmet should grant abyssal ability");
-            helper.assertTrue(ProjectEModule.hasRebuiltAbility(player.getItemBySlot(EquipmentSlot.FEET), EquipmentSlot.FEET),
-                    "Singular Gem Boots should grant hurricane ability");
+            MaterialInstance mat = MaterialInstance.of(DataResource.material(sgexId("astral")));
+            ItemStack legs = GearItemSets.LEGGINGS.gearItem().construct(List.of(
+                    PartInstance.from(GearItemSets.LEGGINGS.mainPart().create(mat))));
+            ItemStack[] armor = {buildHelmet("astral"), buildChestplate("astral"), legs, buildBoots("astral")};
+            ItemStack[] cores = {new ItemStack(ProjectEModule.ABYSSAL_CORE.get()),
+                    new ItemStack(ProjectEModule.INFERNAL_CORE.get()), new ItemStack(ProjectEModule.GRAVITY_CORE.get()),
+                    new ItemStack(ProjectEModule.HURRICANE_CORE.get())};
+            EquipmentSlot[] slots = {EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET};
+            for (int i = 0; i < slots.length; i++) {
+                player.setItemSlot(slots[i], CoreHelper.installCore(armor[i], cores[i],
+                        CoreInstallMode.PROGRESSION).orElseThrow());
+                helper.assertTrue(ProjectEModule.hasActiveAbility(player, slots[i]),
+                        "Gem Core must grant its ability to ordinary Silent Gear armor: " + slots[i]);
+            }
             LivingFallEvent fallEvent = new LivingFallEvent(player, 25.0F, 1.0F);
             NeoForge.EVENT_BUS.post(fallEvent);
             helper.assertTrue(fallEvent.isCanceled() || fallEvent.getDistance() == 0.0F,
-                    "Singular Gem Boots should negate fall damage");
+                    "Hurricane Core should negate fall damage");
         }
 
         helper.succeed();
+    }
+
+    private static boolean nativeCreateStealth(Player player) {
+        try {
+            Class<?> handler = Class.forName("com.simibubi.create.content.equipment.armor.CardboardArmorHandler");
+            return (boolean) handler.getMethod("testForStealth", net.minecraft.world.entity.Entity.class)
+                    .invoke(null, player);
+        } catch (ReflectiveOperationException exception) {
+            throw new IllegalStateException("Could not invoke Create's cardboard stealth handler", exception);
+        }
     }
 
     /** 7. SlashBlade, TaCZ, Iron's Spells, and CC:Tweaked snapshot runtime checks */
@@ -462,10 +614,22 @@ public final class SGEXIntegrationGameTests {
         if (ModList.get().isLoaded("tacz")) {
             ItemStack gun = new ItemStack(TaCZModule.BLITZ_GUN.get());
             helper.assertTrue(CoreHelper.isSilentGearItem(gun), "Blitz Gun should be a GearItem");
+            helper.assertTrue(
+                    com.tacz.guns.api.item.IGun.getIGunOrNull(gun) != null,
+                    "Blitz Gun must be recognized by TaCZ as a gun"
+            );
+            var nativeGun = com.tacz.guns.api.item.IGun.getIGunOrNull(gun);
+            var gunId = ResourceLocation.fromNamespaceAndPath("tacz", "ak47");
+            nativeGun.setGunId(gun, gunId);
+            nativeGun.setCurrentAmmoCount(gun, 7);
+            helper.assertTrue(gunId.equals(nativeGun.getGunId(gun)), "Blitz Gun must retain its TaCZ gun ID");
+            helper.assertTrue(nativeGun.getCurrentAmmoCount(gun) == 7, "Blitz Gun must retain its TaCZ ammo");
         }
         if (ModList.get().isLoaded("irons_spellbooks")) {
             ItemStack book = new ItemStack(IronsSpellbookModule.REVIVAL_SPELLBOOK.get());
             helper.assertTrue(CoreHelper.isSilentGearItem(book), "Revival Spellbook should be a GearItem");
+            helper.assertTrue(IronsSpellbookModule.combineOvercastingDamage(3.0F, 4.0D, 100.0D) == 5.0F,
+                    "Overcasting should use attack damage without adding the magic damage stat");
         }
 
         if (ModList.get().isLoaded("computercraft")) {
@@ -481,6 +645,56 @@ public final class SGEXIntegrationGameTests {
         }
 
         helper.succeed();
+    }
+
+    @GameTest(template = "empty")
+    public static void revivalSpellbookOvercastingUsesMaterialAttackDamage(GameTestHelper helper) {
+        if (ModList.get().isLoaded("irons_spellbooks")) {
+            IronsOvercastingCheck.verify(helper);
+        }
+        helper.succeed();
+    }
+
+    private static final class IronsOvercastingCheck {
+        private static void verify(GameTestHelper helper) {
+            ServerLevel level = helper.getLevel();
+            Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+            Zombie target = helper.spawn(EntityType.ZOMBIE, new BlockPos(1, 1, 1));
+            var overcasting = DataResource.trait(IronsSpellbookModule.OVERCASTING_TRAIT);
+            ItemStack existingBook = new ItemStack(IronsSpellbookModule.REVIVAL_SPELLBOOK.get());
+            helper.assertTrue(TraitHelper.getTraitLevel(existingBook, overcasting) == 1,
+                    "Revival Spellbooks saved without the trait must also get Overcasting");
+
+            MaterialInstance wood = MaterialInstance.of(DataResource.material("wood"));
+            ReconstructionPartRecipe recipe = new ReconstructionPartRecipe(CraftingBookCategory.EQUIPMENT);
+            float previousDamage = 10.0F;
+            for (String material : List.of("iron", "diamond")) {
+                MaterialInstance mainMaterial = MaterialInstance.of(DataResource.material(material));
+                ItemStack main = GearItemSets.SWORD.mainPart().create(mainMaterial);
+                CraftingInput input = CraftingInput.of(2, 2, List.of(
+                        new ItemStack(IronsSpellbookModule.REVIVAL_SPELLBOOK_BLUEPRINT.get()),
+                        new ItemStack(IronsSpellbookModule.CATALYST_IRONS_SPELLBOOK.get()),
+                        main, SgItems.ROD.get().create(wood)));
+                helper.assertTrue(recipe.matches(input, level), "Revival Spellbook parts must be craftable: " + material);
+                ItemStack book = recipe.assemble(input, level.registryAccess());
+                helper.assertTrue(TraitHelper.getTraitLevel(book, overcasting) == 1,
+                        "Crafted Revival Spellbook must have Overcasting I: " + material);
+                Utils.setPlayerSpellbookStack(player, book);
+                ItemStack equipped = Utils.getPlayerSpellbookStack(player);
+                helper.assertTrue(equipped != null && ItemStack.isSameItemSameComponents(book, equipped),
+                        "Revival Spellbook must be equipped in the spellbook slot");
+
+                float attackDamage = GearData.getProperties(book).getNumber(GearProperties.ATTACK_DAMAGE, 0.0F);
+                SpellDamageEvent event = new SpellDamageEvent(target, 10.0F,
+                        SpellDamageSource.source(player, SpellRegistry.MAGIC_MISSILE_SPELL.get()));
+                NeoForge.EVENT_BUS.post(event);
+                helper.assertTrue(Math.abs(event.getAmount() - Math.hypot(10.0F, attackDamage)) < 0.0001D,
+                        "Spell damage must include the equipped book's attack damage: " + material);
+                helper.assertTrue(event.getAmount() > previousDamage,
+                        "A stronger book material must increase spell damage: " + material);
+                previousDamage = event.getAmount();
+            }
+        }
     }
 
     /** 8. Curios Resonance Gauntlet: store SGear sword -> launch HomingGearProjectile -> real damage on Zombie */

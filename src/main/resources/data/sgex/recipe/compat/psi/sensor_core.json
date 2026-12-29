@@ -3,7 +3,7 @@
     "type": "minecraft:crafting_shapeless",
     "category": "misc",
     "ingredients": [
-        {"item": "psi:exosuit_sensor"},
+        {"item": "psi:exosuit_sensor_trigger"},
         {"item": "sgex:reconstruction_core"}
     ],
     "result": {"id": "sgex:sensor_core", "count": 1}

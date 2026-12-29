@@ -5,6 +5,6 @@
   "type": "productivemetalworks:block_casting",
   "cast": [],
   "consume_cast": false,
-  "fluid": {"amount": 810, "ingredient": "sgex:molten_od"},
+  "fluid": {"amount": 810, "fluid": "sgex:molten_od"},
   "result": {"id": "sgex:od_block", "count": 1}
 }

@@ -5,6 +5,7 @@ import hmjn023.sgex.core.SGEXCoreDefinitions;
 import hmjn023.sgex.event.SGEXEventHandlers;
 import hmjn023.sgex.module.SGEXModuleRegistry;
 import hmjn023.sgex.module.compat.irons.GroupBModuleSpecs;
+import hmjn023.sgex.module.compat.curios.GauntletDataComponents;
 import hmjn023.sgex.module.compat.mekanism.GroupAModuleSpecs;
 import hmjn023.sgex.registry.SGEXRegistries;
 import hmjn023.sgex.trait.SGEXTraits;
@@ -22,6 +23,7 @@ public final class SGEX {
     public SGEX(IEventBus modEventBus, ModContainer modContainer) {
         SGEXCoreDefinitions.init();
         SGEXRegistries.register(modEventBus);
+        GauntletDataComponents.register(modEventBus);
         SGEXTraits.register(modEventBus);
         SGEXConfig.register(modContainer);
 
@@ -31,9 +33,9 @@ public final class SGEX {
         NeoForge.EVENT_BUS.addListener(SGEXEventHandlers::onLivingHeal);
         NeoForge.EVENT_BUS.addListener(SGEXEventHandlers::onLivingDamagePre);
         NeoForge.EVENT_BUS.addListener(SGEXEventHandlers::onItemTooltip);
+        NeoForge.EVENT_BUS.addListener(hmjn023.sgex.core.ArcaneArmorCore::onItemAttributes);
         NeoForge.EVENT_BUS.addListener(SGEXEventHandlers::onRightClickBlock);
         NeoForge.EVENT_BUS.addListener(SGEXEventHandlers::onPlayerTick);
-        NeoForge.EVENT_BUS.addListener(SGEXEventHandlers::onPlayerLoggedOut);
 
         GroupAModuleSpecs.registerAll();
         GroupBModuleSpecs.registerAll();

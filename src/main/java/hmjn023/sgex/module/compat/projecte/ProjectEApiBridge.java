@@ -4,17 +4,28 @@ import moze_intel.projecte.api.capabilities.PECapabilities;
 import moze_intel.projecte.api.capabilities.item.IExtraFunction;
 import moze_intel.projecte.api.capabilities.item.IItemCharge;
 import moze_intel.projecte.api.capabilities.item.IModeChanger;
+import moze_intel.projecte.gameObjs.EnumMatterType;
+import moze_intel.projecte.utils.PlayerHelper;
+import moze_intel.projecte.utils.ToolHelper;
+import moze_intel.projecte.utils.WorldHelper;
+import hmjn023.sgex.core.CoreEffectHandlers;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.world.item.Item;
+import net.silentchaos512.gear.api.item.GearItem;
+import net.silentchaos512.gear.api.item.GearType;
+import net.silentchaos512.gear.setup.gear.GearTypes;
 import net.minecraft.network.chat.Component;
-import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.level.gameevent.GameEvent;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
-import net.neoforged.neoforge.event.entity.EntityInvulnerabilityCheckEvent;
+import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 
 /**
  * Direct ProjectE 1.21.1 API integration isolated from core classes so ProjectE remains optional at runtime.
@@ -30,43 +41,73 @@ final class ProjectEApiBridge {
 
     static void register(IEventBus modEventBus, IEventBus neoForgeEventBus) {
         modEventBus.addListener(ProjectEApiBridge::registerCapabilities);
-        neoForgeEventBus.addListener(ProjectEApiBridge::onEntityInvulnerabilityCheck);
+        neoForgeEventBus.addListener(ProjectEApiBridge::onBreakSpeed);
     }
 
     private static void registerCapabilities(RegisterCapabilitiesEvent event) {
-        registerArmorCapabilities(event, ProjectEModule.SINGULAR_GEM_HELMET.get(), EquipmentSlot.HEAD);
-        registerArmorCapabilities(event, ProjectEModule.SINGULAR_GEM_CHESTPLATE.get(), EquipmentSlot.CHEST);
-        registerArmorCapabilities(event, ProjectEModule.SINGULAR_GEM_LEGGINGS.get(), EquipmentSlot.LEGS);
-        registerArmorCapabilities(event, ProjectEModule.SINGULAR_GEM_BOOTS.get(), EquipmentSlot.FEET);
+        for (Item item : BuiltInRegistries.ITEM) {
+            if (!(item instanceof GearItem gear)) {
+                continue;
+            }
+            EquipmentSlot slot = armorSlot(gear.getGearType());
+            if (slot != null) {
+                registerArmorCapabilities(event, item, slot);
+            }
+        }
     }
 
-    private static void registerArmorCapabilities(
-            RegisterCapabilitiesEvent event,
-            net.minecraft.world.item.Item item,
-            EquipmentSlot slot
-    ) {
+    private static EquipmentSlot armorSlot(GearType type) {
+        if (type.matches(GearTypes.HELMET.get())) return EquipmentSlot.HEAD;
+        if (type.matches(GearTypes.CHESTPLATE.get())) return EquipmentSlot.CHEST;
+        if (type.matches(GearTypes.LEGGINGS.get())) return EquipmentSlot.LEGS;
+        if (type.matches(GearTypes.BOOTS.get())) return EquipmentSlot.FEET;
+        return null;
+    }
+
+    private static void registerArmorCapabilities(RegisterCapabilitiesEvent event, Item item, EquipmentSlot slot) {
         event.registerItem(
                 PECapabilities.EXTRA_FUNCTION_ITEM_CAPABILITY,
-                (stack, ignored) -> new SingularGemExtraFunction(slot),
+                (stack, ignored) -> ProjectEModule.hasRebuiltAbility(stack, slot)
+                        ? new SingularGemExtraFunction(slot) : null,
                 item
         );
         event.registerItem(
                 PECapabilities.MODE_CHANGER_ITEM_CAPABILITY,
-                (stack, ignored) -> new SingularGemModeChanger(slot),
+                (stack, ignored) -> ProjectEModule.hasRebuiltAbility(stack, slot)
+                        ? new SingularGemModeChanger(slot) : null,
                 item
         );
         event.registerItem(
                 PECapabilities.CHARGE_ITEM_CAPABILITY,
-                (stack, ignored) -> new SingularGemCharge(),
+                (stack, ignored) -> ProjectEModule.hasRebuiltAbility(stack, slot)
+                        ? new SingularGemCharge() : null,
                 item
         );
     }
 
-    private static void onEntityInvulnerabilityCheck(EntityInvulnerabilityCheckEvent event) {
-        if (event.getEntity() instanceof Player player
-                && event.getSource().is(DamageTypeTags.IS_FIRE)
-                && ProjectEModule.hasActiveAbility(player, EquipmentSlot.CHEST)) {
-            event.setInvulnerable(true);
+    static void heal(Player player) {
+        if (player.getHealth() < player.getMaxHealth() && PlayerHelper.checkHealCooldown(player)) {
+            player.heal(2.0F);
+        }
+    }
+
+    static void feed(Player player) {
+        if (player.getFoodData().needsFood() && PlayerHelper.checkFeedCooldown(player)) {
+            player.getFoodData().eat(2, 10.0F);
+            player.gameEvent(GameEvent.EAT);
+        }
+    }
+
+    static void repel(Player player) {
+        WorldHelper.repelEntitiesSWRG(player.level(), player.getBoundingBox().inflate(3.5D), player);
+    }
+
+    private static void onBreakSpeed(PlayerEvent.BreakSpeed event) {
+        int level = CoreEffectHandlers.level(event.getEntity().getMainHandItem(),
+                ResourceLocation.fromNamespaceAndPath("sgex", "cluster"));
+        if (level > 0 && ToolHelper.canMatterMine(level > 1 ? EnumMatterType.RED_MATTER : EnumMatterType.DARK_MATTER,
+                event.getState().getBlock())) {
+            event.setNewSpeed(Math.max(event.getNewSpeed(), 1_200_000F));
         }
     }
 
@@ -78,7 +119,7 @@ final class ProjectEApiBridge {
             }
             switch (slot) {
                 case HEAD -> {
-                    boolean next = !CompatData.isToggleEnabled(stack, NIGHT_VISION_KEY, true);
+                    boolean next = !CompatData.isToggleEnabled(stack, NIGHT_VISION_KEY, false);
                     CompatData.setToggleEnabled(stack, NIGHT_VISION_KEY, next);
                     player.displayClientMessage(
                             Component.literal("Singular Gem Night Vision: " + (next ? "ON" : "OFF")),
@@ -112,7 +153,7 @@ final class ProjectEApiBridge {
                     return true;
                 }
                 case FEET -> {
-                    boolean next = !CompatData.isToggleEnabled(stack, STEP_ASSIST_KEY, true);
+                    boolean next = !CompatData.isToggleEnabled(stack, STEP_ASSIST_KEY, false);
                     CompatData.setToggleEnabled(stack, STEP_ASSIST_KEY, next);
                     player.displayClientMessage(
                             Component.literal("Singular Gem Step Assist: " + (next ? "ON" : "OFF")),

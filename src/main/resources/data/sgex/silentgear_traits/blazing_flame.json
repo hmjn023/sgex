@@ -1,12 +1,21 @@
 {
-  "conditions": [],
+  "conditions": [
+    {
+      "type": "silentgear:gear_type",
+      "gear_type": "silentgear:melee_weapon"
+    }
+  ],
   "description": {
     "translate": "trait.sgex.blazing_flame.desc"
   },
   "effects": [
     {
-      "type": "sgex:material_effect",
-      "effect": "sgex:blazing_flame"
+      "type": "silentgear:enchantment",
+      "enchantments": {
+        "minecraft:fire_aspect": [
+          10
+        ]
+      }
     }
   ],
   "max_level": 1,

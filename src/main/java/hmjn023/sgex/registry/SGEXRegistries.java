@@ -10,6 +10,8 @@ import hmjn023.sgex.recipe.CatalystSmithingRecipe;
 import hmjn023.sgex.recipe.CoreInstallationRecipe;
 import hmjn023.sgex.recipe.CoreRemovalRecipe;
 import hmjn023.sgex.recipe.CoreSmithingRecipe;
+import hmjn023.sgex.recipe.ReconstructionRecipe;
+import hmjn023.sgex.recipe.ReconstructionPartRecipe;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.ai.attributes.Attribute;
@@ -53,6 +55,12 @@ public final class SGEXRegistries {
             RECIPE_SERIALIZERS.register("core_smithing", () -> CoreSmithingRecipe.SERIALIZER);
     public static final DeferredHolder<RecipeSerializer<?>, RecipeSerializer<?>> CATALYST_SMITHING_SERIALIZER =
             RECIPE_SERIALIZERS.register("catalyst_smithing", () -> CatalystSmithingRecipe.SERIALIZER);
+    public static final DeferredHolder<RecipeSerializer<?>, RecipeSerializer<?>> RECONSTRUCTION_SHAPELESS_SERIALIZER =
+            RECIPE_SERIALIZERS.register("reconstruction_shapeless", () -> ReconstructionRecipe.SHAPELESS_SERIALIZER);
+    public static final DeferredHolder<RecipeSerializer<?>, RecipeSerializer<?>> RECONSTRUCTION_SHAPED_SERIALIZER =
+            RECIPE_SERIALIZERS.register("reconstruction_shaped", () -> ReconstructionRecipe.SHAPED_SERIALIZER);
+    public static final DeferredHolder<RecipeSerializer<?>, RecipeSerializer<?>> RECONSTRUCTION_PART_SERIALIZER =
+            RECIPE_SERIALIZERS.register("reconstruction_parts", () -> ReconstructionPartRecipe.SERIALIZER);
     public static final DeferredRegister<Attribute> ATTRIBUTES =
             DeferredRegister.create(Registries.ATTRIBUTE, SGEX.MODID);
     public static final DeferredRegister<EntityType<?>> ENTITY_TYPES =

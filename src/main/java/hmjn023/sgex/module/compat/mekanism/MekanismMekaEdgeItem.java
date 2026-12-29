@@ -11,8 +11,8 @@ import mekanism.common.config.MekanismConfig;
 import mekanism.common.content.gear.IRadialModuleContainerItem;
 import mekanism.common.content.gear.Module;
 import mekanism.common.content.gear.mekatool.ModuleAttackAmplificationUnit;
-import mekanism.common.content.gear.mekatool.ModuleExcavationEscalationUnit;
 import mekanism.common.registries.MekanismModules;
+import mekanism.common.registries.MekanismItems;
 import mekanism.common.util.StorageUtils;
 import hmjn023.sgex.SGEX;
 import net.minecraft.ChatFormatting;
@@ -44,6 +44,7 @@ import net.silentchaos512.gear.api.item.GearType;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.List;
+import java.util.function.Consumer;
 import java.util.function.Supplier;
 
 /**
@@ -106,15 +107,13 @@ public final class MekanismMekaEdgeItem extends MekaEdgeItem implements IRadialM
 
     @Override
     public float getDestroySpeed(ItemStack stack, BlockState state) {
-        float base = super.getDestroySpeed(stack, state);
-        IModule<ModuleExcavationEscalationUnit> excavation = getEnabledModule(stack, MekanismModules.EXCAVATION_ESCALATION_UNIT);
-        if (excavation != null) {
-            IEnergyContainer energy = StorageUtils.getEnergyContainer(stack, 0);
-            if (energy != null && !energy.isEmpty()) {
-                return Math.max(base, excavation.getCustomInstance().getEfficiency());
-            }
-        }
-        return base;
+        return MekanismItems.MEKA_TOOL.get().getDestroySpeed(stack, state);
+    }
+
+    @Override
+    public <T extends LivingEntity> int damageItem(ItemStack stack, int amount, T entity, Consumer<net.minecraft.world.item.Item> onBroken) {
+        // The original Mekanic modifier prevents tool durability loss outright.
+        return 0;
     }
 
     @Override
@@ -263,8 +262,6 @@ public final class MekanismMekaEdgeItem extends MekaEdgeItem implements IRadialM
             addModuleDetails(stack, tooltip);
             return;
         }
-        tooltip.add(Component.translatable("tooltip.sgex.meka_edge.mode", getMode(stack).id())
-                .withStyle(ChatFormatting.GRAY));
         addModuleDetails(stack, tooltip);
     }
 }

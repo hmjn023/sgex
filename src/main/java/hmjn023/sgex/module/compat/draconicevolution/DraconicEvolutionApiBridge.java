@@ -8,9 +8,13 @@ import com.brandon3055.draconicevolution.api.DataComponentAccessor;
 import com.brandon3055.draconicevolution.api.capability.DECapabilities;
 import com.brandon3055.draconicevolution.api.capability.ModuleHost;
 import com.brandon3055.draconicevolution.api.config.DecimalProperty;
+import com.brandon3055.draconicevolution.api.config.ConfigProperty;
+import com.brandon3055.draconicevolution.api.config.BooleanProperty;
+import com.brandon3055.draconicevolution.api.config.IntegerProperty;
 import com.brandon3055.draconicevolution.api.modules.ModuleCategory;
 import com.brandon3055.draconicevolution.api.modules.ModuleTypes;
 import com.brandon3055.draconicevolution.api.modules.data.DamageData;
+import com.brandon3055.draconicevolution.api.modules.data.AOEData;
 import com.brandon3055.draconicevolution.api.modules.data.JumpData;
 import com.brandon3055.draconicevolution.api.modules.data.SpeedData;
 import com.brandon3055.draconicevolution.api.modules.entities.ShieldControlEntity;
@@ -19,21 +23,28 @@ import com.brandon3055.draconicevolution.api.modules.lib.ModularOPStorage;
 import com.brandon3055.draconicevolution.api.modules.lib.ModuleHostImpl;
 import com.brandon3055.draconicevolution.api.modules.lib.StackModuleContext;
 import com.brandon3055.draconicevolution.init.ModuleCfg;
+import com.brandon3055.draconicevolution.init.EquipCfg;
+import com.brandon3055.draconicevolution.init.DEContent;
 import com.brandon3055.draconicevolution.inventory.ModularItemMenu;
 import hmjn023.sgex.SGEX;
-import hmjn023.sgex.config.SGEXConfig;
 import hmjn023.sgex.core.CoreEffectHandlers;
+import hmjn023.sgex.module.compat.cctweaked.CCTweakedModule;
+import hmjn023.sgex.module.compat.irons.CompatReflection;
 import hmjn023.sgex.util.CoreHelper;
+import hmjn023.sgex.util.AreaMiningGuard;
 import net.minecraft.ChatFormatting;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
-import net.minecraft.world.effect.MobEffectInstance;
-import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
@@ -41,24 +52,32 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.HitResult;
 import net.neoforged.bus.api.IEventBus;
+import net.neoforged.bus.api.EventPriority;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
 import net.neoforged.neoforge.event.entity.living.LivingEvent;
 import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
-import net.neoforged.neoforge.event.entity.player.AttackEntityEvent;
 import net.neoforged.neoforge.event.entity.player.ItemTooltipEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import net.neoforged.neoforge.event.level.BlockEvent;
 import net.neoforged.neoforge.event.tick.EntityTickEvent;
+import net.neoforged.neoforge.event.tick.ServerTickEvent;
 import net.silentchaos512.gear.api.item.GearItem;
 import net.silentchaos512.gear.api.item.GearType;
 import net.silentchaos512.gear.setup.gear.GearTypes;
 
 import java.util.LinkedHashSet;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.LinkedHashMap;
 import java.util.Set;
 
 /**
@@ -70,16 +89,91 @@ final class DraconicEvolutionApiBridge {
             ResourceLocation.fromNamespaceAndPath(SGEX.MODID, "evolved");
     private static final ResourceLocation INJECT_FAMILY =
             ResourceLocation.fromNamespaceAndPath(SGEX.MODID, "inject");
-    private static final ResourceLocation CHAOS_GUARDIAN_ID =
-            ResourceLocation.fromNamespaceAndPath("draconicevolution", "chaos_guardian");
     private static final ResourceLocation DE_SPEED_MODIFIER_ID =
             ResourceLocation.fromNamespaceAndPath(SGEX.MODID, "de_module_speed");
-    private static final String CHAOS_DEFEATED_TAG = "sgex_chaos_guardian_defeated";
-    private static final String UNDYING_COOLDOWN_TAG = "sgex_de_undying_cooldown";
-    private static final long OP_PER_DURABILITY = 250L;
-    private static final long UNDYING_OP_COST = 500_000L;
+    private static final ThreadLocal<Boolean> AOE_ATTACK = ThreadLocal.withInitial(() -> false);
+    private static final List<PendingMining> PENDING_MINING = new ArrayList<>();
+
+    private record PendingMining(ServerLevel level, ServerPlayer player, ItemStack tool, BlockPos origin,
+            List<BlockPos> blocks, boolean safe) {
+    }
 
     private DraconicEvolutionApiBridge() {
+    }
+
+    static long[] getOPAmount(ItemStack stack) {
+        IOPStorage storage = stack.getCapability(CapabilityOP.ITEM);
+        return storage == null ? new long[0] : new long[]{storage.getOPStored(), storage.getMaxOPStored()};
+    }
+
+    static Map<String, Object> getModuleProperties(ItemStack stack) {
+        Map<String, Object> result = new LinkedHashMap<>();
+        try (ModuleHost host = DECapabilities.getHost(stack)) {
+            if (host == null) {
+                return result;
+            }
+            for (ConfigProperty property : host.getProperties()) {
+                String name = property.getName();
+                Object value = switch (property.getType()) {
+                    case BOOLEAN -> host.getBool(name).getValue();
+                    case INTEGER -> host.getInt(name).getValue();
+                    case DECIMAL -> host.getDecimal(name).getValue();
+                    default -> null;
+                };
+                if (value != null) {
+                    result.put(name, value);
+                }
+            }
+        }
+        return result;
+    }
+
+    static boolean canSetModuleProperty(ItemStack stack, String name, Object value) {
+        if (name == null || value == null) {
+            return false;
+        }
+        try (ModuleHost host = DECapabilities.getHost(stack)) {
+            return host != null && host.hasProperty(name) && compatiblePropertyValue(host.getProperty(name), value);
+        }
+    }
+
+    static boolean setModuleProperty(ItemStack stack, String name, Object value) {
+        if (name == null || value == null) {
+            return false;
+        }
+        try (ModuleHost host = DECapabilities.getHost(stack)) {
+            if (host == null || !host.hasProperty(name)) {
+                return false;
+            }
+            ConfigProperty property = host.getProperty(name);
+            if (!compatiblePropertyValue(property, value)) {
+                return false;
+            }
+            switch (property.getType()) {
+                case BOOLEAN -> host.getBool(name).setValue((Boolean) value);
+                case INTEGER -> host.getInt(name).setValue(((Number) value).intValue());
+                case DECIMAL -> host.getDecimal(name).setValue(((Number) value).doubleValue());
+                default -> { return false; }
+            }
+            property.validateValue();
+            property.onValueChanged(stack);
+            host.save();
+            return true;
+        }
+    }
+
+    private static boolean compatiblePropertyValue(ConfigProperty property, Object value) {
+        if (property == null) {
+            return false;
+        }
+        return switch (property.getType()) {
+            case BOOLEAN -> value instanceof Boolean;
+            case INTEGER -> value instanceof Number number && Double.isFinite(number.doubleValue())
+                    && number.doubleValue() >= Integer.MIN_VALUE && number.doubleValue() <= Integer.MAX_VALUE
+                    && number.doubleValue() == Math.rint(number.doubleValue());
+            case DECIMAL -> value instanceof Number number && Double.isFinite(number.doubleValue());
+            default -> false;
+        };
     }
 
     static void initialize(IEventBus modEventBus, IEventBus neoForgeEventBus) {
@@ -92,8 +186,8 @@ final class DraconicEvolutionApiBridge {
         neoForgeEventBus.addListener(DraconicEvolutionApiBridge::onLivingDamagePost);
         neoForgeEventBus.addListener(DraconicEvolutionApiBridge::onLivingDeath);
         neoForgeEventBus.addListener(DraconicEvolutionApiBridge::onBreakSpeed);
-        neoForgeEventBus.addListener(DraconicEvolutionApiBridge::onBlockBreak);
-        neoForgeEventBus.addListener(DraconicEvolutionApiBridge::onAttackEntity);
+        neoForgeEventBus.addListener(EventPriority.LOWEST, DraconicEvolutionApiBridge::onBlockBreak);
+        neoForgeEventBus.addListener(DraconicEvolutionApiBridge::onServerTick);
         neoForgeEventBus.addListener(DraconicEvolutionApiBridge::onItemTooltip);
     }
 
@@ -164,10 +258,19 @@ final class DraconicEvolutionApiBridge {
                 ModuleCfg.removeInvalidModules,
                 categories
         );
-        if (gearType.matches(GearTypes.HARVEST_TOOL.get()) || gearType.matches(GearTypes.TOOL.get())) {
-            host.addPropertyBuilder(props -> props.add(
-                    new DecimalProperty("mining_speed", 1.0D).range(0.0D, 1.0D)
-            ));
+        if (!gearType.matches(GearTypes.ARMOR.get())) {
+            host.addPropertyBuilder(props -> {
+                AOEData aoe = host.getModuleData(ModuleTypes.AOE);
+                if (aoe != null && aoe.aoe() > 0) {
+                    props.add(new DecimalProperty("attack_aoe", aoe.aoe() * 1.5D)
+                            .range(0.0D, aoe.aoe() * 1.5D));
+                    props.add(new IntegerProperty("mining_aoe", aoe.aoe()).range(0, aoe.aoe()));
+                    props.add(new BooleanProperty("aoe_safe", false));
+                }
+                if (gearType.matches(GearTypes.HARVEST_TOOL.get()) || gearType.matches(GearTypes.TOOL.get())) {
+                    props.add(new DecimalProperty("mining_speed", 1.0D).range(0.0D, 1.0D));
+                }
+            });
         }
         host.updateDataAccess(DataComponentAccessor.itemStack(stack));
         return host;
@@ -291,6 +394,12 @@ final class DraconicEvolutionApiBridge {
         if (!(event.getEntity() instanceof LivingEntity entity)) {
             return;
         }
+        if (!evolvedEnabled(entity)) {
+            if (!entity.level().isClientSide()) {
+                updateSpeedAttribute(entity, 0.0D);
+            }
+            return;
+        }
         double totalSpeedBonus = 0.0D;
         for (EquipmentSlot slot : EquipmentSlot.values()) {
             ItemStack stack = entity.getItemBySlot(slot);
@@ -340,7 +449,7 @@ final class DraconicEvolutionApiBridge {
 
     private static void onLivingJump(LivingEvent.LivingJumpEvent event) {
         LivingEntity entity = event.getEntity();
-        if (entity.isShiftKeyDown()) {
+        if (entity.isShiftKeyDown() || !evolvedEnabled(entity)) {
             return;
         }
         double jumpBoost = 0.0D;
@@ -365,7 +474,8 @@ final class DraconicEvolutionApiBridge {
 
     private static void onLivingIncomingDamage(LivingIncomingDamageEvent event) {
         LivingEntity victim = event.getEntity();
-        if (victim.level().isClientSide() || event.isCanceled() || event.getAmount() <= 0.0F) {
+        if (victim.level().isClientSide() || event.isCanceled() || event.getAmount() <= 0.0F
+                || !evolvedEnabled(victim)) {
             return;
         }
         for (ItemStack armor : victim.getArmorSlots()) {
@@ -398,33 +508,8 @@ final class DraconicEvolutionApiBridge {
             return;
         }
 
-        if (event.getSource().getEntity() instanceof LivingEntity attacker) {
-            ItemStack weapon = attacker.getMainHandItem();
-            if (!weapon.isEmpty()) {
-                CoreEffectHandlers.EvolvedProfile profile = CoreEffectHandlers.evolvedProfile(weapon);
-                if (profile.tier() > 0) {
-                    if (consumeOp(weapon, OP_PER_DURABILITY)) {
-                        int inject = CoreEffectHandlers.level(weapon, INJECT_FAMILY);
-                        float bonus = 1.0F + 0.15F * profile.tier() + 0.05F * inject;
-                        float extraModuleDamage = 0.0F;
-                        try (ModuleHost host = DECapabilities.getHost(weapon)) {
-                            if (host != null) {
-                                DamageData damageData = host.getModuleData(ModuleTypes.DAMAGE);
-                                if (damageData != null) {
-                                    extraModuleDamage = (float) damageData.damagePoints();
-                                }
-                            }
-                        }
-                        event.setNewDamage((event.getNewDamage() + extraModuleDamage) * bonus);
-                    }
-                }
-
-                int dragonForce = CoreEffectHandlers.effectiveTraitLevel(weapon, "dragon_force");
-                if (dragonForce >= 4 && canUseChaoticDragonForce(attacker, profile)) {
-                    event.setNewDamage(event.getNewDamage() * 1.5F);
-                    victim.invulnerableTime = 0;
-                }
-            }
+        if (!evolvedEnabled(victim)) {
+            return;
         }
 
         for (ItemStack armor : victim.getArmorSlots()) {
@@ -444,52 +529,129 @@ final class DraconicEvolutionApiBridge {
             }
         }
 
-        float remaining = event.getNewDamage();
-        for (ItemStack armor : victim.getArmorSlots()) {
-            CoreEffectHandlers.EvolvedProfile profile = CoreEffectHandlers.evolvedProfile(armor);
-            if (profile.tier() <= 0 || remaining <= 0.0F) {
-                continue;
-            }
-            IOPStorage energy = armor.getCapability(CapabilityOP.ITEM);
-            if (energy == null || energy.getOPStored() <= 0L) {
-                continue;
-            }
-
-            if (profile.tier() >= 3 && remaining >= victim.getHealth()) {
-                long now = victim.level().getGameTime();
-                long cooldownUntil = victim.getPersistentData().getLong(UNDYING_COOLDOWN_TAG);
-                if (now >= cooldownUntil && consumeOp(armor, UNDYING_OP_COST)) {
-                    victim.getPersistentData().putLong(UNDYING_COOLDOWN_TAG, now + 1200L);
-                    victim.heal(4.0F);
-                    victim.addEffect(new MobEffectInstance(MobEffects.ABSORPTION, 100, 1));
-                    event.setNewDamage(0.0F);
-                    return;
-                }
-            }
-
-            int inject = CoreEffectHandlers.level(armor, INJECT_FAMILY);
-            float absorbRatio = Math.min(0.85F, 0.15F * profile.tier() + 0.05F * inject);
-            float absorbed = remaining * absorbRatio;
-            long cost = Math.max(OP_PER_DURABILITY, Math.round(absorbed * 250.0F));
-            if (consumeOp(armor, cost)) {
-                remaining = Math.max(0.0F, remaining - absorbed);
-            }
-        }
-        event.setNewDamage(remaining);
-    }
-
-    private static boolean canUseChaoticDragonForce(LivingEntity attacker, CoreEffectHandlers.EvolvedProfile profile) {
-        return SGEXConfig.EASIER_DRAGON_FORCE.get()
-                || profile.tier() >= 4
-                || attacker.getPersistentData().getBoolean(CHAOS_DEFEATED_TAG);
     }
 
     private static void onLivingDamagePost(LivingDamageEvent.Post event) {
         if (event.getEntity().level().isClientSide()) {
             return;
         }
-        for (ItemStack armor : event.getEntity().getArmorSlots()) {
-            restoreDurabilityWithOp(armor);
+        if (AOE_ATTACK.get() || DraconicDamageSources.isExternalAttack(event.getSource())
+                || !(event.getSource().getEntity() instanceof Player player)
+                || event.getSource().getDirectEntity() != player || event.getNewDamage() <= 0.0F
+                || !evolvedEnabled(player)) {
+            return;
+        }
+        ItemStack weapon = player.getMainHandItem();
+        applyEvolvedHit(player, weapon, event.getEntity(), event.getSource());
+    }
+
+    /** Called once after integrations such as TaCZ complete their own attack event. */
+    static void applyEvolvedHit(Player player, ItemStack weapon, LivingEntity target, DamageSource source) {
+        if (player == null || target == null || source == null || player.level().isClientSide()
+                || AOE_ATTACK.get() || !evolvedEnabled(player) || !isEvolvedGear(weapon)) {
+            return;
+        }
+        source = DraconicDamageSources.forGear(player, weapon, source);
+        try (ModuleHost host = DECapabilities.getHost(weapon)) {
+            if (host == null) {
+                return;
+            }
+            IOPStorage storage = weapon.getCapability(CapabilityOP.ITEM);
+            if (storage == null) {
+                return;
+            }
+            DamageData damageData = host.getModuleData(ModuleTypes.DAMAGE);
+            double moduleDamage = damageData == null ? 0.0D : damageData.damagePoints();
+            int energyPerDamage = Math.max(1, EquipCfg.energyAttack);
+            if (storage.getOPStored() < energyPerDamage * moduleDamage) {
+                moduleDamage = 0.0D;
+            }
+            float tierDamage = switch (host.getHostTechLevel()) {
+                case DRACONIC -> DEContent.DRACONIC_TIER.getAttackDamageBonus();
+                case CHAOTIC -> DEContent.CHAOTIC_TIER.getAttackDamageBonus();
+                default -> DEContent.WYVERN_TIER.getAttackDamageBonus();
+            };
+            int attackBonus = Math.max(0, (int) Math.round(
+                    moduleDamage + tierDamage * EquipCfg.staffDamageMultiplier - 1.0D));
+            long primaryCost = Math.max(0L, (long) CompatReflection.gearAttackDamage(weapon) + attackBonus);
+            // ModularOPStorage exposes receive-only IO to external consumers.
+            // Internal tool operations must debit it directly, as consumeOp does.
+            long extracted = storage.modifyEnergyStored(-primaryCost);
+            int paidBonus = (int) Math.min(extracted, attackBonus);
+            AOE_ATTACK.set(true);
+            try {
+                dealEvolvedExtraDamage(player, target, source, storage, paidBonus, energyPerDamage);
+            } finally {
+                AOE_ATTACK.remove();
+            }
+            AOEData data = host.getModuleData(ModuleTypes.AOE);
+            if (data == null || data.aoe() <= 0) {
+                return;
+            }
+            double radius = host.hasDecimal("attack_aoe")
+                    ? host.getDecimal("attack_aoe").getValue() : data.aoe() * 1.5D;
+            if (radius <= 0.0D) {
+                return;
+            }
+            AOE_ATTACK.set(true);
+            try {
+                for (LivingEntity nearby : player.level().getEntitiesOfClass(
+                        LivingEntity.class, target.getBoundingBox().inflate(radius, 0.25D, radius), LivingEntity::isAlive)) {
+                    if (nearby == player || nearby == target || player.isAlliedTo(nearby)
+                            || player.distanceTo(nearby) < 1.0F || nearby.distanceTo(target) > radius) {
+                        continue;
+                    }
+                    double angle = Math.toDegrees(Math.atan2(player.getX() - nearby.getX(), player.getZ() - nearby.getZ()));
+                    double relative = Math.abs((angle + player.getYRot() - 180.0D) % 360.0D);
+                    if (relative > 50.0D && relative <= 310.0D) {
+                        continue;
+                    }
+                    int areaBonus = (int) (paidBonus * 0.8F);
+                    long areaCost = (long) (energyPerDamage * (double) paidBonus * 0.8D);
+                    long areaExtracted = storage.modifyEnergyStored(-areaCost);
+                    float toolDamage = CompatReflection.applyGearAttack(player, weapon, nearby,
+                            (float) CompatReflection.gearAttackDamage(weapon), false);
+                    if (toolDamage > 0.0F) {
+                        nearby.hurt(player.damageSources().playerAttack(player), toolDamage);
+                    }
+                    dealEvolvedExtraDamage(player, nearby, source, storage,
+                            (int) Math.min(areaExtracted, areaBonus), energyPerDamage);
+                }
+            } finally {
+                AOE_ATTACK.remove();
+            }
+        }
+    }
+
+    private static void dealEvolvedExtraDamage(Player player, LivingEntity target, DamageSource original,
+            IOPStorage storage, int damage, int energyPerDamage) {
+        if (damage <= 0 || !target.isAlive()) {
+            return;
+        }
+        int payableDamage = (int) (Math.min((long) energyPerDamage * damage, storage.getOPStored()) / energyPerDamage);
+        if (payableDamage <= 0) {
+            return;
+        }
+        // This is an internal use of the receive-only item storage. Debit the
+        // actual hit cost before attempting damage, then refund only that debit
+        // on failure. Refunding an amount that was never withdrawn can create OP.
+        long damageCost = (long) energyPerDamage * payableDamage;
+        long withdrawn = storage.modifyEnergyStored(-damageCost);
+        if (withdrawn < damageCost) {
+            storage.modifyEnergyStored(withdrawn);
+            return;
+        }
+        // The victim is not the attacker. Reusing it as the direct source (as the
+        // old implementation did) makes other integrations reject the bonus as
+        // self-damage. Preserve the original projectile or attacker instead.
+        Entity direct = original.getDirectEntity();
+        if (direct == null || direct == target) {
+            direct = player;
+        }
+        DamageSource bonusSource = new DamageSource(original.typeHolder(), direct, player, original.sourcePositionRaw());
+        boolean hit = target.hurt(bonusSource, payableDamage);
+        if (!hit) {
+            storage.modifyEnergyStored(withdrawn);
         }
     }
 
@@ -499,7 +661,7 @@ final class DraconicEvolutionApiBridge {
             return;
         }
 
-        if (!event.isCanceled()) {
+        if (!event.isCanceled() && evolvedEnabled(entity)) {
             for (ItemStack armor : entity.getArmorSlots()) {
                 if (tryUndyingBlockDeath(armor, event)) {
                     return;
@@ -514,10 +676,6 @@ final class DraconicEvolutionApiBridge {
             }
         }
 
-        ResourceLocation typeId = BuiltInRegistries.ENTITY_TYPE.getKey(entity.getType());
-        if (CHAOS_GUARDIAN_ID.equals(typeId) && event.getSource().getEntity() instanceof LivingEntity killer) {
-            killer.getPersistentData().putBoolean(CHAOS_DEFEATED_TAG, true);
-        }
     }
 
     private static boolean tryUndyingBlockDeath(ItemStack stack, LivingDeathEvent event) {
@@ -536,43 +694,127 @@ final class DraconicEvolutionApiBridge {
     }
 
     private static void onBreakSpeed(PlayerEvent.BreakSpeed event) {
+        if (!evolvedEnabled(event.getEntity())) {
+            return;
+        }
         ItemStack held = event.getEntity().getMainHandItem();
         CoreEffectHandlers.EvolvedProfile profile = CoreEffectHandlers.evolvedProfile(held);
         if (profile.tier() <= 0) {
             return;
         }
         IOPStorage energy = held.getCapability(CapabilityOP.ITEM);
-        if (energy != null && energy.getOPStored() > 0L) {
-            int inject = CoreEffectHandlers.level(held, INJECT_FAMILY);
-            float mult = 1.0F + 0.35F * profile.tier() + 0.15F * inject;
-            try (ModuleHost host = DECapabilities.getHost(held)) {
-                if (host != null) {
-                    SpeedData speedData = host.getModuleData(ModuleTypes.SPEED);
-                    if (speedData != null) {
-                        mult *= (1.0F + (float) speedData.speedMultiplier());
-                    }
-                }
+        try (ModuleHost host = DECapabilities.getHost(held)) {
+            if (host == null || energy == null) {
+                return;
             }
-            event.setNewSpeed(event.getNewSpeed() * mult);
+            SpeedData speed = host.getModuleData(ModuleTypes.SPEED);
+            float moduleSpeed = speed == null ? 0.0F : (float) speed.speedMultiplier();
+            float multiplier = 1.0F + 0.65F * ((moduleSpeed + 1.0F) * (moduleSpeed + 1.0F) - 1.0F);
+            float setting = host.hasDecimal("mining_speed") ? (float) host.getDecimal("mining_speed").getValue() : 1.0F;
+            setting *= setting;
+            AOEData aoeData = host.getModuleData(ModuleTypes.AOE);
+            int aoe = host.hasInt("mining_aoe") ? host.getInt("mining_aoe").getValue()
+                    : aoeData == null ? 0 : aoeData.aoe();
+            if (energy.getOPStored() < EquipCfg.energyHarvest) {
+                multiplier = 0.0F;
+            } else if (aoe > 0) {
+                multiplier = Math.min(multiplier * setting, multiplier / (1.0F + aoe * 10.0F));
+            } else {
+                multiplier *= setting;
+            }
+            if (multiplier > 0.0F || setting == 0.0F) {
+                event.setNewSpeed(event.getNewSpeed() * multiplier);
+            }
         }
     }
 
     private static void onBlockBreak(BlockEvent.BreakEvent event) {
-        restoreDurabilityWithOp(event.getPlayer().getMainHandItem());
-    }
-
-    private static void onAttackEntity(AttackEntityEvent event) {
-        if (!event.getEntity().level().isClientSide()) {
-            restoreDurabilityWithOp(event.getEntity().getMainHandItem());
-        }
-    }
-
-    private static void restoreDurabilityWithOp(ItemStack stack) {
-        if (stack.isEmpty() || !stack.isDamaged() || CoreEffectHandlers.level(stack, EVOLVED_FAMILY) <= 0) {
+        Player player = event.getPlayer();
+        ItemStack tool = player.getMainHandItem();
+        if (event.isCanceled() || AreaMiningGuard.isActive() || !(player instanceof ServerPlayer serverPlayer)
+                || !evolvedEnabled(player)
+                || !isEvolvedGear(tool)) {
             return;
         }
-        if (consumeOp(stack, OP_PER_DURABILITY)) {
-            stack.setDamageValue(Math.max(0, stack.getDamageValue() - 1));
+        try (ModuleHost host = DECapabilities.getHost(tool)) {
+            if (host == null) {
+                return;
+            }
+            AOEData data = host.getModuleData(ModuleTypes.AOE);
+            if (data == null || data.aoe() <= 0) {
+                return;
+            }
+            int radius = host.hasInt("mining_aoe") ? host.getInt("mining_aoe").getValue() : data.aoe();
+            if (radius <= 0) {
+                return;
+            }
+            HitResult hit = player.pick(player.blockInteractionRange(), 0.0F, false);
+            if (!(hit instanceof BlockHitResult blockHit) || !blockHit.getBlockPos().equals(event.getPos())) {
+                return;
+            }
+            BlockPos center = event.getPos();
+            Direction.Axis normal = blockHit.getDirection().getAxis();
+            List<BlockPos> blocks = new ArrayList<>();
+            for (int u = -radius; u <= radius; u++) {
+                for (int v = -radius; v <= radius; v++) {
+                    BlockPos pos = switch (normal) {
+                        case X -> center.offset(0, v + radius - 1, u);
+                        case Y -> center.offset(u, 0, v);
+                        case Z -> center.offset(u, v + radius - 1, 0);
+                    };
+                    if (!pos.equals(center)) {
+                        blocks.add(pos);
+                    }
+                }
+            }
+            boolean safe = host.hasBool("aoe_safe") && host.getBool("aoe_safe").getValue();
+            // BreakEvent precedes the original removal. Defer extras until the original block
+            // has actually gone, so a later protection listener can still cancel the whole operation.
+            PENDING_MINING.add(new PendingMining(serverPlayer.serverLevel(), serverPlayer, tool,
+                    center.immutable(), List.copyOf(blocks), safe));
+        }
+    }
+
+    private static void onServerTick(ServerTickEvent.Post event) {
+        if (PENDING_MINING.isEmpty()) {
+            return;
+        }
+        List<PendingMining> pending = List.copyOf(PENDING_MINING);
+        PENDING_MINING.clear();
+        for (PendingMining request : pending) {
+            ServerPlayer player = request.player();
+            ServerLevel level = request.level();
+            ItemStack tool = request.tool();
+            if (player.getServer() != event.getServer() || player.isRemoved() || player.serverLevel() != level
+                    || player.getMainHandItem() != tool || !level.isEmptyBlock(request.origin())
+                    || !isEvolvedGear(tool) || !evolvedEnabled(player)) {
+                continue;
+            }
+            if (request.safe() && request.blocks().stream().anyMatch(pos -> level.getBlockEntity(pos) != null)) {
+                continue;
+            }
+            AreaMiningGuard.enter();
+            try {
+                for (BlockPos pos : request.blocks()) {
+                    BlockState state = level.getBlockState(pos);
+                    if (state.isAir() || state.getDestroySpeed(level, pos) < 0.0F
+                            || !tool.isCorrectToolForDrops(state)) {
+                        continue;
+                    }
+                    long cost = Math.max(1, EquipCfg.energyHarvest);
+                    if (!consumeOp(tool, cost)) {
+                        break;
+                    }
+                    if (!player.gameMode.destroyBlock(pos)) {
+                        IOPStorage storage = tool.getCapability(CapabilityOP.ITEM);
+                        if (storage != null) {
+                            storage.modifyEnergyStored(cost);
+                        }
+                    }
+                }
+            } finally {
+                AreaMiningGuard.exit();
+            }
         }
     }
 
@@ -581,13 +823,17 @@ final class DraconicEvolutionApiBridge {
         if (op == null || op.getOPStored() < amount) {
             return false;
         }
-        return op.modifyEnergyStored(-amount) == -amount;
+        return op.modifyEnergyStored(-amount) == amount;
     }
 
     private static boolean isEvolvedGear(ItemStack stack) {
         return !stack.isEmpty()
                 && stack.getItem() instanceof GearItem
                 && CoreEffectHandlers.level(stack, EVOLVED_FAMILY) > 0;
+    }
+
+    private static boolean evolvedEnabled(LivingEntity entity) {
+        return !(entity instanceof Player player) || CCTweakedModule.isFeatureEnabled(player, "evolved");
     }
 
     private static void onItemTooltip(ItemTooltipEvent event) {

@@ -11,6 +11,7 @@
     "client": [
         "SlashBladeTEISRMixin",
         "LayerMainBladeMixin",
+        "GroupObjectMixin",
         "FaceMixin"
     ]
 }

@@ -6,11 +6,12 @@ import hmjn023.sgex.module.compat.mekanism.GroupACompatCoreItem;
 import hmjn023.sgex.module.compat.mekanism.GroupACompatDataComponents;
 import hmjn023.sgex.util.CoreHelper;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.neoforged.bus.api.IEventBus;
-import net.neoforged.neoforge.event.entity.living.LivingChangeTargetEvent;
-import net.neoforged.neoforge.event.entity.living.LivingEvent;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
@@ -26,31 +27,20 @@ public final class CreateModule implements SGEXModule {
     public void initialize(IEventBus modEventBus, IEventBus neoForgeEventBus) {
         GroupACompatDataComponents.register(modEventBus);
         ITEMS.register(modEventBus);
-        neoForgeEventBus.addListener(CreateModule::onTargetChange);
-        neoForgeEventBus.addListener(CreateModule::onLivingVisibility);
     }
 
-    private static void onTargetChange(LivingChangeTargetEvent event) {
-        if (event.getNewAboutToBeSetTarget() instanceof Player player && isCardboardStealthActive(player)) {
-            event.setNewAboutToBeSetTarget(null);
-        }
-    }
-
-    private static void onLivingVisibility(LivingEvent.LivingVisibilityEvent event) {
-        if (event.getEntity() instanceof Player player && isCardboardStealthActive(player)) {
-            event.modifyVisibility(0.0D);
-        }
-    }
-
-    private static boolean isCardboardStealthActive(Player player) {
-        if (!player.isShiftKeyDown() || player.isFallFlying()) {
+    /** Mirrors Create's stealth hook for a full set of cardboard-enhanced gear. */
+    public static boolean hasCardboardStealth(Entity entity) {
+        if (!(entity instanceof LivingEntity living) || living.getPose() != Pose.CROUCHING
+                || (living instanceof Player player && player.getAbilities().flying)) {
             return false;
         }
-        for (var armor : player.getArmorSlots()) {
-            if (CoreHelper.hasCore(armor, CARDBOARD_FAMILY)) {
-                return true;
+        for (var armor : living.getArmorSlots()) {
+            if (!CoreHelper.isSilentGearItem(armor) || !CoreHelper.hasCore(armor, CARDBOARD_FAMILY)) {
+                return false;
             }
         }
-        return false;
+        return true;
     }
+
 }

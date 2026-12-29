@@ -1,0 +1,8 @@
+{
+    "required": false,
+    "minVersion": "0.8",
+    "package": "hmjn023.sgex.mixin.projecte",
+    "compatibilityLevel": "JAVA_21",
+    "plugin": "hmjn023.sgex.mixin.projecte.ProjectEMixinPlugin",
+    "mixins": ["KeyPressMixin"]
+}

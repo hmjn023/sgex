@@ -23,6 +23,7 @@ import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.world.level.Level;
 import net.silentchaos512.gear.gear.part.PartInstance;
 
+import java.util.List;
 import java.util.Optional;
 
 public final class SGEXEmbossmentInstallationRecipe extends CustomRecipe {
@@ -96,23 +97,23 @@ public final class SGEXEmbossmentInstallationRecipe extends CustomRecipe {
             }
         }
 
-        Optional<EmbossmentTraitData> data = EmbossmentTraitData.extract(partStack, null);
+        List<EmbossmentTraitData> data = EmbossmentTraitData.extractAll(partStack);
         return gear.isEmpty() || partStack.isEmpty() || catalyst.isEmpty() || data.isEmpty()
                 ? Optional.empty()
-                : Optional.of(new Inputs(gear, data.orElseThrow()));
+                : Optional.of(new Inputs(gear, data));
     }
 
     private static Optional<ItemStack> install(Inputs inputs) {
         if (!SGEXCoreDefinitions.isGear(inputs.gear())) {
             return Optional.empty();
         }
-        EmbossmentTraitData data = inputs.trait();
+        List<EmbossmentTraitData> data = inputs.traits();
         Optional<Item> embossmentCoreItem = BuiltInRegistries.ITEM.getOptional(SGEXCoreDefinitions.EMBOSSMENT_CORE_ID);
         if (embossmentCoreItem.isEmpty()) {
             return Optional.empty();
         }
         ItemStack embossmentCore = new ItemStack(embossmentCoreItem.orElseThrow());
-        data.writeTo(embossmentCore);
+        EmbossmentTraitData.writeAllTo(embossmentCore, data);
         Optional<CoreAttachment> attachment = SGEXCoreDefinitions.attachmentFor(embossmentCore);
         if (attachment.isEmpty()) {
             return Optional.empty();
@@ -161,6 +162,6 @@ public final class SGEXEmbossmentInstallationRecipe extends CustomRecipe {
         };
     }
 
-    private record Inputs(ItemStack gear, EmbossmentTraitData trait) {
+    private record Inputs(ItemStack gear, List<EmbossmentTraitData> traits) {
     }
 }

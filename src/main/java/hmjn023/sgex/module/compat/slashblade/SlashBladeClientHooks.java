@@ -8,6 +8,8 @@ import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.client.IItemDecorator;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.client.event.RegisterItemDecorationsEvent;
+import net.neoforged.neoforge.client.event.RegisterColorHandlersEvent;
+import net.silentchaos512.gear.item.CompoundPartItem;
 
 /** Registers SlashBlade client renderers and Koshirae icon decorator when SlashBlade is loaded. */
 public final class SlashBladeClientHooks {
@@ -17,6 +19,12 @@ public final class SlashBladeClientHooks {
     public static void register(IEventBus modEventBus) {
         modEventBus.addListener(SlashBladeClientHooks::onRegisterRenderers);
         modEventBus.addListener(SlashBladeClientHooks::onRegisterItemDecorations);
+        modEventBus.addListener(SlashBladeClientHooks::onRegisterItemColors);
+    }
+
+    private static void onRegisterItemColors(RegisterColorHandlersEvent.Item event) {
+        event.register((stack, tintIndex) -> ((CompoundPartItem) stack.getItem()).getColor(stack, tintIndex),
+                SlashBladeModule.SLASHBLADE_BLADE.get(), SlashBladeModule.SLASHBLADE_SAYA.get());
     }
 
     private static void onRegisterRenderers(EntityRenderersEvent.RegisterRenderers event) {

@@ -4,6 +4,7 @@ import dev.shadowsoffire.apotheosis.loot.LootCategory;
 import mods.flammpfeil.slashblade.capability.slashblade.BladeStateAccess;
 import mods.flammpfeil.slashblade.item.ItemSlashBlade;
 import hmjn023.sgex.SGEX;
+import hmjn023.sgex.config.SGEXConfig;
 import hmjn023.sgex.module.compat.slashblade.NativeReforgedSlashBladeItem;
 import hmjn023.sgex.module.compat.slashblade.SBToolItemEntity;
 import hmjn023.sgex.module.compat.slashblade.SlashBladeModule;
@@ -35,6 +36,32 @@ public final class RealSlashBladeApotheosisChecks {
         stateOpt.get().setProudSoulCount(250);
         helper.assertTrue(BladeStateAccess.of(blade).orElseThrow().getRefine() == 5,
                 "Reforged SlashBlade refine state must persist");
+
+        ResourceLocation model = ResourceLocation.fromNamespaceAndPath("sgex", "test_blade_model");
+        ResourceLocation texture = ResourceLocation.fromNamespaceAndPath("sgex", "test_blade_texture");
+        ResourceLocation effect = ResourceLocation.fromNamespaceAndPath("slashblade", "wither_edge");
+        stateOpt.get().setModel(model);
+        stateOpt.get().setTexture(texture);
+        stateOpt.get().addSpecialEffect(effect);
+        ItemStack catalyst = new ItemStack(SlashBladeModule.CATALYST_SLASHBLADE.get());
+        helper.assertTrue(SlashBladeModule.copyBladeData(blade, catalyst),
+                "Blade catalyst must capture native blade state");
+        ItemStack restored = new ItemStack(SlashBladeModule.REFORGED_SLASHBLADE.get());
+        SlashBladeModule.applyCatalystStateToBlade(catalyst, restored);
+        var restoredState = BladeStateAccess.of(restored).orElseThrow();
+        helper.assertTrue(restoredState.getModel().filter(model::equals).isPresent(),
+                "Rebuilt blade must retain the original model");
+        helper.assertTrue(restoredState.getTexture().filter(texture::equals).isPresent(),
+                "Rebuilt blade must retain the original texture");
+        helper.assertTrue(restoredState.hasSpecialEffect(effect),
+                "Rebuilt blade must retain the original special effects");
+        if (SGEXConfig.SHOULD_CONSUME_SLASHBLADE.get()) {
+            helper.assertTrue(restoredState.getRefine() == 5 && restoredState.getProudSoulCount() == 250,
+                    "Consuming the blade must retain refine and proud souls");
+        } else {
+            helper.assertTrue(restoredState.getRefine() != 5 && restoredState.getProudSoulCount() != 250,
+                    "Non-consuming catalyst must not copy refine or proud souls");
+        }
 
         SBToolItemEntity entity = new SBToolItemEntity(SlashBladeModule.SB_TOOL_ENTITY.get(), helper.getLevel());
         entity.setItem(blade);

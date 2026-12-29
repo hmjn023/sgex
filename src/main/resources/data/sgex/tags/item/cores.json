@@ -1,6 +1,7 @@
 {
   "replace": false,
   "values": [
+    "sgex:arcane_armor_core",
     "sgex:reconstruction_core",
     "sgex:celestial_core",
     {

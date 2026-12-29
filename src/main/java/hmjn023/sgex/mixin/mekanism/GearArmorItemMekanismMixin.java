@@ -16,19 +16,98 @@ import mekanism.common.registries.MekanismModules;
 import mekanism.common.util.ChemicalUtil;
 import mekanism.common.util.StorageUtils;
 import hmjn023.sgex.module.compat.mekanism.MekanismModule;
+import net.minecraft.core.Holder;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.util.Mth;
+import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.entity.monster.EnderMan;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ArmorItem;
 import net.minecraft.world.item.ArmorMaterial;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.enchantment.Enchantment;
+import net.minecraft.world.item.enchantment.ItemEnchantments;
 import net.minecraft.world.level.gameevent.GameEvent;
 import net.silentchaos512.gear.item.gear.GearArmorItem;
 import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @Mixin(value = GearArmorItem.class, remap = false)
 public abstract class GearArmorItemMekanismMixin extends ArmorItem implements IJetpackItem {
     protected GearArmorItemMekanismMixin(net.minecraft.core.Holder<ArmorMaterial> material, Type type, Properties properties) {
         super(material, type, properties);
+    }
+
+    @Inject(method = "makesPiglinsNeutral", at = @At("RETURN"), cancellable = true)
+    private void sgex$mekanicPiglinNeutrality(ItemStack stack, LivingEntity wearer, CallbackInfoReturnable<Boolean> result) {
+        if (MekanismModule.isMekaArmorStack(stack)) {
+            result.setReturnValue(true);
+        }
+    }
+
+    @Override
+    public boolean isBarVisible(ItemStack stack) {
+        return MekanismModule.isMekaArmorStack(stack) || super.isBarVisible(stack);
+    }
+
+    @Inject(method = "getBarWidth", at = @At("RETURN"), cancellable = true)
+    private void sgex$mekanicEnergyBarWidth(ItemStack stack, CallbackInfoReturnable<Integer> result) {
+        if (MekanismModule.isMekaArmorStack(stack)) {
+            result.setReturnValue(StorageUtils.getEnergyBarWidth(stack));
+        }
+    }
+
+    @Inject(method = "getBarColor", at = @At("RETURN"), cancellable = true)
+    private void sgex$mekanicEnergyBarColor(ItemStack stack, CallbackInfoReturnable<Integer> result) {
+        if (MekanismModule.isMekaArmorStack(stack)) {
+            result.setReturnValue(MekanismConfig.client.isLoaded() ? MekanismConfig.client.energyColor.get() : 0x3CFE9A);
+        }
+    }
+
+    @Override
+    public boolean isEnderMask(ItemStack stack, Player player, EnderMan enderman) {
+        return (getType() == Type.HELMET && MekanismModule.isMekaArmorStack(stack))
+                || super.isEnderMask(stack, player, enderman);
+    }
+
+    @Override
+    public boolean canWalkOnPowderedSnow(ItemStack stack, LivingEntity wearer) {
+        return (getType() == Type.BOOTS && MekanismModule.isMekaArmorStack(stack))
+                || super.canWalkOnPowderedSnow(stack, wearer);
+    }
+
+    @Override
+    public int getEnchantmentLevel(ItemStack stack, Holder<Enchantment> enchantment) {
+        int base = super.getEnchantmentLevel(stack, enchantment);
+        IModuleContainer container = MekanismModule.isMekaArmorStack(stack)
+                ? IModuleHelper.INSTANCE.getModuleContainer(stack) : null;
+        return container == null ? base : Math.max(base, container.getModuleEnchantmentLevel(enchantment));
+    }
+
+    @Override
+    public ItemEnchantments getAllEnchantments(ItemStack stack, HolderLookup.RegistryLookup<Enchantment> lookup) {
+        ItemEnchantments base = super.getAllEnchantments(stack, lookup);
+        IModuleContainer container = MekanismModule.isMekaArmorStack(stack)
+                ? IModuleHelper.INSTANCE.getModuleContainer(stack) : null;
+        if (container == null || container.moduleBasedEnchantments().isEmpty()) {
+            return base;
+        }
+        ItemEnchantments.Mutable merged = new ItemEnchantments.Mutable(base);
+        container.moduleBasedEnchantments().entrySet().forEach(entry ->
+                merged.upgrade(entry.getKey(), entry.getIntValue()));
+        return merged.toImmutable();
+    }
+
+    @Override
+    public void onDestroyed(ItemEntity itemEntity, DamageSource damageSource) {
+        if (MekanismModule.isMekaArmorStack(itemEntity.getItem())) {
+            IModuleHelper.INSTANCE.dropModuleContainerContents(itemEntity, damageSource);
+        }
+        super.onDestroyed(itemEntity, damageSource);
     }
 
     @Override

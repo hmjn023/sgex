@@ -1,0 +1,35 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:or",
+      "values": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "irons_spellbooks"
+        },
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "ars_nouveau"
+        },
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "fantasy_ending"
+        }
+      ]
+    }
+  ],
+  "type": "sgex:catalyst_smithing",
+  "template": {
+    "item": "sgex:reconstruction_template"
+  },
+  "base": {
+    "tag": "sgex:arcane_armor_sources"
+  },
+  "addition": {
+    "item": "sgex:reconstruction_core"
+  },
+  "result": {
+    "id": "sgex:arcane_armor_core",
+    "count": 1
+  }
+}

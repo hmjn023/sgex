@@ -81,26 +81,16 @@ public class MekaEdgeItem extends GroupACompatTypedGearItem {
 
     @Override
     public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
-        ItemStack stack = player.getItemInHand(hand);
-        if (!player.isShiftKeyDown()) {
-            return InteractionResultHolder.pass(stack);
-        }
-        if (!level.isClientSide) {
-            Mode next = getMode(stack).next();
-            setMode(stack, next);
-            player.displayClientMessage(
-                    Component.translatable("tooltip.sgex.meka_edge.mode", next.id()).withStyle(ChatFormatting.AQUA),
-                    true
-            );
-        }
-        return InteractionResultHolder.sidedSuccess(stack, level.isClientSide);
+        // Legacy SGEX mode data remains readable but no longer changes tool behavior.
+        // Teleportation is handled by Mekanism when its module is installed.
+        return InteractionResultHolder.pass(player.getItemInHand(hand));
     }
 
     @Override
     public float getDestroySpeed(ItemStack stack, BlockState state) {
         var energy = stack.getCapability(Capabilities.EnergyStorage.ITEM);
         if (energy != null && energy.getEnergyStored() > 0) {
-            return 8.0F * getMode(stack).miningMultiplier();
+            return 8.0F;
         }
         return super.getDestroySpeed(stack, state);
     }
@@ -130,7 +120,5 @@ public class MekaEdgeItem extends GroupACompatTypedGearItem {
         int stored = stack.getOrDefault(GroupACompatDataComponents.ENERGY.get(), 0);
         int cap = SGEXConfig.KONDENSATOR_ENERGY_CAPACITY.get();
         tooltip.add(Component.literal("FE: " + stored + " / " + cap).withStyle(ChatFormatting.AQUA));
-        tooltip.add(Component.translatable("tooltip.sgex.meka_edge.mode", getMode(stack).id())
-                .withStyle(ChatFormatting.GRAY));
     }
 }

@@ -5,19 +5,23 @@ import hmjn023.sgex.core.CoreEffectHandlers;
 import hmjn023.sgex.module.SGEXModule;
 import hmjn023.sgex.module.SGEXModuleRegistry;
 import hmjn023.sgex.util.CoreHelper;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.entity.player.Player;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModList;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
 import java.util.Set;
+import java.util.List;
 
-/** Bridges Iron's spell damage into Silent Gear's attack/magic damage and attack traits. */
+/** Bridges Iron's spell damage into Silent Gear's attack damage and attack traits. */
 public final class IronsSpellbookModule implements SGEXModule {
     private static final String MOD_ID = "irons_spellbooks";
     private static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(SGEX.MODID);
+    public static final ResourceLocation OVERCASTING_TRAIT = ResourceLocation.fromNamespaceAndPath(SGEX.MODID, "overcasting");
     public static final DeferredHolder<Item, Item> REVIVAL_SPELLBOOK = ITEMS.register(
             "revival_spellbook",
             () -> ModList.get().isLoaded(MOD_ID)
@@ -44,18 +48,54 @@ public final class IronsSpellbookModule implements SGEXModule {
         if (!Float.isFinite(spellDamage) || spellDamage < 0.0F) {
             return spellDamage;
         }
-        double gearDamage = Math.max(0.0D, gearAttackDamage) + Math.max(0.0D, gearMagicDamage);
-        return (float) Math.hypot(spellDamage, gearDamage);
+        return (float) Math.hypot(spellDamage, gearAttackDamage);
     }
 
     static boolean isOvercastingHost(ItemStack stack) {
         if (stack.isEmpty()) {
             return false;
         }
-        if (stack.getItem() == REVIVAL_SPELLBOOK.get() || stack.getItem() instanceof RevivalSpellbookItem) {
-            return true;
-        }
         return CoreHelper.isSilentGearItem(stack)
-                && CoreEffectHandlers.effectiveTraitLevel(stack, "overcasting") > 0;
+                && CoreEffectHandlers.effectiveTraitLevel(stack, OVERCASTING_TRAIT.getPath()) > 0;
+    }
+
+    public static List<String> getAllSpells(Player player) {
+        return ModList.get().isLoaded(MOD_ID) ? IronsSpellbookApiBridge.getAllSpells(player) : List.of();
+    }
+
+    public static List<String> getAllSpells(ItemStack stack) {
+        return ModList.get().isLoaded(MOD_ID) ? IronsSpellbookApiBridge.getAllSpells(stack) : List.of();
+    }
+
+    public static float getIronsMana(Player player) {
+        return ModList.get().isLoaded(MOD_ID) ? IronsSpellbookApiBridge.getMana(player) : 0.0F;
+    }
+
+    public static String getIronsSpellName(Player player, int page) {
+        return ModList.get().isLoaded(MOD_ID) ? IronsSpellbookApiBridge.getSpellName(player, page) : "";
+    }
+
+    public static String getIronsSpellName(ItemStack stack, int page) {
+        return ModList.get().isLoaded(MOD_ID) ? IronsSpellbookApiBridge.getSpellName(stack, page) : "";
+    }
+
+    public static float getIronsSpellCooldown(Player player, int page) {
+        return ModList.get().isLoaded(MOD_ID) ? IronsSpellbookApiBridge.getSpellCooldown(player, page) : 0.0F;
+    }
+
+    public static float getIronsSpellCooldown(Player player, ItemStack stack, int page) {
+        return ModList.get().isLoaded(MOD_ID) ? IronsSpellbookApiBridge.getSpellCooldown(player, stack, page) : 0.0F;
+    }
+
+    public static boolean castIronsSpell(Player player, int page) {
+        return ModList.get().isLoaded(MOD_ID) && IronsSpellbookApiBridge.castSpell(player, page);
+    }
+
+    public static boolean canCastIronsSpell(Player player, ItemStack stack, int page) {
+        return ModList.get().isLoaded(MOD_ID) && IronsSpellbookApiBridge.canCastSpell(player, stack, page);
+    }
+
+    public static boolean castIronsSpell(Player player, ItemStack stack, int page) {
+        return ModList.get().isLoaded(MOD_ID) && IronsSpellbookApiBridge.castSpell(player, stack, page);
     }
 }

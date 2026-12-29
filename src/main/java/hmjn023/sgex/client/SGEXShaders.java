@@ -1,6 +1,7 @@
 package hmjn023.sgex.client;
 
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
+import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.blaze3d.vertex.VertexFormat;
 import hmjn023.sgex.SGEX;
 import hmjn023.sgex.config.SGEXConfig;
@@ -9,26 +10,27 @@ import hmjn023.sgex.data.CoreAttachment;
 import hmjn023.sgex.util.CoreHelper;
 import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.RenderStateShard;
+import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.ShaderInstance;
+import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.inventory.InventoryMenu;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.RegisterShadersEvent;
+import net.neoforged.neoforge.client.event.TextureAtlasStitchedEvent;
 import net.silentchaos512.gear.util.TraitHelper;
 import org.jetbrains.annotations.Nullable;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
-import java.io.IOException;
 import java.util.function.Function;
 
 @EventBusSubscriber(modid = SGEX.MODID, bus = EventBusSubscriber.Bus.MOD, value = Dist.CLIENT)
 public final class SGEXShaders {
-    private static final Logger LOGGER = LoggerFactory.getLogger("sgex");
+    private static final float[] STAR_UVS = new float[40];
+    private static boolean starsReady;
 
     @Nullable
     private static ShaderInstance cosmicShader;
@@ -40,76 +42,56 @@ public final class SGEXShaders {
 
     @SubscribeEvent
     public static void onRegisterShaders(RegisterShadersEvent event) {
-        try {
-            event.registerShader(
-                    new ShaderInstance(
-                            event.getResourceProvider(),
-                            ResourceLocation.fromNamespaceAndPath(SGEX.MODID, "sgex_cosmic"),
-                            DefaultVertexFormat.NEW_ENTITY
-                    ),
-                    shader -> cosmicShader = shader
-            );
-        } catch (IOException exception) {
-            LOGGER.error("Failed to load sgex_cosmic shader", exception);
-        }
-
-        try {
-            event.registerShader(
-                    new ShaderInstance(
-                            event.getResourceProvider(),
-                            ResourceLocation.fromNamespaceAndPath(SGEX.MODID, "sgex_trace"),
-                            DefaultVertexFormat.NEW_ENTITY
-                    ),
-                    shader -> traceShader = shader
-            );
-        } catch (IOException exception) {
-            LOGGER.error("Failed to load sgex_trace shader", exception);
-        }
+        cosmicShader = null;
+        traceShader = null;
+        ExternalGearShader.register(event, "cosmic", "avaritia:cosmic", shader -> cosmicShader = shader);
+        ExternalGearShader.register(event, "trace", "draconicevolution:tools/tool_trace",
+                shader -> traceShader = shader);
     }
 
-    @Nullable
-    public static ShaderInstance getCosmicShader() {
-        return cosmicShader;
-    }
-
-    @Nullable
-    public static ShaderInstance getTraceShader() {
-        return traceShader;
+    @SubscribeEvent
+    public static void onAtlasStitched(TextureAtlasStitchedEvent event) {
+        var atlas = event.getAtlas();
+        if (!atlas.location().equals(InventoryMenu.BLOCK_ATLAS)) return;
+        starsReady = false;
+        for (int i = 0; i < 10; i++) {
+            var id = ResourceLocation.fromNamespaceAndPath("avaritia", "misc/cosmic/cosmic_" + i);
+            TextureAtlasSprite sprite = atlas.getTextures().get(id);
+            if (sprite == null) return;
+            STAR_UVS[4 * i] = sprite.getU0();
+            STAR_UVS[4 * i + 1] = sprite.getV0();
+            STAR_UVS[4 * i + 2] = sprite.getU1();
+            STAR_UVS[4 * i + 3] = sprite.getV1();
+        }
+        starsReady = true;
     }
 
     public static boolean isCosmicReady() {
-        return SGEXConfig.USE_SHADER.get() && cosmicShader != null;
+        return SGEXConfig.USE_SHADER.get() && starsReady && cosmicShader != null;
     }
 
     public static boolean isTraceReady() {
         return SGEXConfig.USE_SHADER.get() && traceShader != null;
     }
 
-    public static void updateCosmicUniforms(float time, float yaw, float pitch, float externalScale, float opacity) {
-        if (cosmicShader == null) {
-            return;
-        }
-        setUniform(cosmicShader, "Time", time);
-        setUniform(cosmicShader, "Yaw", yaw);
-        setUniform(cosmicShader, "Pitch", pitch);
-        setUniform(cosmicShader, "ExternalScale", externalScale);
-        setUniform(cosmicShader, "Opacity", opacity);
-    }
-
-    public static void updateCurrentCosmicUniforms(float opacity) {
+    private static ShaderInstance cosmic(float opacity) {
         Minecraft mc = Minecraft.getInstance();
-        float time = mc.level != null ? (mc.level.getGameTime() + mc.getTimer().getGameTimeDeltaPartialTick(true)) : 0.0F;
-        float yaw = mc.player != null ? (float) Math.toRadians(mc.player.getYRot()) : 0.0F;
-        float pitch = mc.player != null ? (float) Math.toRadians(mc.player.getXRot()) : 0.0F;
-        updateCosmicUniforms(time, yaw, pitch, 1.0F, opacity);
+        var camera = mc.gameRenderer.getMainCamera();
+        cosmicShader.safeGetUniform("time").set(time(mc));
+        cosmicShader.safeGetUniform("yaw").set((float) Math.toRadians(camera.getYRot()));
+        cosmicShader.safeGetUniform("pitch").set((float) Math.toRadians(camera.getXRot()));
+        cosmicShader.safeGetUniform("externalScale").set(1.0F);
+        cosmicShader.safeGetUniform("opacity").set(opacity);
+        cosmicShader.safeGetUniform("cosmicuvs").set(STAR_UVS);
+        return cosmicShader;
     }
 
-    public static void updateTraceUniforms(float time, float scale, int tier) {
-        if (traceShader == null) {
-            return;
-        }
-        setUniform(traceShader, "Time", time);
-        setUniform(traceShader, "Scale", scale);
+    private static float time(Minecraft mc) {
+        return mc.level == null ? 0.0F : mc.level.getGameTime() + mc.getTimer().getGameTimeDeltaPartialTick(true);
+    }
+
+    private static ShaderInstance trace(int tier) {
+        traceShader.safeGetUniform("Time").set(time(Minecraft.getInstance()));
         var baseColor = traceShader.getUniform("BaseColor");
         if (baseColor != null) {
             switch (tier) {
@@ -119,34 +101,44 @@ public final class SGEXShaders {
                 default -> baseColor.set(0.55F, 0.25F, 0.95F, 0.55F); // Draconium: Purple
             }
         }
+        return traceShader;
     }
 
-    public static void updateCurrentTraceUniforms(int tier) {
-        Minecraft mc = Minecraft.getInstance();
-        float time = mc.level != null ? (mc.level.getGameTime() + mc.getTimer().getGameTimeDeltaPartialTick(true)) : 0.0F;
-        updateTraceUniforms(time, 1.0F, tier);
+    public static RenderType itemPass(int visual) {
+        return ready(visual) ? RenderTypes.PASSES.apply(new Pass(visual, Target.ITEM)) : RenderType.glint();
     }
 
-    private static void setUniform(ShaderInstance shader, String name, float value) {
-        var uniform = shader.getUniform(name);
-        if (uniform != null) {
-            uniform.set(value);
+    public static boolean ready(int visual) {
+        return visual < 0 ? isCosmicReady() : isTraceReady();
+    }
+
+    public static VertexConsumer armorPass(MultiBufferSource buffers, int visual, boolean leggings) {
+        var consumer = buffers.getBuffer(RenderTypes.PASSES.apply(new Pass(visual, Target.ARMOR)));
+        if (visual > 0) return consumer;
+        String mask = leggings ? "models/armor/iron_layer_2" : "models/armor/iron_layer_1";
+        return sprite(ResourceLocation.withDefaultNamespace(mask)).wrap(consumer);
+    }
+
+    public static VertexConsumer wingPass(MultiBufferSource buffers) {
+        return sprite(ResourceLocation.fromNamespaceAndPath(SGEX.MODID, "entity/celestial_wings"))
+                .wrap(buffers.getBuffer(RenderTypes.PASSES.apply(new Pass(-1, Target.WINGS))));
+    }
+
+    private static TextureAtlasSprite sprite(ResourceLocation id) {
+        return Minecraft.getInstance().getTextureAtlas(InventoryMenu.BLOCK_ATLAS).apply(id);
+    }
+
+    private enum Target {
+        ITEM(0.85F), ARMOR(0.45F), WINGS(0.92F);
+
+        final float opacity;
+
+        Target(float opacity) {
+            this.opacity = opacity;
         }
     }
 
-    public static RenderType cosmicRenderType(ResourceLocation texture) {
-        if (!isCosmicReady()) {
-            return RenderType.entityTranslucent(texture);
-        }
-        return RenderTypes.COSMIC.apply(texture);
-    }
-
-    public static RenderType traceRenderType(ResourceLocation texture) {
-        if (!isTraceReady()) {
-            return RenderType.entityTranslucent(texture);
-        }
-        return RenderTypes.TRACE.apply(texture);
-    }
+    private record Pass(int visual, Target target) {}
 
     public static boolean hasCosmicVisual(ItemStack stack) {
         if (stack.isEmpty()) {
@@ -192,39 +184,23 @@ public final class SGEXShaders {
     }
 
     private static final class RenderTypes extends RenderType {
-        private static final Function<ResourceLocation, RenderType> COSMIC = Util.memoize(texture -> create(
-                "sgex_cosmic",
-                DefaultVertexFormat.NEW_ENTITY,
-                VertexFormat.Mode.QUADS,
-                1536,
-                true,
-                true,
+        // Gear passes use the base geometry's depth as a mask. DE's fragment shader has no texture sampler.
+        private static final Function<Pass, RenderType> PASSES = Util.memoize(pass -> create(
+                "sgex_external_" + pass.visual(), DefaultVertexFormat.NEW_ENTITY,
+                VertexFormat.Mode.QUADS, 1536, false, true,
                 CompositeState.builder()
-                        .setShaderState(new ShaderStateShard(SGEXShaders::getCosmicShader))
-                        .setTextureState(new TextureStateShard(texture, false, false))
+                        .setShaderState(new ShaderStateShard(() -> pass.visual() < 0
+                                ? cosmic(pass.target().opacity) : trace(pass.visual())))
+                        .setTextureState(new TextureStateShard(InventoryMenu.BLOCK_ATLAS, false, false))
+                        // Equal-depth overlays must use the same view offset as armorCutoutNoCull.
+                        .setLayeringState(pass.target() == Target.ARMOR ? VIEW_OFFSET_Z_LAYERING : NO_LAYERING)
+                        .setDepthTestState(pass.target() == Target.WINGS ? LEQUAL_DEPTH_TEST : EQUAL_DEPTH_TEST)
+                        .setWriteMaskState(COLOR_WRITE)
                         .setTransparencyState(TRANSLUCENT_TRANSPARENCY)
                         .setCullState(NO_CULL)
                         .setLightmapState(LIGHTMAP)
                         .setOverlayState(OVERLAY)
-                        .createCompositeState(true)
-        ));
-
-        private static final Function<ResourceLocation, RenderType> TRACE = Util.memoize(texture -> create(
-                "sgex_trace",
-                DefaultVertexFormat.NEW_ENTITY,
-                VertexFormat.Mode.QUADS,
-                1536,
-                true,
-                true,
-                CompositeState.builder()
-                        .setShaderState(new ShaderStateShard(SGEXShaders::getTraceShader))
-                        .setTextureState(new TextureStateShard(texture, false, false))
-                        .setTransparencyState(TRANSLUCENT_TRANSPARENCY)
-                        .setCullState(NO_CULL)
-                        .setLightmapState(LIGHTMAP)
-                        .setOverlayState(OVERLAY)
-                        .createCompositeState(true)
-        ));
+                        .createCompositeState(false)));
 
         private RenderTypes(String name, VertexFormat format, VertexFormat.Mode mode, int bufferSize,
                             boolean affectsCrumbling, boolean sortOnUpload, Runnable setupState, Runnable clearState) {

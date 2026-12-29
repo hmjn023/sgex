@@ -27,15 +27,7 @@ public final class SGEXItemDecorations {
             "reforged_slashblade",
             "blitz_gun",
             "revival_spellbook",
-            "singular_gem_helmet",
-            "singular_gem_chestplate",
-            "singular_gem_leggings",
-            "singular_gem_boots",
             "meka_edge",
-            "mekaplate_helmet",
-            "mekaplate_chestplate",
-            "mekaplate_leggings",
-            "mekaplate_boots",
             "resonance_gauntlet"
     );
 

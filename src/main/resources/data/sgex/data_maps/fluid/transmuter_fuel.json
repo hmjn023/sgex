@@ -1,0 +1,9 @@
+{
+  "replace": false,
+  "values": {
+    "#minecraft:lava": {"amount": 50, "duration": 100, "temperature": 1000, "rate": 10},
+    "#sgex:transmuter_blazing_blood": {"amount": 50, "duration": 150, "temperature": 1500, "rate": 15},
+    "#c:molten_astral": {"amount": 50, "duration": 150, "temperature": 2500, "rate": 55},
+    "#c:molten_blazing": {"amount": 50, "duration": 150, "temperature": 3500, "rate": 55}
+  }
+}

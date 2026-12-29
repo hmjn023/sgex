@@ -25,6 +25,8 @@ flowchart TD
     F2 -->|専用装備用| G
     F1 -->|MekaSuit 用| K["同じ部位の SGear 防具に<br>Mekanic Core を装着"]
     F2 -->|MekaSuit 用| K
+    F1 -->|Gem 防具用| L["対応する Gem Core を生成し<br>SGear 防具に装着"]
+    F2 -->|Gem 防具用| L
 
     B --> H["各外部Modの専用クラフト機構<br>(Fusion / PRC / Apparatus 等)"]
     H --> I["各種特殊 Core 生成"]
@@ -87,7 +89,6 @@ Blueprint Paper（または Template Board）＋ 各 Mod の象徴素材で作�
 | 再構築装備 | Blueprint 素材案（Blueprint Paper ＋ 以下） | 組み立てパーツ構成 |
 | :--- | :--- | :--- |
 | **`MekaEdge`** | Atomic Alloy ×2 + Ultimate Control Circuit | Sword Blade + Rod + `catalyst_meka_tool` |
-| **`Singular Gem Armor` (4部位)** | Dark Matter / Red Matter | Armor Main + Lining(任意) + `catalyst_gem_*` |
 | **`Revival Spellbook`** | Arcane Essence ×2 + 革 | Plate(Main) + Binding + `catalyst_irons_spellbook` |
 | **`Reforged SlashBlade`** | ProudSoul ×2（＋刀身・鞘用 Blueprint も用意） | `slashblade_blade` + `slashblade_saya` + Rod（＋`catalyst_slashblade` は Koshirae で転写） |
 | **`Blitz Gun`** | 鉄/鋼インゴット ×2 + 火薬 | Plate(Main) + Grip/Rod + `catalyst_kinetic_gun` |
@@ -95,9 +96,13 @@ Blueprint Paper（または Template Board）＋ 各 Mod の象徴素材で作�
 
 ### 3.3 Mekanic Core の生成と装着
 
-MekaSuit の各部位を 3.1 の手順でカタリスト化します。鋳造では MekaSuit を鋳型に、鍛冶台ではベースに使います。どちらの経路でも元の MekaSuit を消費し、モジュール構成・蓄電量などのデータを対応する `catalyst_mekasuit_{helmet,chestplate,leggings,boots}` に保存します。
+MekaSuit の各部位を 3.1 の手順でカタリスト化します。鋳造では MekaSuit を鋳型に、鍛冶台ではベースに使います。どちらの経路でも元の MekaSuit を消費し、モジュール構成・蓄電量などのデータを対応する `catalyst_mekaplate_{helmet,chestplate,leggings,boots}` に保存します。
 
 生成したカタリスト自体が **Mekanic Core** です。共通の Core 装着レシピで同じ部位の既存 SGear 防具に取り付けると、素材構成や Grade、Starcharged を引き継いだまま `mekanic` が有効になります。頭は頭、胴は胴、脚は脚、靴は靴の組み合わせで装着します。
+
+### 3.4 Gem Core の生成と装着
+
+ProjectE の Gem 防具を 3.1 の手順で各部位の `catalyst_gem_*` に変換し、カタリスト、Red Matter、`reconstruction_core` を作業台で合成して対応する Core を作ります。頭に `abyssal_core`、胸に `infernal_core`、脚に `gravity_core`、靴に `hurricane_core` を装着します。同じ防具に対応部位の Mekanic Core も、どちらの順でも装着できます。
 
 ---
 
@@ -124,7 +129,7 @@ MekaSuit の各部位を 3.1 の手順でカタリスト化します。鋳造で
 | **Psi** | `socket` 拡張 | 作業台 / 鍛冶台 | `cad_socket_basic` を `psionizing_radiation` 装着済み装備へ追加入力（最大 5 回） |
 | **SlashBlade: Resharped** | `konpaku_core` | 作業台（定形） | `reconstruction_core` ＋ ProudSoul (Tiny) ×4 |
 | **CC: Tweaked** | `modem_core` *(新規アイテム化)* | 作業台（定形） | `reconstruction_core` ＋ Ender Modem（または Wireless Modem） |
-| **ProjectE** | `abyssal`〜`hurricane` | *(Singular Gem 固有)* | 単品 Core 化する場合のみ、各 Gem 防具触媒または Red Matter ＋ `reconstruction_core` |
+| **ProjectE** | `abyssal_core`〜`hurricane_core` | 作業台（不定形） | 各部位の Gem 防具カタリスト ＋ Red Matter ＋ `reconstruction_core` |
 
 ---
 
@@ -135,6 +140,7 @@ MekaSuit の各部位を 3.1 の手順でカタリスト化します。鋳造で
 ### 5.1 基本の装着レシピ（作業台 or 鍛冶台）
 - **単体 Core 装着**: `[SGear 装備] ＋ [各種 Core アイテム]` → 装備に Core を追加（例: `celestial_core`, `cardboard_core`, `radiation_shielding_core`, `modem_core`, `alterative_core`, `psionizing_radiation_core`, `endest_pearl`, `*_evolved_core`, `inject_core`, `nectar_core`, `eternity_core`）
   - **Mekanic Core** は `[SGear 防具] ＋ [同じ部位の MekaSuit カタリスト]` で装着する（3.3 参照）。
+  - **Gem Core** は対応する部位の防具に装着し、Mekanic Core と同じ防具で併用できる（3.4 参照）。
   - ※段階制の `*_evolved_core`（Lv1→Lv4）や `alterative_core`（Lv1→Lv3）は、下位段階が装着済みであることを前提に上位へアップグレード。
 - **媒体併用 Core 装着（特殊合成・鍛冶台または作業台）**:
   - **`embossment`**: `[SGear 装備] ＋ [4種ジオード/高ティア結晶] ＋ [任意素材の SGear パーツ ×1]` → パーツのステータスを入れず、トレイト 1 種のみ純粋抽出して `Embossment Core` として付与（再実行で上書き）。

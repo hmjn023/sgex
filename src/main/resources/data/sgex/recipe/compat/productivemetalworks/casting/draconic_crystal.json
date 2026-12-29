@@ -6,6 +6,6 @@
   "type": "productivemetalworks:item_casting",
   "cast": {"item": "draconicevolution:draconic_core"},
   "consume_cast": true,
-  "fluid": {"amount": 500, "ingredient": "sgex:molten_reconstruction_core"},
+  "fluid": {"amount": 500, "fluid": "sgex:molten_reconstruction_core"},
   "result": {"id": "sgex:draconic_crystal", "count": 1}
 }

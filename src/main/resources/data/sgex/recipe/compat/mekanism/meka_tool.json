@@ -1,6 +1,6 @@
 {
   "neoforge:conditions": [{"type": "neoforge:mod_loaded", "modid": "mekanism"}],
-  "type": "minecraft:crafting_shaped",
+  "type": "sgex:reconstruction_shaped",
   "category": "equipment",
   "pattern": [
     "III",

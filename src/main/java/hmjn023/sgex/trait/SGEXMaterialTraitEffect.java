@@ -6,25 +6,27 @@ import hmjn023.sgex.SGEX;
 import hmjn023.sgex.config.SGEXConfig;
 import hmjn023.sgex.registry.SGEXRegistries;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.tags.DamageTypeTags;
-import net.neoforged.neoforge.common.Tags;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
-import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.EquipmentSlotGroup;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
 import net.minecraft.world.item.component.ItemAttributeModifiers;
 import net.minecraft.world.level.block.state.BlockState;
+import net.neoforged.neoforge.entity.PartEntity;
 import net.silentchaos512.gear.api.item.GearItem;
 import net.silentchaos512.gear.api.item.GearType;
 import net.silentchaos512.gear.api.traits.TraitActionContext;
@@ -58,12 +60,6 @@ public final class SGEXMaterialTraitEffect extends TraitEffect {
             "avaritia",
             "neutron_pile"
     );
-    private static final ResourceLocation MOB_SOUL = ResourceLocation.fromNamespaceAndPath(
-            "draconicevolution",
-            "mob_soul"
-    );
-    private static final ThreadLocal<Boolean> AFTERSHOCK_GUARD = ThreadLocal.withInitial(() -> false);
-
     private final ResourceLocation effect;
 
     public SGEXMaterialTraitEffect(ResourceLocation effect) {
@@ -88,43 +84,17 @@ public final class SGEXMaterialTraitEffect extends TraitEffect {
         }
 
         int level = context.traitLevel();
-        ItemStack gear = context.gear();
-        int starcharged = getStarchargedLevel(gear);
-
         return switch (effect.getPath()) {
-            case "deflection" -> deflect(attacker, target, damage);
-            case "sassy" -> Math.max(damage, damage * 1.5F);
             case "afloat" -> (attacker.isPassenger() || attacker.getVehicle() != null)
-                    ? damage + 5.0F * level
+                    ? damage + 5.0F
                     : damage;
             case "dungeon_master" -> attacker.level().canSeeSky(attacker.blockPosition())
                     ? damage
-                    : damage + 5.0F * level;
-            case "unravel" -> {
-                if (attacker.getAttackStrengthScale(0.5F) >= 0.9F) {
-                    unravel(target, attacker);
-                }
-                yield damage;
-            }
-            case "telescope" -> canSeeStars(attacker, starcharged)
-                    ? damage * (1.0F + 0.1F * (level + starcharged))
+                    : damage + 5.0F;
+            case "telescope" -> TraitAttackDamageContext.isMeleeOrUnspecified()
+                    ? telescopeMeleeDamage(TraitAttackDamageContext.baseDamageOr(damage), level,
+                            canSeeStars(attacker, 0))
                     : damage;
-            case "planetarium" -> planetariumCritical(attacker, damage, level + starcharged);
-            case "aftershock" -> {
-                if (attacker.getAttackStrengthScale(0.5F) >= 0.9F && !AFTERSHOCK_GUARD.get()) {
-                    float magicBonus = damage * 0.1F * level;
-                    if (magicBonus > 0.0F) {
-                        AFTERSHOCK_GUARD.set(true);
-                        try {
-                            target.hurt(attacker.damageSources().indirectMagic(attacker, attacker), magicBonus);
-                        } finally {
-                            AFTERSHOCK_GUARD.set(false);
-                        }
-                    }
-                }
-                yield damage;
-            }
-            case "dragon_force" -> damage * (1.0F + 0.2F * level);
             case "lacerating" -> {
                 target.addEffect(new MobEffectInstance(
                         MobEffects.POISON,
@@ -133,31 +103,10 @@ public final class SGEXMaterialTraitEffect extends TraitEffect {
                 ));
                 yield damage;
             }
-            case "blazing_flame" -> {
-                target.igniteForSeconds(10.0F);
-                yield damage;
-            }
             case "blazing_fortune" -> {
-                target.igniteForSeconds(40.0F);
+                target.igniteForSeconds(800.0F);
                 yield damage;
             }
-            case "skullfire" -> {
-                if (target.getType().is(net.minecraft.tags.EntityTypeTags.SKELETONS)
-                        && target.getHealth() <= damage) {
-                    target.spawnAtLocation(Items.WITHER_SKELETON_SKULL);
-                }
-                yield damage;
-            }
-            case "soul_rending" -> {
-                if (target.getHealth() <= damage) {
-                    dropOptionalItem(target, MOB_SOUL, Math.min(1.0F, 0.05F * level));
-                }
-                yield damage;
-            }
-            case "omnipotence" -> omnipotentHit(attacker, target, damage);
-            case "rebirth" -> damage * (1.0F + 0.05F * level);
-            case "overcasting" -> damage + 2.0F * level;
-            case "incomparable" -> damage * (1.0F + 0.05F * level);
             default -> damage;
         };
     }
@@ -168,37 +117,17 @@ public final class SGEXMaterialTraitEffect extends TraitEffect {
             int level,
             LivingEntity wearer,
             DamageSource source,
-            float amount,
-            float newAmount
+            float currentDamage,
+            float originalDamage
     ) {
         return switch (effect.getPath()) {
-            case "transcendental" -> {
-                if (SGEXTraitEventHandlers.hasFullTranscendental(wearer)
-                        && !source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)) {
-                    yield 0.0F;
-                }
-                yield newAmount * Math.max(0.0F, 1.0F - 0.25F * level);
-            }
             case "condensing" -> {
                 if (!wearer.level().isClientSide
                         && wearer.getRandom().nextFloat() < SGEXConfig.CONDENSING_DROP_PROBABILITY.get()) {
                     dropOptionalItem(wearer, NEUTRON_PILE, 1.0F);
                 }
-                yield newAmount;
+                yield currentDamage;
             }
-            case "telescope" -> {
-                int starcharged = getStarchargedLevel(gear);
-                yield canSeeStars(wearer, starcharged)
-                        ? newAmount * Math.max(0.4F, 1.0F - 0.1F * (level + starcharged))
-                        : newAmount;
-            }
-            case "afloat" -> (wearer.isPassenger() || wearer.getVehicle() != null)
-                    ? newAmount * Math.max(0.4F, 1.0F - 0.15F * level)
-                    : newAmount;
-            case "dungeon_master" -> !wearer.level().canSeeSky(wearer.blockPosition())
-                    ? newAmount * Math.max(0.4F, 1.0F - 0.15F * level)
-                    : newAmount;
-            case "sassy" -> newAmount * Math.max(0.5F, 1.0F - 0.1F * level);
             case "lacerating" -> {
                 if (!wearer.level().isClientSide
                         && source.getEntity() instanceof LivingEntity attacker
@@ -209,38 +138,9 @@ public final class SGEXMaterialTraitEffect extends TraitEffect {
                             Math.max(0, level - 1)
                     ));
                 }
-                yield newAmount;
+                yield currentDamage;
             }
-            case "blazing_flame" -> {
-                if (!wearer.level().isClientSide
-                        && source.getEntity() instanceof LivingEntity attacker
-                        && attacker != wearer) {
-                    attacker.igniteForSeconds(5.0F * level);
-                }
-                if (source.is(DamageTypeTags.IS_FIRE)) {
-                    wearer.clearFire();
-                    yield 0.0F;
-                }
-                yield newAmount;
-            }
-            case "aftershock" -> {
-                if (!wearer.level().isClientSide
-                        && !source.is(Tags.DamageTypes.IS_MAGIC)
-                        && !AFTERSHOCK_GUARD.get()
-                        && source.getEntity() instanceof LivingEntity attacker
-                        && attacker != wearer) {
-                    float magicRetaliation = Math.max(1.0F, amount * 0.1F * level);
-                    AFTERSHOCK_GUARD.set(true);
-                    try {
-                        attacker.hurt(wearer.damageSources().indirectMagic(wearer, wearer), magicRetaliation);
-                    } finally {
-                        AFTERSHOCK_GUARD.set(false);
-                    }
-                }
-                yield newAmount;
-            }
-            case "rebirth" -> newAmount * Math.max(0.8F, 1.0F - 0.05F * level);
-            default -> newAmount;
+            default -> currentDamage;
         };
     }
 
@@ -249,28 +149,28 @@ public final class SGEXMaterialTraitEffect extends TraitEffect {
         ItemStack gear = context.gear();
         int level = context.traitLevel();
         if (effect.getPath().equals("transcendental") && gear.getItem() instanceof GearItem gearItem) {
-            EquipmentSlotGroup slotGroup = armorSlotGroup(gearItem.getGearType());
-            if (slotGroup != null) {
-                ResourceLocation modifierId = ResourceLocation.fromNamespaceAndPath(
-                        SGEX.MODID,
-                        "transcendental_damage_taken_" + slotGroup.getSerializedName()
-                );
-                builder.add(
-                        SGEXRegistries.DAMAGE_TAKEN,
-                        new AttributeModifier(modifierId, -0.25D * level, AttributeModifier.Operation.ADD_VALUE),
-                        slotGroup
-                );
+            // TiCEX assigns independent UUIDs for each equipment slot, including both hands.
+            addTranscendentalAttribute(builder, EquipmentSlotGroup.MAINHAND, level);
+            addTranscendentalAttribute(builder, EquipmentSlotGroup.OFFHAND, level);
+            EquipmentSlotGroup armorSlot = armorSlotGroup(gearItem.getGearType());
+            if (armorSlot != null) {
+                addTranscendentalAttribute(builder, armorSlot, level);
             }
         }
+    }
+
+    private static void addTranscendentalAttribute(ItemAttributeModifiers.Builder builder,
+                                                    EquipmentSlotGroup slot, int level) {
+        ResourceLocation modifierId = ResourceLocation.fromNamespaceAndPath(
+                SGEX.MODID, "transcendental_damage_taken_" + slot.getSerializedName());
+        builder.add(SGEXRegistries.DAMAGE_TAKEN,
+                new AttributeModifier(modifierId, -0.25D * level, AttributeModifier.Operation.ADD_VALUE), slot);
     }
 
     @Override
     public int onDurabilityDamage(TraitActionContext context, int damage) {
         return switch (effect.getPath()) {
             case "cosmic_unbreakable", "mekanic" -> 0;
-            case "rebirth" -> context.player() != null && context.player().getRandom().nextFloat() < 0.2F
-                    ? 0
-                    : damage;
             default -> damage;
         };
     }
@@ -303,19 +203,15 @@ public final class SGEXMaterialTraitEffect extends TraitEffect {
         return maxLevel;
     }
 
+    /** TiCEX's Telescope returns a multiplier of the base, rather than the preceding modifier's value. */
+    public static float telescopeMeleeDamage(float baseDamage, int level, boolean canSeeStars) {
+        return canSeeStars ? baseDamage * (1.0F + 0.1F * level) : baseDamage;
+    }
+
     public static boolean canSeeStars(LivingEntity entity, int starchargedLevel) {
-        if (starchargedLevel >= 3) {
-            return true;
-        }
-        if (starchargedLevel >= 2) {
-            return entity.level().isNight();
-        }
-        if (starchargedLevel >= 1) {
-            return entity.level().isNight() && entity.level().canSeeSky(entity.blockPosition());
-        }
         return entity.level().isNight()
                 && !entity.level().isRaining()
-                && entity.level().canSeeSky(entity.blockPosition());
+                && entity.level().canSeeSky(entity.getOnPos());
     }
 
     private static EquipmentSlotGroup armorSlotGroup(GearType gearType) {
@@ -334,55 +230,51 @@ public final class SGEXMaterialTraitEffect extends TraitEffect {
         return null;
     }
 
-    private static float deflect(Player attacker, LivingEntity target, float damage) {
-        if (target instanceof Player playerTarget
-                && playerTarget.getServer() != null
-                && !playerTarget.getServer().isPvpAllowed()) {
-            return damage;
+    /** Apply the same infinity damage source to normal and multipart targets. */
+    public static void inflictInfinityDamage(LivingEntity attacker, Entity target) {
+        if (!(attacker.level() instanceof ServerLevel level) || target == null || !target.isAlive()) {
+            return;
         }
-        target.setHealth(Math.max(0.0F, target.getHealth() - damage));
-        if (target.getHealth() <= 0.0F) {
-            target.die(attacker.damageSources().playerAttack(attacker));
+        Entity resolved = target instanceof PartEntity<?> part ? part.getParent() : target;
+        if (resolved instanceof Player player && player.getServer() != null && !player.getServer().isPvpAllowed()) {
+            return;
         }
-        return 0.0F;
-    }
-
-    private static float omnipotentHit(Player attacker, LivingEntity target, float damage) {
-        if (target instanceof Player playerTarget
-                && playerTarget.getServer() != null
-                && !playerTarget.getServer().isPvpAllowed()) {
-            return damage;
-        }
-        target.setHealth(0.0F);
-        target.die(attacker.damageSources().playerAttack(attacker));
-        return 0.0F;
-    }
-
-    private static float planetariumCritical(Player attacker, float damage, int level) {
-        int rollCount = Math.abs(4 - attacker.level().getMoonPhase()) + 1;
-        return attacker.getRandom().nextInt(rollCount) < level ? Math.max(damage, damage * 1.5F) : damage;
-    }
-
-    private static void unravel(LivingEntity target, Player attacker) {
-        for (EquipmentSlot slot : List.of(
-                EquipmentSlot.HEAD,
-                EquipmentSlot.CHEST,
-                EquipmentSlot.LEGS,
-                EquipmentSlot.FEET
-        )) {
-            ItemStack armor = target.getItemBySlot(slot);
-            if (!armor.isEmpty() && attacker.getRandom().nextFloat() < 0.3F) {
-                ItemEntity drop = new ItemEntity(
-                        target.level(),
-                        target.getX(),
-                        target.getY(),
-                        target.getZ(),
-                        armor.copy()
-                );
-                if (target.level().addFreshEntity(drop)) {
-                    target.setItemSlot(slot, ItemStack.EMPTY);
-                }
+        if (resolved instanceof LivingEntity victim) {
+            sweepWithAvaritia(attacker, resolved);
+            ResourceKey<net.minecraft.world.damagesource.DamageType> infinity = ResourceKey.create(
+                    Registries.DAMAGE_TYPE, ResourceLocation.fromNamespaceAndPath("avaritia", "infinity")
+            );
+            DamageSource source = level.registryAccess().registryOrThrow(Registries.DAMAGE_TYPE)
+                    .getHolder(infinity)
+                    .map(type -> new DamageSource(type, victim, attacker))
+                    .orElseGet(() -> attacker.damageSources().genericKill());
+            if (attacker instanceof Player player) {
+                // Let the normal death pipeline handle loot and XP exactly once.
+                victim.setLastHurtByPlayer(player);
             }
+            victim.setInvulnerable(false);
+            victim.setHealth(0.0F);
+            victim.die(source);
+            if (victim.isDeadOrDying()) {
+                victim.setPose(Pose.DYING);
+            }
+        } else {
+            resolved.killedEntity(level, attacker);
+            resolved.kill();
+            level.broadcastEntityEvent(resolved, (byte) 3);
+        }
+    }
+
+    private static void sweepWithAvaritia(LivingEntity attacker, Entity target) {
+        if (!net.neoforged.fml.ModList.get().isLoaded("avaritia")) {
+            return;
+        }
+        try {
+            Class<?> toolUtils = Class.forName("committee.nova.mods.avaritia.util.ToolUtils");
+            toolUtils.getMethod("sweepAttack", net.minecraft.world.level.Level.class, LivingEntity.class, Entity.class)
+                    .invoke(null, attacker.level(), attacker, target);
+        } catch (ReflectiveOperationException | LinkageError ignored) {
+            // Re:Avaritia is optional, and some releases omit its sweep helper.
         }
     }
 

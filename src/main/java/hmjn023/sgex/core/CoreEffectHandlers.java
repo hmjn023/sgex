@@ -8,7 +8,9 @@ import net.minecraft.world.item.ItemStack;
 import net.silentchaos512.gear.api.traits.TraitInstance;
 import net.silentchaos512.gear.util.TraitHelper;
 
+import java.util.List;
 import java.util.Optional;
+import java.util.stream.IntStream;
 
 /** Shared queries consumed by Core effects and the optional-mod adapters. */
 public final class CoreEffectHandlers {
@@ -29,26 +31,30 @@ public final class CoreEffectHandlers {
 
     public static int effectiveTraitLevel(ItemStack gear, String traitPath) {
         ResourceLocation traitId = ResourceLocation.fromNamespaceAndPath("sgex", traitPath);
-        int materialLevel = TraitHelper.getTraits(gear).stream()
+        int materialLevel = saturatingTraitLevelSum(TraitHelper.getTraits(gear).stream()
                 .filter(trait -> trait.getTraitId().equals(traitId))
-                .mapToInt(TraitInstance::getLevel)
-                .sum();
+                .mapToInt(TraitInstance::getLevel));
         int coreTraitLevel = traitPath.equals("mekanic") ? level(gear, traitId) : 0;
         int baseLevel = Math.max(materialLevel, coreTraitLevel);
-        return embossedTrait(gear)
-                .filter(trait -> trait.traitId().equals(traitId))
-                .map(EmbossmentTraitData::level)
-                .map(coreLevel -> Math.max(coreLevel, baseLevel))
-                .orElse(baseLevel);
+        // TraitHelper reads GearData, whose mixin already merges every embossed trait.
+        return baseLevel;
     }
 
+    static int saturatingTraitLevelSum(IntStream levels) {
+        long sum = levels.asLongStream().sum();
+        return (int) Math.max(0L, Math.min(Integer.MAX_VALUE, sum));
+    }
+
+    /** Retained for callers reading cores written by older versions. */
     public static Optional<EmbossmentTraitData> embossedTrait(ItemStack gear) {
+        return embossedTraits(gear).stream().findFirst();
+    }
+
+    public static List<EmbossmentTraitData> embossedTraits(ItemStack gear) {
         return installed(gear).entries().stream()
                 .filter(core -> core.familyId().equals(SGEXCoreDefinitions.EMBOSSMENT_FAMILY))
-                .map(CoreAttachment::recoveryPayload)
-                .map(EmbossmentTraitData::read)
-                .flatMap(Optional::stream)
-                .findFirst();
+                .flatMap(core -> EmbossmentTraitData.readAll(core.recoveryPayload()).stream())
+                .toList();
     }
 
     public static EvolvedProfile evolvedProfile(ItemStack gear) {

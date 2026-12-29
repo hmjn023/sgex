@@ -54,11 +54,13 @@ public final class CoreInstallationRecipe extends CustomRecipe {
         if (ingredients == null) {
             return ItemStack.EMPTY;
         }
-        return CoreHelper.installCore(
+        ItemStack result = CoreHelper.installCore(
                 ingredients.gear(),
                 ingredients.core(),
                 CoreInstallMode.PROGRESSION
         ).orElse(ItemStack.EMPTY);
+        ReconstructionPayload.inheritMekanicCore(ingredients.core(), result);
+        return result;
     }
 
     @Override

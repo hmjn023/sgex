@@ -5,9 +5,11 @@ import mezz.jei.api.JeiPlugin;
 import mezz.jei.api.registration.IRecipeCatalystRegistration;
 import mezz.jei.api.registration.IRecipeCategoryRegistration;
 import mezz.jei.api.registration.IRecipeRegistration;
+import mezz.jei.api.registration.IGuiHandlerRegistration;
 import mezz.jei.api.runtime.IJeiRuntime;
 import hmjn023.sgex.SGEX;
 import hmjn023.sgex.block.SGEXBlocks;
+import hmjn023.sgex.client.screen.FluidTransmuterScreen;
 import net.minecraft.resources.ResourceLocation;
 
 @JeiPlugin
@@ -41,6 +43,11 @@ public final class SGEXJeiPlugin implements IModPlugin {
                 SGEXBlocks.FLUID_TRANSMUTER.get(),
                 FluidTransmutationCategory.RECIPE_TYPE
         );
+    }
+
+    @Override
+    public void registerGuiHandlers(IGuiHandlerRegistration registration) {
+        registration.addGuiContainerHandler(FluidTransmuterScreen.class, new FluidTransmuterGuiHandler());
     }
 
     @Override

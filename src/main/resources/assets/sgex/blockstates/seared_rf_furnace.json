@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "attached=false": {
+      "model": "sgex:block/seared_rf_furnace_inactive"
+    },
+    "attached=true": {
+      "model": "sgex:block/seared_rf_furnace_active"
+    }
+  }
+}

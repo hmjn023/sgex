@@ -1,5 +1,6 @@
 package hmjn023.sgex.item;
 
+import hmjn023.sgex.core.ArcaneArmorCore;
 import hmjn023.sgex.registry.SGEXRegistries;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
@@ -10,6 +11,8 @@ public final class SGEXItems {
     public static final DeferredHolder<Item, Item> RECONSTRUCTION_TEMPLATE = item("reconstruction_template");
     public static final DeferredHolder<Item, Item> EMBOSSMENT_CORE = item("embossment_core");
     public static final DeferredHolder<Item, Item> CELESTIAL_CORE = item("celestial_core");
+    public static final DeferredHolder<Item, Item> ARCANE_ARMOR_CORE = SGEXRegistries.ITEMS.register(
+            ArcaneArmorCore.ITEM_PATH, () -> new Item(new Item.Properties().stacksTo(1)));
 
     public static final DeferredHolder<Item, Item> ETHERIC_INGOT = item("etheric_ingot");
     public static final DeferredHolder<Item, Item> ETHERIC_NUGGET = item("etheric_nugget");

@@ -7,14 +7,6 @@ final class CompatData {
     private CompatData() {
     }
 
-    static boolean hasAbility(ItemStack stack, String ability) {
-        return ability.equals(CompatReflection.getCustomString(stack, "projecte", "ability", ""));
-    }
-
-    static void setAbility(ItemStack stack, String ability) {
-        CompatReflection.setCustomString(stack, "projecte", "ability", ability);
-    }
-
     static boolean isToggleEnabled(ItemStack stack, String key, boolean defaultValue) {
         return CompatReflection.getCustomBoolean(stack, "projecte", key, defaultValue);
     }

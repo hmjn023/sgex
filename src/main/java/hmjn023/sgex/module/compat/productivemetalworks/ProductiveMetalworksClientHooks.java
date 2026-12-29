@@ -1,6 +1,7 @@
 package hmjn023.sgex.module.compat.productivemetalworks;
 
 import net.minecraft.resources.ResourceLocation;
+import hmjn023.sgex.block.furnace.RFFurnaceClientColors;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.client.extensions.common.IClientFluidTypeExtensions;
 import net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsEvent;
@@ -13,6 +14,8 @@ public final class ProductiveMetalworksClientHooks {
 
     public static void register(IEventBus modEventBus) {
         modEventBus.addListener(ProductiveMetalworksClientHooks::registerClientExtensions);
+        modEventBus.addListener(RFFurnaceClientColors::registerBlocks);
+        modEventBus.addListener(RFFurnaceClientColors::registerItems);
     }
 
     private static void registerClientExtensions(RegisterClientExtensionsEvent event) {

@@ -9,34 +9,30 @@ import hmjn023.sgex.data.CoreAttachment;
 import hmjn023.sgex.data.InstalledCores;
 import hmjn023.sgex.registry.SGEXDataComponents;
 import hmjn023.sgex.registry.SGEXRegistries;
-import hmjn023.sgex.trait.SGEXTraitEventHandlers;
 import hmjn023.sgex.util.CoreHelper;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
+import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
+import net.neoforged.neoforge.common.NeoForgeMod;
 import net.neoforged.neoforge.common.util.TriState;
 import net.neoforged.neoforge.event.entity.EntityAttributeModificationEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
 import net.neoforged.neoforge.event.entity.living.LivingHealEvent;
 import net.neoforged.neoforge.event.entity.player.ItemTooltipEvent;
-import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 import net.neoforged.neoforge.fluids.FluidUtil;
 
-import java.util.Set;
-import java.util.UUID;
-import java.util.concurrent.ConcurrentHashMap;
-
 public final class SGEXEventHandlers {
     private static final ResourceLocation CELESTIAL_FAMILY = ResourceLocation.fromNamespaceAndPath("sgex", "celestial");
-    private static final Set<UUID> FLIGHT_GRANTED_PLAYERS = ConcurrentHashMap.newKeySet();
+    private static final ResourceLocation CORE_FLIGHT_MODIFIER = ResourceLocation.fromNamespaceAndPath("sgex", "core_flight");
 
     private SGEXEventHandlers() {
     }
@@ -60,9 +56,6 @@ public final class SGEXEventHandlers {
 
         double multiplier = attribute.getValue();
         if (!Double.isFinite(multiplier) || multiplier == 1.0D) {
-            return;
-        }
-        if (multiplier < 1.0D && SGEXTraitEventHandlers.hasFullTranscendental(event.getEntity())) {
             return;
         }
         double scaled = original * multiplier;
@@ -98,9 +91,6 @@ public final class SGEXEventHandlers {
 
         double multiplier = attribute.getValue();
         if (!Double.isFinite(multiplier) || multiplier == 1.0D) {
-            return;
-        }
-        if (multiplier < 1.0D && SGEXTraitEventHandlers.hasFullTranscendental(event.getEntity())) {
             return;
         }
         double scaled = original * multiplier;
@@ -139,35 +129,29 @@ public final class SGEXEventHandlers {
 
     public static void onPlayerTick(PlayerTickEvent.Post event) {
         Player player = event.getEntity();
-        if (player.level().isClientSide() || player.isCreative() || player.isSpectator()) {
+        if (player.level().isClientSide()) {
             return;
         }
-        boolean shouldFly = hasFlightGrantingGear(player);
-        UUID playerId = player.getUUID();
-        if (shouldFly) {
-            if (!player.getAbilities().mayfly) {
-                player.getAbilities().mayfly = true;
-                player.onUpdateAbilities();
-                FLIGHT_GRANTED_PLAYERS.add(playerId);
-            }
-        } else if (FLIGHT_GRANTED_PLAYERS.remove(playerId)) {
-            if (player.getAbilities().mayfly || player.getAbilities().flying) {
-                player.getAbilities().mayfly = false;
-                player.getAbilities().flying = false;
-                player.onUpdateAbilities();
-            }
+        AttributeInstance flight = player.getAttribute(NeoForgeMod.CREATIVE_FLIGHT);
+        if (flight == null) {
+            return;
         }
-    }
-
-    public static void onPlayerLoggedOut(PlayerEvent.PlayerLoggedOutEvent event) {
-        FLIGHT_GRANTED_PLAYERS.remove(event.getEntity().getUUID());
+        if (hasFlightGrantingGear(player)) {
+            if (flight.getModifier(CORE_FLIGHT_MODIFIER) == null) {
+                flight.addTransientModifier(new AttributeModifier(CORE_FLIGHT_MODIFIER, 1.0D,
+                        AttributeModifier.Operation.ADD_VALUE));
+            }
+        } else {
+            flight.removeModifier(CORE_FLIGHT_MODIFIER);
+        }
     }
 
     private static boolean hasFlightGrantingGear(Player player) {
         if (CoreHelper.hasCore(player.getItemBySlot(EquipmentSlot.FEET), CELESTIAL_FAMILY)) {
             return true;
         }
-        return SGEXTraitEventHandlers.hasFullTranscendental(player);
+        return net.neoforged.fml.ModList.get().isLoaded("projecte")
+                && hmjn023.sgex.module.compat.projecte.ProjectEModule.hasActiveAbility(player, EquipmentSlot.FEET);
     }
 
     public static void onItemTooltip(ItemTooltipEvent event) {

@@ -4,7 +4,7 @@
   ],
   "type": "sgex:catalyst_smithing",
   "template": {"item": "sgex:reconstruction_template"},
-  "base": {"item": "irons_spellbooks:spell_book"},
+  "base": {"tag": "curios:spellbook"},
   "addition": {"item": "sgex:reconstruction_core"},
   "result": {"id": "sgex:catalyst_irons_spellbook", "count": 1}
 }

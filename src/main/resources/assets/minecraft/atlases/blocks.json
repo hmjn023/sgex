@@ -1,5 +1,8 @@
 {
   "sources": [
+    { "type": "minecraft:single", "resource": "minecraft:models/armor/iron_layer_2" },
+    { "type": "minecraft:single", "resource": "sgex:entity/celestial_wings" },
+    { "type": "minecraft:single", "resource": "minecraft:models/armor/iron_layer_1" },
     {
       "type": "paletted_permutations",
       "textures": [

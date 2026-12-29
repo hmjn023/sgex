@@ -5,6 +5,8 @@ import mekanism.api.gear.IModuleContainer;
 import mekanism.api.gear.IModuleHelper;
 import meranha.mekaweapons.items.modules.DrawSpeedUnit;
 import meranha.mekaweapons.items.modules.WeaponsModules;
+import meranha.mekaweapons.MekaWeapons;
+import mekanism.common.util.StorageUtils;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.fml.ModList;
 
@@ -26,6 +28,10 @@ final class MekaWeaponsBridge {
         } catch (LinkageError ignored) {
             return false;
         }
+    }
+
+    static long getEnergyArrowCost() {
+        return isLoaded() ? Math.max(0L, MekaWeapons.general.mekaBowEnergyArrowUsage.get()) : Long.MAX_VALUE;
     }
 
     static boolean hasAutoFireModule(ItemStack bow) {
@@ -68,7 +74,18 @@ final class MekaWeaponsBridge {
             if (container != null) {
                 var unit = container.getIfEnabled(WeaponsModules.ATTACKAMPLIFICATION_UNIT);
                 if (unit != null) {
-                    return Math.max(0.0F, unit.getInstalledCount() * 2.0F);
+                    var energy = StorageUtils.getEnergyContainer(weapon, 0);
+                    boolean ranged = weapon.getItem() instanceof net.silentchaos512.gear.api.item.GearItem gear
+                            && gear.getGearType().matches(net.silentchaos512.gear.setup.gear.GearTypes.RANGED_WEAPON.get());
+                    long usage = ranged ? MekaWeapons.general.mekaBowEnergyUsage.get()
+                            : MekaWeapons.general.mekaTanaEnergyUsage.get();
+                    if (energy == null || energy.getEnergy() < usage) {
+                        return 0.0F;
+                    }
+                    int setting = unit.getCustomInstance().attackDamage().ordinal();
+                    return unit.getInstalledCount() > 4
+                            ? setting / 5.0F * (unit.getInstalledCount() + 1)
+                            : setting;
                 }
             }
         } catch (LinkageError ignored) {

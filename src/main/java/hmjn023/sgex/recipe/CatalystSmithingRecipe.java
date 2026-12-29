@@ -4,6 +4,7 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import hmjn023.sgex.config.SGEXConfig;
+import hmjn023.sgex.registry.SGEXDataComponents;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.NonNullList;
 import net.minecraft.core.component.DataComponentPatch;
@@ -17,8 +18,11 @@ import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.world.item.crafting.SmithingRecipe;
 import net.minecraft.world.item.crafting.SmithingRecipeInput;
 import net.minecraft.world.level.Level;
+import net.neoforged.fml.ModList;
 
+import java.util.List;
 import java.util.stream.Stream;
+import net.minecraft.world.item.component.ItemContainerContents;
 
 public final class CatalystSmithingRecipe implements SmithingRecipe {
     public static final RecipeSerializer<CatalystSmithingRecipe> SERIALIZER = new RecipeSerializer<>() {
@@ -79,14 +83,42 @@ public final class CatalystSmithingRecipe implements SmithingRecipe {
 
     @Override
     public ItemStack assemble(SmithingRecipeInput input, HolderLookup.Provider registries) {
+        return buildCatalyst(input.base(), result, slashbladeRule);
+    }
+
+    /** Captures a source item consistently for smithing and optional casting integrations. */
+    public static ItemStack buildCatalyst(ItemStack baseStack, ItemStack result, boolean slashbladeRule) {
+        return buildCatalyst(baseStack, result, slashbladeRule,
+                !slashbladeRule || SGEXConfig.SHOULD_CONSUME_SLASHBLADE.get());
+    }
+
+    /** Rebuild a catalyst without changing its original inheritance policy. */
+    public static ItemStack buildCatalyst(
+            ItemStack baseStack, ItemStack result, boolean slashbladeRule, boolean fullInherit
+    ) {
         ItemStack out = result.copy();
-        ItemStack baseStack = input.base();
+        if (slashbladeRule) out.set(SGEXDataComponents.SLASHBLADE_FULL_INHERIT.get(), fullInherit);
         if (!baseStack.isEmpty()) {
-            DataComponentPatch patch = baseStack.getComponentsPatch();
-            if (!patch.isEmpty()) {
-                out.applyComponents(patch);
+            boolean copyAll = !slashbladeRule || fullInherit;
+            if (copyAll) {
+                DataComponentPatch patch = baseStack.getComponentsPatch().forget(type ->
+                        type == SGEXDataComponents.CATALYST_SOURCE.get()
+                                || type == SGEXDataComponents.RECONSTRUCTION_CATALYST.get()
+                                || type == SGEXDataComponents.SLASHBLADE_FULL_INHERIT.get());
+                if (!patch.isEmpty()) {
+                    out.applyComponents(patch);
+                }
+                // Avoid nesting a recovered catalyst in itself during later reconstruction.
+                ItemStack source = baseStack.copyWithCount(1);
+                source.remove(SGEXDataComponents.CATALYST_SOURCE.get());
+                source.remove(SGEXDataComponents.RECONSTRUCTION_CATALYST.get());
+                source.remove(SGEXDataComponents.SLASHBLADE_FULL_INHERIT.get());
+                out.set(SGEXDataComponents.CATALYST_SOURCE.get(), ItemContainerContents.fromItems(List.of(source)));
             }
-            if (slashbladeRule && !SGEXConfig.SHOULD_CONSUME_SLASHBLADE.get()) {
+            if (slashbladeRule && ModList.get().isLoaded("slashblade")) {
+                hmjn023.sgex.module.compat.slashblade.SlashBladeModule.copyBladeData(baseStack, out, fullInherit);
+            }
+            if (slashbladeRule && !copyAll) {
                 out.remove(DataComponents.ENCHANTMENTS);
                 out.remove(DataComponents.STORED_ENCHANTMENTS);
             }

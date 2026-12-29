@@ -13,9 +13,7 @@ import hmjn023.sgex.item.SGEXItems;
 import hmjn023.sgex.module.compat.curios.ResonanceGauntletItem;
 import hmjn023.sgex.module.compat.irons.RevivalSpellbookItem;
 import hmjn023.sgex.module.compat.mekanism.MekaEdgeItem;
-import hmjn023.sgex.module.compat.projecte.SingularGemArmorItem;
 import hmjn023.sgex.module.compat.slashblade.ReforgedSlashBladeItem;
-import hmjn023.sgex.module.compat.tacz.BlitzGunItem;
 import hmjn023.sgex.recipe.CatalystSmithingRecipe;
 import hmjn023.sgex.recipe.CoreInstallationRecipe;
 import hmjn023.sgex.recipe.CoreRemovalRecipe;
@@ -397,7 +395,21 @@ public final class SGEXGameTests {
         );
         helper.assertTrue(remainingDamage == 0, "cosmic_unbreakable should reduce durability damage to 0");
 
-        // 2. transcendental (full 4 armor set) -> invulnerable to non-bypassing damage & flight granted
+        // TiCEX assigns a distinct Transcendental modifier to each hand and armor slot.
+        SGEXMaterialTraitEffect transcendental = new SGEXMaterialTraitEffect(sgexId("transcendental"));
+        var heldAttributes = net.minecraft.world.item.component.ItemAttributeModifiers.builder();
+        transcendental.onGetAttributeModifiers(new TraitActionContext(player,
+                TraitInstance.of(DataResource.trait(sgexId("transcendental")), 1), infinitySword), heldAttributes);
+        var heldEntries = heldAttributes.build().modifiers();
+        helper.assertTrue(heldEntries.stream().anyMatch(entry -> entry.slot() ==
+                        net.minecraft.world.entity.EquipmentSlotGroup.MAINHAND)
+                        && heldEntries.stream().anyMatch(entry -> entry.slot() ==
+                        net.minecraft.world.entity.EquipmentSlotGroup.OFFHAND),
+                "Transcendental weapons must supply distinct mainhand and offhand damage reduction");
+        helper.assertTrue(heldEntries.stream().map(entry -> entry.modifier().id()).distinct().count() == heldEntries.size(),
+                "Transcendental slot modifiers must not share an id");
+
+        // 2. transcendental is a material trait on infinity armor.
         player.setItemSlot(EquipmentSlot.HEAD, createArmor(GearItemSets.HELMET, sgexId("infinity")));
         player.setItemSlot(EquipmentSlot.CHEST, createArmor(GearItemSets.CHESTPLATE, sgexId("infinity")));
         player.setItemSlot(EquipmentSlot.LEGS, createArmor(GearItemSets.LEGGINGS, sgexId("infinity")));
@@ -407,30 +419,30 @@ public final class SGEXGameTests {
                 "Player wearing 4 infinity armor pieces should have full transcendental"
         );
 
-        float healthBefore = player.getHealth();
-        player.hurt(level.damageSources().generic(), 10.0F);
-        helper.assertTrue(
-                player.getHealth() == healthBefore,
-                "Full transcendental should negate generic damage"
-        );
-
-        hmjn023.sgex.event.SGEXEventHandlers.onPlayerTick(
-                new net.neoforged.neoforge.event.tick.PlayerTickEvent.Post(player)
-        );
-        helper.assertTrue(player.getAbilities().mayfly, "Full transcendental should grant mayfly");
-
-        // 3. blazing_flame -> fire damage negated & fire cleared
-        player.setItemSlot(EquipmentSlot.HEAD, createArmor(GearItemSets.HELMET, sgexId("blazing")));
         player.setItemSlot(EquipmentSlot.CHEST, ItemStack.EMPTY);
         player.setItemSlot(EquipmentSlot.LEGS, ItemStack.EMPTY);
         player.setItemSlot(EquipmentSlot.FEET, ItemStack.EMPTY);
-        player.setRemainingFireTicks(40);
-        float hpBeforeFire = player.getHealth();
-        player.hurt(level.damageSources().inFire(), 5.0F);
-        helper.assertTrue(player.getHealth() == hpBeforeFire, "blazing_flame should negate fire damage");
-        helper.assertTrue(player.getRemainingFireTicks() == 0, "blazing_flame should clear fire ticks");
+        player.setHealth(1.0F);
+        var death = new net.neoforged.neoforge.event.entity.living.LivingDeathEvent(
+                player, level.damageSources().generic()
+        );
+        SGEXTraitEventHandlers.onLivingDeath(death);
+        helper.assertTrue(death.isCanceled(), "one transcendental armor piece should cancel death");
+        helper.assertTrue(player.getHealth() == player.getMaxHealth(), "transcendental should restore full health");
 
-        // 4. afloat & dungeon_master level-scaled bonus
+        // TiCEX's Blazing Flame supplies Fire Aspect to weapons, not armor fire immunity.
+        SGEXMaterialTraitEffect blazingEffect = new SGEXMaterialTraitEffect(sgexId("blazing_flame"));
+        float fireDamage = blazingEffect.onEntityIncomingDamage(
+                ItemStack.EMPTY, 1, player, level.damageSources().inFire(), 2.0F, 5.0F
+        );
+        helper.assertTrue(fireDamage == 2.0F, "unchanged traits must preserve the accumulated damage");
+        helper.assertTrue(SGEXTraitEventHandlers.telescopeProtectionScale(0.0F, 1.4F) == 1.0F,
+                "Telescope must not reduce damage when there is no enchantment protection");
+        float telescopeScale = SGEXTraitEventHandlers.telescopeProtectionScale(10.0F, 1.1F);
+        helper.assertTrue(Math.abs(telescopeScale - 14.0F / 15.0F) < 0.0001F,
+                "Telescope must scale protection points, not total incoming damage");
+
+        // 4. afloat & dungeon_master fixed bonus
         Zombie target = new Zombie(EntityType.ZOMBIE, level);
         target.setPos(player.position());
         level.addFreshEntity(target);
@@ -445,9 +457,32 @@ public final class SGEXGameTests {
                 10.0F
         );
         helper.assertTrue(
-                afloatDamage == 20.0F,
-                "afloat Lv.2 while riding should add +10.0 damage (total 20.0), got: " + afloatDamage
+                afloatDamage == 15.0F,
+                "afloat while riding should add +5.0 damage (total 15.0), got: " + afloatDamage
         );
+        // The native Silent Gear damage event must finish all weapon traits before
+        // Deflection bypasses armor. Afloat's +5 must be applied exactly once.
+        PartInstance ethericMain = PartInstance.from(GearItemSets.SWORD.mainPart().create(
+                MaterialInstance.of(DataResource.material(sgexId("etheric")))));
+        PartInstance odRod = PartInstance.from(SgItems.ROD.get().create(
+                MaterialInstance.of(DataResource.material(sgexId("od")))));
+        ItemStack combinedSword = GearItemSets.SWORD.gearItem().construct(List.of(ethericMain, odRod));
+        player.setItemSlot(EquipmentSlot.MAINHAND, combinedSword);
+        target.setHealth(20.0F);
+        var probe = new net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent(
+                target, new net.neoforged.neoforge.common.damagesource.DamageContainer(
+                        level.damageSources().playerAttack(player), 3.0F));
+        net.neoforged.neoforge.common.NeoForge.EVENT_BUS.post(probe);
+        float finalAmount = probe.getAmount();
+        helper.assertTrue(probe.isCanceled(), "Deflection should replace normal armor-reduced damage");
+        helper.assertTrue(finalAmount >= 8.0F && Math.abs(target.getHealth() - (20.0F - finalAmount)) < 0.001F,
+                "Deflection must apply the final modified incoming amount exactly once; amount="
+                        + finalAmount + ", health=" + target.getHealth());
+        target.setHealth(20.0F);
+        target.hurt(level.damageSources().playerAttack(player), 3.0F);
+        helper.assertTrue(Math.abs(target.getHealth() - (20.0F - finalAmount)) < 0.001F,
+                "The actual melee damage path must match the completed trait calculation; amount="
+                        + finalAmount + ", health=" + target.getHealth());
         player.stopRiding();
 
         // Place 3x3 stone roof above player for dungeon_master and wait a few ticks for light updates
@@ -475,8 +510,8 @@ public final class SGEXGameTests {
                     10.0F
             );
             helper.assertTrue(
-                    dungeonDamage == 20.0F,
-                    "dungeon_master Lv.2 under roof should add +10.0 damage (total 20.0), got: " + dungeonDamage
+                    dungeonDamage == 15.0F,
+                    "dungeon_master under roof should add +5.0 damage (total 15.0), got: " + dungeonDamage
             );
 
             // 5. aftershock magic damage (must not crash or recurse)
@@ -540,9 +575,7 @@ public final class SGEXGameTests {
         List<Class<?>> compatItemClasses = List.of(
                 MekaEdgeItem.class,
                 ReforgedSlashBladeItem.class,
-                BlitzGunItem.class,
                 RevivalSpellbookItem.class,
-                SingularGemArmorItem.class,
                 ResonanceGauntletItem.class
         );
         for (Class<?> clazz : compatItemClasses) {
@@ -561,13 +594,21 @@ public final class SGEXGameTests {
         // If any compat items are registered (when optional mods are loaded), verify their ItemStacks
         for (String id : List.of(
                 "meka_edge", "reforged_slashblade", "blitz_gun", "revival_spellbook",
-                "singular_gem_helmet", "singular_gem_chestplate", "singular_gem_leggings", "singular_gem_boots",
                 "resonance_gauntlet"
         )) {
             BuiltInRegistries.ITEM.getOptional(sgexId(id)).ifPresent(item -> {
                 ItemStack stack = new ItemStack(item);
                 helper.assertTrue(!stack.isEmpty(), "Registered compat item stack should not be empty: " + id);
             });
+        }
+
+        for (String id : List.of(
+                "mekaplate_helmet", "mekaplate_chestplate", "mekaplate_leggings", "mekaplate_boots",
+                "singular_gem_helmet", "singular_gem_chestplate", "singular_gem_leggings", "singular_gem_boots",
+                "singular_gem_blueprint"
+        )) {
+            helper.assertTrue(!BuiltInRegistries.ITEM.containsKey(sgexId(id)),
+                    "Removed dedicated armor or blueprint must not be registered: " + id);
         }
 
         helper.succeed();

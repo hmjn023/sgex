@@ -15,7 +15,6 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -23,11 +22,8 @@ import net.minecraft.world.level.Level;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModList;
 import net.neoforged.neoforge.event.AnvilUpdateEvent;
-import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
-import net.neoforged.neoforge.event.entity.living.LivingEvent;
 import net.neoforged.neoforge.event.entity.player.AttackEntityEvent;
 import net.neoforged.neoforge.event.level.BlockEvent;
-import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
 import net.silentchaos512.gear.api.item.GearItem;
@@ -60,9 +56,6 @@ public final class PsiModule implements SGEXModule {
         ITEMS.register(modEventBus);
         neoForgeEventBus.addListener(PsiModule::onAttackEntity);
         neoForgeEventBus.addListener(PsiModule::onBlockBreak);
-        neoForgeEventBus.addListener(PsiModule::onLivingDamagePost);
-        neoForgeEventBus.addListener(PsiModule::onLivingJump);
-        neoForgeEventBus.addListener(PsiModule::onPlayerTick);
         neoForgeEventBus.addListener(PsiModule::onAnvilUpdate);
         if (ModList.get().isLoaded("psi")) {
             PsiApiBridge.register(modEventBus, neoForgeEventBus);
@@ -96,7 +89,7 @@ public final class PsiModule implements SGEXModule {
         }
     }
 
-    private static boolean hasPsiCore(ItemStack stack) {
+    public static boolean hasPsiCore(ItemStack stack) {
         return CoreHelper.hasCore(stack, PSIONIZING_FAMILY);
     }
 
@@ -106,7 +99,7 @@ public final class PsiModule implements SGEXModule {
             return;
         }
         ItemStack tool = player.getMainHandItem();
-        if (hasPsiCore(tool) && ModList.get().isLoaded("psi")) {
+        if (hasPsiCore(tool) && isAutoCastingEnabled(player, tool) && ModList.get().isLoaded("psi")) {
             LivingEntity target = event.getTarget() instanceof LivingEntity living ? living : null;
             PsiApiBridge.castOnAttack(player, tool, target);
         }
@@ -118,70 +111,45 @@ public final class PsiModule implements SGEXModule {
             return;
         }
         ItemStack tool = player.getMainHandItem();
-        if (hasPsiCore(tool) && ModList.get().isLoaded("psi")) {
+        if (hasPsiCore(tool) && isAutoCastingEnabled(player, tool) && ModList.get().isLoaded("psi")) {
             PsiApiBridge.castOnBlockBreak(player, tool, event.getPos());
         }
     }
 
-    private static void onLivingDamagePost(LivingDamageEvent.Post event) {
-        if (!(event.getEntity() instanceof Player player) || player.level().isClientSide()) {
-            return;
-        }
-        ItemStack chest = player.getItemBySlot(EquipmentSlot.CHEST);
-        if (hasPsiCore(chest) && ModList.get().isLoaded("psi")) {
-            LivingEntity attacker = event.getSource().getEntity() instanceof LivingEntity living ? living : null;
-            PsiApiBridge.castOnDamage(player, chest, attacker, event.getNewDamage());
-        }
+    public static int getPsiAmount(Player player) {
+        return ModList.get().isLoaded("psi") ? PsiApiBridge.getPsiAmount(player) : 0;
     }
 
-    private static void onLivingJump(LivingEvent.LivingJumpEvent event) {
-        if (!(event.getEntity() instanceof Player player) || player.level().isClientSide()) {
-            return;
+    /** Manual casts deliberately ignore the auto-casting switch. */
+    public static boolean castSpell(Player player, ItemStack gear) {
+        if (player.level().isClientSide() || !hasPsiCore(gear) || !ModList.get().isLoaded("psi")) {
+            return false;
         }
-        ItemStack boots = player.getItemBySlot(EquipmentSlot.FEET);
-        if (hasPsiCore(boots) && ModList.get().isLoaded("psi")) {
-            PsiApiBridge.castOnJump(player, boots);
-        }
+        return PsiApiBridge.castManually(player, gear);
     }
 
-    private static void onPlayerTick(PlayerTickEvent.Post event) {
-        Player player = event.getEntity();
-        if (player.level().isClientSide()) {
-            return;
-        }
-        if (player.tickCount % 20 == 0) {
-            ItemStack legs = player.getItemBySlot(EquipmentSlot.LEGS);
-            if (hasPsiCore(legs) && ModList.get().isLoaded("psi")) {
-                PsiApiBridge.castOnTick(player, legs);
-            }
-        }
-        if (player.tickCount % 10 == 0) {
-            ItemStack head = player.getItemBySlot(EquipmentSlot.HEAD);
-            if (hasPsiCore(head) && hasSensor(head) && ModList.get().isLoaded("psi")) {
-                String sensorEvent = resolveSensorEvent(player);
-                if (sensorEvent != null) {
-                    PsiApiBridge.castOnSensor(player, head, sensorEvent);
-                }
-            }
-        }
+    public static boolean isAutoCastingEnabled(Player player, ItemStack gear) {
+        return CompatReflection.getCustomBoolean(gear, "psi", "auto_casting", true)
+                && hmjn023.sgex.module.compat.cctweaked.CCTweakedModule
+                        .isFeatureEnabled(player, "psionizing_radiation");
     }
 
-    private static String resolveSensorEvent(Player player) {
-        if (player.isUnderWater()) {
-            return "psi.event.underwater";
+    public static void setAutoCastingEnabled(ItemStack gear, boolean enabled) {
+        CompatReflection.setCustomBoolean(gear, "psi", "auto_casting", enabled);
+    }
+
+    public static String sensorEvent(ItemStack gear) {
+        // The generic sensor core recipe uses a trigger sensor; preserve that meaning
+        // when installed through either the workbench or the direct-use path.
+        String fallback = CoreHelper.hasCore(gear, SENSOR_FAMILY) ? "psi.event.spell_detonate" : "";
+        return CompatReflection.getCustomString(gear, "psi", "sensor_event", fallback);
+    }
+
+    public static void setSensorEvent(ItemStack gear, String event) {
+        if (CoreHelper.isSilentGearItem(gear)) {
+            CompatReflection.setCustomBoolean(gear, "psi", "sensor", true);
+            CompatReflection.setCustomString(gear, "psi", "sensor_event", event);
         }
-        if (player.isOnFire()) {
-            return "psi.event.on_fire";
-        }
-        if (player.getHealth() < player.getMaxHealth() * 0.5F) {
-            return "psi.event.low_hp";
-        }
-        boolean nearbyMonster = !player.level().getEntitiesOfClass(
-                Monster.class,
-                player.getBoundingBox().inflate(6.0D),
-                LivingEntity::isAlive
-        ).isEmpty();
-        return nearbyMonster ? "psi.event.sensor" : null;
     }
 
     private static void onAnvilUpdate(AnvilUpdateEvent event) {
@@ -189,6 +157,18 @@ public final class PsiModule implements SGEXModule {
         ItemStack right = event.getRight();
         if (!hasPsiCore(left) || right.isEmpty()) {
             return;
+        }
+        if (ModList.get().isLoaded("psi") && left.getItem() instanceof GearItem gear
+                && gear.getGearType().matches(GearTypes.HELMET.get())) {
+            String sensorType = PsiApiBridge.sensorEventType(right);
+            if (sensorType != null && !sensorType.equals("psi.event.none")) {
+                ItemStack output = left.copy();
+                setSensorEvent(output, sensorType);
+                event.setOutput(output);
+                event.setCost(2);
+                event.setMaterialCost(1);
+                return;
+            }
         }
         if (CompatReflection.itemId(right).filter(CAD_SOCKET_BASIC::equals).isPresent()) {
             if (socketCount(left) < MAX_EXTRA_SOCKETS + 1) {

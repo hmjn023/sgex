@@ -95,14 +95,21 @@ public final class ApotheosisModule implements SGEXModule {
             }
             int oldLevel = merged.getLevel(enchantment);
             int newLevel;
-            if (override) {
-                newLevel = Math.min(overrideLimit, oldLevel + bookLevel);
-            } else {
+            int vanillaMax = enchantment.value().getMaxLevel();
+            if (override && oldLevel >= vanillaMax && bookLevel >= vanillaMax) {
+                // TiCEX Override operates on an already-maxed enchantment and raises
+                // the input book's level by one, rather than adding both levels.
+                newLevel = Math.min(overrideLimit, bookLevel + 1);
+            } else if (overload) {
                 int maxLevel = resolveMaxLevel(enchantment);
                 int combined = oldLevel == bookLevel ? oldLevel + 1 : Math.max(oldLevel, bookLevel);
-                newLevel = Math.min(maxLevel, combined);
+                // The original Overload installs a new book enchantment at its
+                // supplied level; only combining an existing entry uses the cap.
+                newLevel = oldLevel == 0 ? bookLevel : Math.min(maxLevel, combined);
+            } else {
+                continue;
             }
-            if (newLevel > oldLevel) {
+            if (newLevel != oldLevel) {
                 merged.set(enchantment, newLevel);
                 changed = true;
             }

@@ -17,6 +17,7 @@ import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
 import java.lang.reflect.Method;
+import java.util.Map;
 
 public final class CuriosModule implements SGEXModule {
     private static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(SGEX.MODID);
@@ -98,6 +99,11 @@ public final class CuriosModule implements SGEXModule {
             return CuriosApiBridge.findEquippedGauntlet(player);
         }
         return ItemStack.EMPTY;
+    }
+
+    /** Returns equipped Silent Gear curios without linking Curios when it is absent. */
+    public static Map<String, ItemStack> equippedGear(Player player) {
+        return ModList.get().isLoaded("curios") ? CuriosApiBridge.equippedGear(player) : Map.of();
     }
 
     private static void onLivingDeath(LivingDeathEvent event) {

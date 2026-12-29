@@ -13,10 +13,10 @@
 - **流体テクスチャ（PMW 連携時）**: `molten_reconstruction_core`、独自合金 3 種、Re:Avaritia 溶融金属 4 種
 
 ### 1.2 Silent Gear 化で新規追加・調整が必要なテクスチャ
-- **専用 Blueprint**: Silent Gear 標準の青い設計図ベースに、各再構築装備（`MekaEdge`, `Singular Gem`, `Revival Spellbook`, `Reforged SlashBlade` 系, `Blitz Gun`）のシルエットを載せて統一感を出す。
+- **専用 Blueprint**: Silent Gear 標準の青い設計図ベースに、各再構築装備（`MekaEdge`, `Revival Spellbook`, `Reforged SlashBlade` 系, `Blitz Gun`）のシルエットを載せて統一感を出す。
 - **`reconstruction_template`**（鍛冶型・PMW 未導入時用）: バニラ鍛冶型シルエット＋再構築コアの紋様。
 - **新規 Core アイテム**: `modem_core`（CC:Tweaked）、`eternity_core`（Re:Avaritia）など。既存のコアベース形状に各 Mod の象徴色・モチーフを載せてシリーズ感を統一。
-- **独自装備のパーツレイヤー**: Silent Gear はグレースケールベースに素材色を動的乗算する方式のため、`MekaEdge` / `Singular Gem` / `Revival Spellbook` / `Resonance Gauntlet` の各パーツ（Main / Lining / Catalyst 等）をグレースケールレイヤー化。
+- **独自装備のパーツレイヤー**: Silent Gear はグレースケールベースに素材色を動的乗算する方式のため、`MekaEdge` / `Revival Spellbook` / `Resonance Gauntlet` の各パーツ（Main / Lining / Catalyst 等）をグレースケールレイヤー化。Gem Core は通常の Silent Gear 防具に装着する。
 
 ---
 

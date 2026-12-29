@@ -1,6 +1,6 @@
 {
   "neoforge:conditions": [{"type": "neoforge:mod_loaded", "modid": "mekanism"}],
-  "type": "minecraft:crafting_shaped",
+  "type": "sgex:reconstruction_shaped",
   "category": "equipment",
   "pattern": [
     " I ",
@@ -9,7 +9,7 @@
   ],
   "key": {
     "I": {"item": "mekanism:ingot_refined_obsidian"},
-    "C": {"item": "sgex:catalyst_meka_edge"},
+    "C": {"item": "sgex:catalyst_meka_tool"},
     "R": {"item": "mekanism:alloy_atomic"}
   },
   "result": {"id": "sgex:meka_edge", "count": 1}

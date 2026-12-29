@@ -5,6 +5,16 @@
     "compatibilityLevel": "JAVA_21",
     "mixins": [
         "GearDataMixin",
-        "SalvagerBlockEntityMixin"
+        "TraitListPropertyMixin",
+        "EvolvedDurabilityMixin",
+        "DraconicDamageSourceMixin",
+        "SalvagerBlockEntityMixin",
+        "LivingEntityLastHurtAccessor",
+        "GearEventsAttackDamageMixin"
+    ],
+    "client": [
+        "client.ArmorShaderMixin",
+        "client.GearItemRendererMixin",
+        "client.GearRangedItemRendererMixin"
     ]
 }

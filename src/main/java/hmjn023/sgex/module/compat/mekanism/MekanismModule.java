@@ -19,13 +19,15 @@ import mekanism.common.util.UnitDisplayUtils.EnergyUnit;
 import hmjn023.sgex.SGEX;
 import hmjn023.sgex.config.SGEXConfig;
 import hmjn023.sgex.module.SGEXModule;
-import hmjn023.sgex.module.compat.irons.CompatReflection;
+import hmjn023.sgex.module.compat.cctweaked.CCTweakedModule;
 import hmjn023.sgex.util.CoreHelper;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlotGroup;
@@ -34,10 +36,11 @@ import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ArmorItem;
-import net.minecraft.world.item.ArmorMaterials;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Level;
 import net.neoforged.bus.api.IEventBus;
+import net.neoforged.bus.api.EventPriority;
 import net.neoforged.fml.event.lifecycle.InterModEnqueueEvent;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
@@ -50,6 +53,7 @@ import net.neoforged.neoforge.event.entity.living.LivingGetProjectileEvent;
 import net.neoforged.neoforge.event.entity.player.ArrowLooseEvent;
 import net.neoforged.neoforge.event.entity.player.ItemTooltipEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
+import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import net.neoforged.neoforge.event.level.BlockEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 import net.neoforged.neoforge.registries.DeferredHolder;
@@ -61,7 +65,6 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import java.util.List;
-import java.util.Locale;
 import java.util.function.LongSupplier;
 
 public final class MekanismModule implements SGEXModule {
@@ -73,7 +76,6 @@ public final class MekanismModule implements SGEXModule {
             ResourceLocation.fromNamespaceAndPath(SGEX.MODID, "sgear_grav_flight");
     private static final int MEKAPLATE_ENERGY_CAPACITY = 4_000_000;
     private static final int MEKAPLATE_TRANSFER_RATE = 100_000;
-    private static final int MEKANIC_ARROW_ENERGY_COST = 200;
 
     private static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(SGEX.MODID);
     private static final DeferredRegister<EntityType<?>> ENTITY_TYPES =
@@ -90,10 +92,6 @@ public final class MekanismModule implements SGEXModule {
             );
     public static final DeferredHolder<Item, Item> MEKANIC_ARROW =
             ITEMS.register("mekanic_arrow", () -> new MekanicArrowItem(new Item.Properties()));
-    public static final DeferredHolder<Item, Item> MEKAPLATE_HELMET = armor("mekaplate_helmet", ArmorItem.Type.HELMET);
-    public static final DeferredHolder<Item, Item> MEKAPLATE_CHESTPLATE = armor("mekaplate_chestplate", ArmorItem.Type.CHESTPLATE);
-    public static final DeferredHolder<Item, Item> MEKAPLATE_LEGGINGS = armor("mekaplate_leggings", ArmorItem.Type.LEGGINGS);
-    public static final DeferredHolder<Item, Item> MEKAPLATE_BOOTS = armor("mekaplate_boots", ArmorItem.Type.BOOTS);
     public static final DeferredHolder<Item, Item> MEKA_EDGE = ITEMS.register(
             "meka_edge",
             () -> new MekanismMekaEdgeItem(
@@ -156,9 +154,9 @@ public final class MekanismModule implements SGEXModule {
         neoForgeEventBus.addListener(MekanismModule::onPlayerTick);
         neoForgeEventBus.addListener(MekanismModule::onItemAttributeModifiers);
         neoForgeEventBus.addListener(MekanismModule::onDamagePre);
-        neoForgeEventBus.addListener(MekanismModule::onDamagePost);
         neoForgeEventBus.addListener(MekanismModule::onBreakSpeed);
-        neoForgeEventBus.addListener(MekanismModule::onBlockBreak);
+        neoForgeEventBus.addListener(EventPriority.LOWEST, MekanismModule::onBlockBreak);
+        neoForgeEventBus.addListener(EventPriority.LOWEST, MekanismModule::onRightClickItem);
         neoForgeEventBus.addListener(MekanismModule::onItemTooltip);
         neoForgeEventBus.addListener(MekanismModule::onGetProjectile);
         neoForgeEventBus.addListener(MekanismModule::onArrowLoose);
@@ -194,70 +192,74 @@ public final class MekanismModule implements SGEXModule {
         return ITEMS.register(id, () -> new Item(new Item.Properties()));
     }
 
-    private static DeferredHolder<Item, Item> armor(String id, ArmorItem.Type type) {
-        java.util.function.Supplier<GearType> gearTypeSupplier = switch (type) {
-            case HELMET -> GearTypes.HELMET::get;
-            case CHESTPLATE -> GearTypes.CHESTPLATE::get;
-            case LEGGINGS -> GearTypes.LEGGINGS::get;
-            case BOOTS -> GearTypes.BOOTS::get;
-            default -> GearTypes.ARMOR::get;
-        };
-        return ITEMS.register(id, () -> new MekanismMekaPlateArmorItem(
-                ArmorMaterials.NETHERITE,
-                type,
-                gearTypeSupplier,
-                IModuleHelper.INSTANCE.applyModuleContainerProperties(new Item.Properties().stacksTo(1))
-        ));
-    }
+    private static final java.util.Map<Item, java.util.function.Supplier<Item>> MODULE_TEMPLATE_MAP =
+            new java.util.concurrent.ConcurrentHashMap<>();
 
     private static void onInterModEnqueue(InterModEnqueueEvent event) {
-        MekanismIMC.addModuleContainer(MEKAPLATE_HELMET.get(), MekanismIMC.ADD_MEKA_SUIT_HELMET_MODULES);
-        MekanismIMC.addModuleContainer(MEKAPLATE_CHESTPLATE.get(), MekanismIMC.ADD_MEKA_SUIT_BODYARMOR_MODULES);
-        MekanismIMC.addModuleContainer(MEKAPLATE_LEGGINGS.get(), MekanismIMC.ADD_MEKA_SUIT_PANTS_MODULES);
-        MekanismIMC.addModuleContainer(MEKAPLATE_BOOTS.get(), MekanismIMC.ADD_MEKA_SUIT_BOOTS_MODULES);
-        MekanismIMC.addModuleContainer(MEKA_EDGE.get(), MekanismIMC.ADD_MEKA_TOOL_MODULES);
-        MekanismIMC.addModuleContainer(MEKA_TOOL.get(), MekanismIMC.ADD_MEKA_TOOL_MODULES);
+        registerModuleContainer(MEKA_EDGE.get(), mekanism.common.registries.MekanismItems.MEKA_TOOL::asItem);
+        registerModuleContainer(MEKA_TOOL.get(), mekanism.common.registries.MekanismItems.MEKA_TOOL::asItem);
 
         for (Item candidate : BuiltInRegistries.ITEM) {
             if (candidate instanceof GearItem gearItem && !isOwnEnergyItem(candidate)) {
                 GearType type = gearItem.getGearType();
                 if (type.matches(GearTypes.HELMET.get())) {
-                    MekanismIMC.addModuleContainer(candidate, MekanismIMC.ADD_MEKA_SUIT_HELMET_MODULES);
+                    registerModuleContainer(candidate, mekanism.common.registries.MekanismItems.MEKASUIT_HELMET::asItem);
                 } else if (type.matches(GearTypes.CHESTPLATE.get())) {
-                    MekanismIMC.addModuleContainer(candidate, MekanismIMC.ADD_MEKA_SUIT_BODYARMOR_MODULES);
+                    registerModuleContainer(candidate, mekanism.common.registries.MekanismItems.MEKASUIT_BODYARMOR::asItem);
                 } else if (type.matches(GearTypes.LEGGINGS.get())) {
-                    MekanismIMC.addModuleContainer(candidate, MekanismIMC.ADD_MEKA_SUIT_PANTS_MODULES);
+                    registerModuleContainer(candidate, mekanism.common.registries.MekanismItems.MEKASUIT_PANTS::asItem);
                 } else if (type.matches(GearTypes.BOOTS.get())) {
-                    MekanismIMC.addModuleContainer(candidate, MekanismIMC.ADD_MEKA_SUIT_BOOTS_MODULES);
-                } else if (type.matches(GearTypes.HARVEST_TOOL.get())
-                        || type.matches(GearTypes.TOOL.get())
-                        || type.matches(GearTypes.WEAPON.get())
-                        || type.matches(GearTypes.RANGED_WEAPON.get())) {
-                    MekanismIMC.addModuleContainer(candidate, MekanismIMC.ADD_MEKA_TOOL_MODULES);
+                    registerModuleContainer(candidate, mekanism.common.registries.MekanismItems.MEKASUIT_BOOTS::asItem);
+                } else if (type.matches(GearTypes.RANGED_WEAPON.get())) {
+                    registerModuleContainer(candidate, () -> weaponTemplate("meka_bow"));
+                } else if (type.matches(GearTypes.HARVEST_TOOL.get())) {
+                    registerModuleContainer(candidate, mekanism.common.registries.MekanismItems.MEKA_TOOL::asItem);
+                } else if (type.matches(GearTypes.WEAPON.get())) {
+                    registerModuleContainer(candidate, () -> weaponTemplate("meka_tana"));
+                } else if (type.matches(GearTypes.TOOL.get())) {
+                    registerModuleContainer(candidate, mekanism.common.registries.MekanismItems.MEKA_TOOL::asItem);
                 }
             }
         }
     }
 
+    /** Use the original weapon's supported-module table without loading the optional mod's classes. */
+    private static Item weaponTemplate(String path) {
+        if (net.neoforged.fml.ModList.get().isLoaded("mekaweapons")) {
+            ResourceLocation id = ResourceLocation.fromNamespaceAndPath("mekaweapons", path);
+            if (BuiltInRegistries.ITEM.containsKey(id)) {
+                return BuiltInRegistries.ITEM.get(id);
+            }
+        }
+        return mekanism.common.registries.MekanismItems.MEKA_TOOL.asItem();
+    }
+
+    private static void registerModuleContainer(Item item, java.util.function.Supplier<Item> templateSupplier) {
+        if (MODULE_TEMPLATE_MAP.putIfAbsent(item, templateSupplier) != null) {
+            return;
+        }
+        ResourceLocation key = BuiltInRegistries.ITEM.getKey(item);
+        String uniqueImcMethod = "sgex_modules_" + key.getNamespace() + "_" + key.getPath();
+        MekanismIMC.addModuleContainer(new MekanismIMC.ModuleContainerTarget(
+                BuiltInRegistries.ITEM.wrapAsHolder(item),
+                uniqueImcMethod
+        ));
+    }
+
+    public static java.util.Map<Item, Item> getModuleContainerTemplates() {
+        java.util.Map<Item, Item> resolved = new java.util.LinkedHashMap<>();
+        for (var entry : MODULE_TEMPLATE_MAP.entrySet()) {
+            Item template = entry.getValue().get();
+            if (template != null && template != net.minecraft.world.item.Items.AIR) {
+                resolved.put(entry.getKey(), template);
+            }
+        }
+        return resolved;
+    }
+
     private static void registerCapabilities(RegisterCapabilitiesEvent event) {
         LongSupplier armorBaseCapacity = () -> EnergyUnit.FORGE_ENERGY.convertFrom(MEKAPLATE_ENERGY_CAPACITY);
         LongSupplier armorBaseRate = () -> EnergyUnit.FORGE_ENERGY.convertFrom(MEKAPLATE_TRANSFER_RATE);
-
-        registerMekaPlateCapabilities(event, MEKAPLATE_HELMET.get(), ArmorItem.Type.HELMET, armorBaseCapacity, armorBaseRate);
-        registerMekaPlateCapabilities(event, MEKAPLATE_CHESTPLATE.get(), ArmorItem.Type.CHESTPLATE, armorBaseCapacity, armorBaseRate);
-        registerMekaPlateCapabilities(event, MEKAPLATE_LEGGINGS.get(), ArmorItem.Type.LEGGINGS, armorBaseCapacity, armorBaseRate);
-        registerMekaPlateCapabilities(event, MEKAPLATE_BOOTS.get(), ArmorItem.Type.BOOTS, armorBaseCapacity, armorBaseRate);
-
-        event.registerItem(
-                mekanism.common.capabilities.Capabilities.FLUID.item(),
-                (stack, context) -> new MekanismFluidAndChemicalHandlers.NutritionalPasteFluidHandler(stack),
-                MEKAPLATE_HELMET.get()
-        );
-        event.registerItem(
-                mekanism.common.capabilities.Capabilities.CHEMICAL.item(),
-                (stack, context) -> new MekanismFluidAndChemicalHandlers.JetpackHydrogenHandler(stack),
-                MEKAPLATE_CHESTPLATE.get()
-        );
 
         EnergyCompatUtils.registerItemCapabilities(
                 event,
@@ -333,28 +335,6 @@ public final class MekanismModule implements SGEXModule {
         }
     }
 
-    private static void registerMekaPlateCapabilities(
-            RegisterCapabilitiesEvent event,
-            Item item,
-            ArmorItem.Type armorType,
-            LongSupplier armorBaseCapacity,
-            LongSupplier armorBaseRate
-    ) {
-        EnergyCompatUtils.registerItemCapabilities(
-                event,
-                item,
-                (stack, context) -> new MekanismStrictEnergyHandler(stack, armorBaseCapacity, armorBaseRate)
-        );
-        event.registerItem(
-                mekanism.common.capabilities.Capabilities.RADIATION_SHIELDING,
-                (stack, context) -> (IModuleHelper.INSTANCE.isEnabled(stack, MekanismModules.RADIATION_SHIELDING_UNIT)
-                        || CoreHelper.hasCore(stack, RADIATION_SHIELDING_FAMILY))
-                        ? RadiationShieldingHandler.create(ItemHazmatSuitArmor.getShieldingByArmor(armorType))
-                        : null,
-                item
-        );
-    }
-
     private static ArmorItem.Type toArmorType(GearType gearType) {
         if (gearType.matches(GearTypes.HELMET.get())) {
             return ArmorItem.Type.HELMET;
@@ -373,6 +353,9 @@ public final class MekanismModule implements SGEXModule {
 
     private static void onPlayerTick(PlayerTickEvent.Post event) {
         Player player = event.getEntity();
+        if (!CCTweakedModule.isFeatureEnabled(player, "mekanic")) {
+            return;
+        }
         for (ItemStack armor : player.getInventory().armor) {
             tickMekanicGear(armor, player);
         }
@@ -382,7 +365,6 @@ public final class MekanismModule implements SGEXModule {
 
     private static void tickMekanicGear(ItemStack stack, Player player) {
         if (stack.isEmpty()
-                || stack.getItem() instanceof MekanismMekaPlateArmorItem
                 || stack.getItem() instanceof MekanismMekaEdgeItem) {
             return;
         }
@@ -402,7 +384,6 @@ public final class MekanismModule implements SGEXModule {
     private static void onItemAttributeModifiers(ItemAttributeModifierEvent event) {
         ItemStack stack = event.getItemStack();
         if (stack.isEmpty()
-                || stack.getItem() instanceof MekanismMekaPlateArmorItem
                 || stack.getItem() instanceof MekanismMekaEdgeItem) {
             return;
         }
@@ -444,12 +425,7 @@ public final class MekanismModule implements SGEXModule {
     }
 
     private static boolean isOwnEnergyItem(Item item) {
-        return item == MEKAPLATE_HELMET.get()
-                || item == MEKAPLATE_CHESTPLATE.get()
-                || item == MEKAPLATE_LEGGINGS.get()
-                || item == MEKAPLATE_BOOTS.get()
-                || item == MEKA_EDGE.get()
-                || item == MEKA_TOOL.get();
+        return item == MEKA_EDGE.get() || item == MEKA_TOOL.get();
     }
 
     public static boolean isMekaToolOrEdge(ItemStack stack) {
@@ -460,9 +436,6 @@ public final class MekanismModule implements SGEXModule {
         if (stack.isEmpty()) {
             return false;
         }
-        if (stack.getItem() == MEKAPLATE_HELMET.get()) {
-            return true;
-        }
         return stack.getItem() instanceof GearItem gearItem
                 && gearItem.getGearType().matches(GearTypes.HELMET.get())
                 && CoreHelper.hasCore(stack, MEKANIC_FAMILY);
@@ -471,9 +444,6 @@ public final class MekanismModule implements SGEXModule {
     public static boolean isMekaArmorStack(ItemStack stack) {
         if (stack.isEmpty()) {
             return false;
-        }
-        if (stack.getItem() instanceof MekanismMekaPlateArmorItem) {
-            return true;
         }
         return stack.getItem() instanceof GearItem gearItem
                 && gearItem.getGearType().isArmor()
@@ -484,8 +454,7 @@ public final class MekanismModule implements SGEXModule {
         if (stack.isEmpty()) {
             return false;
         }
-        if (stack.getItem() instanceof MekanismMekaPlateArmorItem
-                || stack.getItem() instanceof MekanismMekaEdgeItem) {
+        if (stack.getItem() instanceof MekanismMekaEdgeItem) {
             return true;
         }
         if (stack.getItem() instanceof GearItem) {
@@ -495,22 +464,7 @@ public final class MekanismModule implements SGEXModule {
     }
 
     private static boolean isMekaArmor(ItemStack stack) {
-        Item item = stack.getItem();
-        return item == MEKAPLATE_HELMET.get()
-                || item == MEKAPLATE_CHESTPLATE.get()
-                || item == MEKAPLATE_LEGGINGS.get()
-                || item == MEKAPLATE_BOOTS.get()
-                || CoreHelper.hasCore(stack, MEKANIC_FAMILY);
-    }
-
-    private static boolean isRadiationDamage(LivingDamageEvent.Pre event) {
-        String damageType = event.getSource().getMsgId().toLowerCase(Locale.ROOT);
-        if (damageType.contains("radiation")) {
-            return true;
-        }
-        return CompatReflection.damageTypeId(event.getSource())
-                .map(id -> id.getPath().toLowerCase(Locale.ROOT).contains("radiation"))
-                .orElse(false);
+        return CoreHelper.hasCore(stack, MEKANIC_FAMILY);
     }
 
     private static void onDamagePre(LivingDamageEvent.Pre event) {
@@ -518,18 +472,9 @@ public final class MekanismModule implements SGEXModule {
             return;
         }
 
-        if (event.getSource().getEntity() instanceof LivingEntity attacker) {
+        if (event.getSource().getEntity() instanceof LivingEntity attacker && isFeatureEnabled(attacker)) {
             ItemStack weapon = attacker.getMainHandItem();
-            if (isMekaToolOrEdge(weapon)) {
-                var energy = weapon.getCapability(Capabilities.EnergyStorage.ITEM);
-                if (energy != null && energy.getEnergyStored() > 0) {
-                    MekaEdgeItem.Mode mode = MekaEdgeItem.getMode(weapon);
-                    int cost = mode == MekaEdgeItem.Mode.EXTENDED ? 50 : 20;
-                    if (energy.extractEnergy(cost, false) >= cost) {
-                        event.setNewDamage(event.getNewDamage() * mode.damageMultiplier());
-                    }
-                }
-            } else if (CoreHelper.hasCore(weapon, MEKANIC_FAMILY)) {
+            if (!isMekaToolOrEdge(weapon) && CoreHelper.hasCore(weapon, MEKANIC_FAMILY)) {
                 IModuleContainer container = IModuleHelper.INSTANCE.getModuleContainer(weapon);
                 if (container != null) {
                     IModule<?> amp = container.getIfEnabled(MekanismModules.ATTACK_AMPLIFICATION_UNIT);
@@ -541,26 +486,16 @@ public final class MekanismModule implements SGEXModule {
                         }
                     }
                 }
-            }
-        }
-
-        if (isRadiationDamage(event)) {
-            for (ItemStack armor : event.getEntity().getArmorSlots()) {
-                if (CoreHelper.hasCore(armor, RADIATION_SHIELDING_FAMILY)
-                        || IModuleHelper.INSTANCE.isEnabled(armor, MekanismModules.RADIATION_SHIELDING_UNIT)) {
-                    event.setNewDamage(0.0F);
-                    return;
-                }
-                if (CoreHelper.hasCore(armor, MEKANIC_FAMILY)) {
-                    var energy = armor.getCapability(Capabilities.EnergyStorage.ITEM);
-                    if (energy != null && energy.extractEnergy(100, false) == 100) {
-                        event.setNewDamage(0.0F);
-                        return;
-                    }
+                float amplifier = MekaWeaponsBridge.getAttackAmplifierBonus(weapon);
+                if (amplifier > 0.0F) {
+                    event.setNewDamage(event.getNewDamage() * (1.0F + amplifier));
                 }
             }
         }
 
+        if (!isFeatureEnabled(event.getEntity())) {
+            return;
+        }
         float remaining = absorbWithModules(event.getEntity(), event.getSource(), event.getNewDamage());
 
         if (SGEXConfig.MEKAPLATE_USE_SHIELD.get() && remaining > 0.0F) {
@@ -627,28 +562,13 @@ public final class MekanismModule implements SGEXModule {
         return module.getCustomInstance().getDamageAbsorbInfo(module, source);
     }
 
-    private static void onDamagePost(LivingDamageEvent.Post event) {
-        if (event.getEntity().level().isClientSide()) {
+    private static void onBreakSpeed(PlayerEvent.BreakSpeed event) {
+        if (!CCTweakedModule.isFeatureEnabled(event.getEntity(), "mekanic")) {
             return;
         }
-        for (ItemStack armor : event.getEntity().getArmorSlots()) {
-            if (!CoreHelper.hasCore(armor, MEKANIC_FAMILY) || !armor.isDamaged()) {
-                continue;
-            }
-            var energy = armor.getCapability(Capabilities.EnergyStorage.ITEM);
-            if (energy != null && energy.extractEnergy(100, false) == 100) {
-                armor.setDamageValue(Math.max(0, armor.getDamageValue() - 1));
-            }
-        }
-    }
-
-    private static void onBreakSpeed(PlayerEvent.BreakSpeed event) {
         ItemStack held = event.getEntity().getMainHandItem();
         if (isMekaToolOrEdge(held)) {
-            var energy = held.getCapability(Capabilities.EnergyStorage.ITEM);
-            if (energy != null && energy.getEnergyStored() > 0) {
-                event.setNewSpeed(event.getNewSpeed() * MekaEdgeItem.getMode(held).miningMultiplier());
-            }
+            // The item delegates its speed to the actual Mekanism Meka-Tool.
             return;
         }
         if (CoreHelper.hasCore(held, MEKANIC_FAMILY)) {
@@ -666,13 +586,32 @@ public final class MekanismModule implements SGEXModule {
     }
 
     private static void onBlockBreak(BlockEvent.BreakEvent event) {
+        if (event.isCanceled() || MekanicToolActions.isBreakingExtraBlocks()
+                || !(event.getPlayer() instanceof ServerPlayer player) || player.isCreative()
+                || !CCTweakedModule.isFeatureEnabled(player, "mekanic")
+                || !(event.getLevel() instanceof Level level)) {
+            return;
+        }
         ItemStack held = event.getPlayer().getMainHandItem();
         if (!isMekaToolOrEdge(held) && !CoreHelper.hasCore(held, MEKANIC_FAMILY)) {
             return;
         }
-        var energy = held.getCapability(Capabilities.EnergyStorage.ITEM);
-        if (energy != null) {
-            energy.extractEnergy(10, false);
+        MekanicToolActions.mineBlock(held, level, event.getState(), event.getPos(), player);
+    }
+
+    private static void onRightClickItem(PlayerInteractEvent.RightClickItem event) {
+        ItemStack held = event.getItemStack();
+        if (event.isCanceled() || event.getLevel().isClientSide()
+                || !CCTweakedModule.isFeatureEnabled(event.getEntity(), "mekanic")
+                || (!isMekaToolOrEdge(held) && !CoreHelper.hasCore(held, MEKANIC_FAMILY))
+                || !MekanicToolActions.hasTeleportationUnit(held)) {
+            return;
+        }
+        InteractionResult result = MekanicToolActions.teleport(event.getLevel(), event.getEntity(), event.getHand())
+                .getResult();
+        if (result != InteractionResult.PASS) {
+            event.setCancellationResult(result);
+            event.setCanceled(true);
         }
     }
 
@@ -683,27 +622,31 @@ public final class MekanismModule implements SGEXModule {
                 && CoreHelper.hasCore(stack, MEKANIC_FAMILY);
     }
 
+    private static boolean isFeatureEnabled(LivingEntity entity) {
+        return !(entity instanceof Player player) || CCTweakedModule.isFeatureEnabled(player, "mekanic");
+    }
+
     private static void onGetProjectile(LivingGetProjectileEvent event) {
+        if (!isFeatureEnabled(event.getEntity())) {
+            return;
+        }
         ItemStack bow = event.getProjectileWeaponItemStack();
         if (!isMekanicRangedWeapon(bow)) {
             return;
         }
-        var energy = bow.getCapability(Capabilities.EnergyStorage.ITEM);
-        if (energy == null || energy.getEnergyStored() < MEKANIC_ARROW_ENERGY_COST) {
-            return;
-        }
-        if (event.getProjectileItemStack().isEmpty() || MekaWeaponsBridge.hasEnergyArrowModule(bow)) {
+        IEnergyContainer energy = StorageUtils.getEnergyContainer(bow, 0);
+        if (MekaWeaponsBridge.hasEnergyArrowModule(bow) && energy != null
+                && energy.getEnergy() >= MekaWeaponsBridge.getEnergyArrowCost()) {
             event.setProjectileItemStack(new ItemStack(MEKANIC_ARROW.get()));
         }
     }
 
     private static void onArrowLoose(ArrowLooseEvent event) {
-        ItemStack bow = event.getBow();
-        if (!isMekanicRangedWeapon(bow) || event.getLevel().isClientSide()) {
+        if (!CCTweakedModule.isFeatureEnabled(event.getEntity(), "mekanic")) {
             return;
         }
-        var energy = bow.getCapability(Capabilities.EnergyStorage.ITEM);
-        if (energy == null || energy.extractEnergy(MEKANIC_ARROW_ENERGY_COST, false) < MEKANIC_ARROW_ENERGY_COST) {
+        ItemStack bow = event.getBow();
+        if (!isMekanicRangedWeapon(bow) || event.getLevel().isClientSide()) {
             return;
         }
         int drawTicks = MekaWeaponsBridge.getDrawSpeedTicks(bow);
@@ -713,7 +656,8 @@ public final class MekanismModule implements SGEXModule {
     }
 
     private static void onUseItemTick(LivingEntityUseItemEvent.Tick event) {
-        if (!(event.getEntity() instanceof Player player) || player.level().isClientSide()) {
+        if (!(event.getEntity() instanceof Player player) || player.level().isClientSide()
+                || !CCTweakedModule.isFeatureEnabled(player, "mekanic")) {
             return;
         }
         ItemStack bow = event.getItem();
@@ -730,10 +674,11 @@ public final class MekanismModule implements SGEXModule {
     }
 
     private static void onEntityJoinLevel(EntityJoinLevelEvent event) {
-        if (event.getLevel().isClientSide() || !(event.getEntity() instanceof MekanicProjectile projectile)) {
+        if (event.getLevel().isClientSide() || event.loadedFromDisk()
+                || !(event.getEntity() instanceof MekanicProjectile projectile)) {
             return;
         }
-        if (!(projectile.getOwner() instanceof LivingEntity shooter)) {
+        if (!(projectile.getOwner() instanceof LivingEntity shooter) || !isFeatureEnabled(shooter)) {
             return;
         }
         ItemStack bow = shooter.getMainHandItem();
@@ -743,6 +688,15 @@ public final class MekanismModule implements SGEXModule {
         if (!isMekanicRangedWeapon(bow)) {
             return;
         }
+        // Charge only after the virtual arrow actually spawns. Normal arrows cost
+        // no energy, and pulling/releasing without firing must not consume it.
+        IEnergyContainer energy = StorageUtils.getEnergyContainer(bow, 0);
+        long cost = MekaWeaponsBridge.getEnergyArrowCost();
+        if (energy == null || energy.extract(cost, Action.SIMULATE, AutomationType.MANUAL) < cost) {
+            event.setCanceled(true);
+            return;
+        }
+        energy.extract(cost, Action.EXECUTE, AutomationType.MANUAL);
         double bonus = MekaWeaponsBridge.getAttackAmplifierBonus(bow);
         IModuleContainer container = IModuleHelper.INSTANCE.getModuleContainer(bow);
         if (container != null) {
@@ -758,7 +712,7 @@ public final class MekanismModule implements SGEXModule {
 
     private static void onItemTooltip(ItemTooltipEvent event) {
         ItemStack stack = event.getItemStack();
-        if (stack.getItem() instanceof MekanismMekaPlateArmorItem || isMekaToolOrEdge(stack)) {
+        if (isMekaToolOrEdge(stack)) {
             return;
         }
         if (!isMekaArmor(stack)) {

@@ -16,12 +16,15 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
+import net.minecraft.world.item.component.ItemContainerContents;
 import net.minecraft.world.level.Level;
 import net.silentchaos512.gear.api.item.GearItem;
 import net.silentchaos512.gear.api.item.GearType;
 import net.silentchaos512.gear.setup.gear.GearTypes;
 
 import java.util.List;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
 
 /**
  * Mekanic Core / MekaPlate Catalyst item. Can be installed onto matching SGear armor pieces,
@@ -71,6 +74,9 @@ public final class MekanicCoreItem extends Item {
     }
 
     public static void inheritPayload(ItemStack sourceCatalyst, ItemStack targetGear) {
+        if (!canMergePayload(sourceCatalyst, targetGear)) {
+            return;
+        }
         int energy = sourceCatalyst.getOrDefault(GroupACompatDataComponents.ENERGY.get(), 0);
         if (energy > 0) {
             int existing = targetGear.getOrDefault(GroupACompatDataComponents.ENERGY.get(), 0);
@@ -83,19 +89,125 @@ public final class MekanicCoreItem extends Item {
         copyNativeMekanismComponents(sourceCatalyst, targetGear);
     }
 
+    /** Reject combinations that cannot be represented without losing module or energy state. */
+    public static boolean canMergePayload(ItemStack source, ItemStack target) {
+        if (!source.getOrDefault(GroupACompatDataComponents.MEKANISM_MODULES.get(), List.of()).isEmpty()
+                && !target.getOrDefault(GroupACompatDataComponents.MEKANISM_MODULES.get(), List.of()).isEmpty()) {
+            return false;
+        }
+        var component = mekanism.common.registries.MekanismDataComponents.MODULE_CONTAINER.get();
+        var sourceModules = source.get(component);
+        var targetModules = target.get(component);
+        if (sourceModules != null && targetModules != null) {
+            for (var module : sourceModules.typedModules().keySet()) {
+                if (targetModules.typedModules().containsKey(module)) {
+                    return false;
+                }
+            }
+        }
+        var energyType = mekanism.common.registries.MekanismDataComponents.ATTACHED_ENERGY.get();
+        var sourceEnergy = source.get(energyType);
+        var targetEnergy = target.get(energyType);
+        boolean sourceCharged = (sourceEnergy != null && sourceEnergy.containers().stream().anyMatch(value -> value > 0))
+                || source.getOrDefault(GroupACompatDataComponents.ENERGY.get(), 0) > 0;
+        boolean targetCharged = (targetEnergy != null && targetEnergy.containers().stream().anyMatch(value -> value > 0))
+                || target.getOrDefault(GroupACompatDataComponents.ENERGY.get(), 0) > 0;
+        return !sourceCharged || !targetCharged;
+    }
+
     private static void copyNativeMekanismComponents(ItemStack source, ItemStack target) {
         try {
             var moduleContainer = source.get(mekanism.common.registries.MekanismDataComponents.MODULE_CONTAINER.get());
-            if (moduleContainer != null && !target.has(mekanism.common.registries.MekanismDataComponents.MODULE_CONTAINER.get())) {
-                target.set(mekanism.common.registries.MekanismDataComponents.MODULE_CONTAINER.get(), moduleContainer);
+            var targetContainer = target.get(mekanism.common.registries.MekanismDataComponents.MODULE_CONTAINER.get());
+            if (moduleContainer != null && !moduleContainer.modules().isEmpty()) {
+                if (targetContainer == null || targetContainer.modules().isEmpty()) {
+                    target.set(mekanism.common.registries.MekanismDataComponents.MODULE_CONTAINER.get(), moduleContainer);
+                } else {
+                    // Keep existing installed modules and their settings on collisions; the
+                    // original catalyst remains in the core payload for eventual recovery.
+                    var merged = new LinkedHashMap<>(targetContainer.typedModules());
+                    moduleContainer.typedModules().forEach(merged::putIfAbsent);
+                    var enchantments = new net.minecraft.world.item.enchantment.ItemEnchantments.Mutable(
+                            targetContainer.enchantments());
+                    moduleContainer.enchantments().entrySet().forEach(entry ->
+                            enchantments.upgrade(entry.getKey(), entry.getIntValue()));
+                    target.set(mekanism.common.registries.MekanismDataComponents.MODULE_CONTAINER.get(),
+                            new mekanism.common.content.gear.ModuleContainer(merged, enchantments.toImmutable()));
+                }
             }
             var attachedEnergy = source.get(mekanism.common.registries.MekanismDataComponents.ATTACHED_ENERGY.get());
-            if (attachedEnergy != null && !target.has(mekanism.common.registries.MekanismDataComponents.ATTACHED_ENERGY.get())) {
-                target.set(mekanism.common.registries.MekanismDataComponents.ATTACHED_ENERGY.get(), attachedEnergy);
+            var targetEnergy = target.get(mekanism.common.registries.MekanismDataComponents.ATTACHED_ENERGY.get());
+            if (attachedEnergy != null && !attachedEnergy.containers().isEmpty()) {
+                var merged = new ArrayList<Long>();
+                int size = Math.max(attachedEnergy.containers().size(),
+                        targetEnergy == null ? 0 : targetEnergy.containers().size());
+                for (int i = 0; i < size; i++) {
+                    long sourceAmount = i < attachedEnergy.containers().size() ? attachedEnergy.containers().get(i) : 0L;
+                    long targetAmount = targetEnergy != null && i < targetEnergy.containers().size()
+                            ? targetEnergy.containers().get(i) : 0L;
+                    merged.add(Math.max(sourceAmount, targetAmount));
+                }
+                target.set(mekanism.common.registries.MekanismDataComponents.ATTACHED_ENERGY.get(),
+                        new mekanism.common.attachments.containers.energy.AttachedEnergy(List.copyOf(merged)));
             }
         } catch (LinkageError ignored) {
             // Mekanism classes absent in minimal test environments.
         }
+    }
+
+    /** Move the current module/energy state back to the recovered core, never leave two usable copies. */
+    public static void releasePayload(ItemStack gear, ItemStack recoveredCore) {
+        updateRecoveredCatalyst(gear, recoveredCore);
+        clearMekanismState(gear);
+
+        // A separately stored reconstruction catalyst is recoverable too.  It must not
+        // carry a second copy of the modules now returned by the Mekanic core.
+        ItemStack retained = gear.getOrDefault(SGEXDataComponents.RECONSTRUCTION_CATALYST.get(),
+                ItemContainerContents.EMPTY).copyOne();
+        if (!retained.isEmpty()) {
+            clearMekanismState(retained);
+            ItemStack retainedSource = retained.getOrDefault(SGEXDataComponents.CATALYST_SOURCE.get(),
+                    ItemContainerContents.EMPTY).copyOne();
+            if (!retainedSource.isEmpty()) {
+                clearMekanismState(retainedSource);
+                retained.set(SGEXDataComponents.CATALYST_SOURCE.get(),
+                        ItemContainerContents.fromItems(List.of(retainedSource)));
+            }
+            gear.set(SGEXDataComponents.RECONSTRUCTION_CATALYST.get(), ItemContainerContents.fromItems(List.of(retained)));
+        }
+    }
+
+    /** Refresh the catalyst snapshot when salvaging the actual equipment. */
+    public static void updateRecoveredCatalyst(ItemStack gear, ItemStack recoveredCore) {
+        copyCurrentMekanismState(gear, recoveredCore);
+        ItemStack original = recoveredCore.getOrDefault(SGEXDataComponents.CATALYST_SOURCE.get(),
+                ItemContainerContents.EMPTY).copyOne();
+        if (!original.isEmpty()) {
+            copyCurrentMekanismState(gear, original);
+            recoveredCore.set(SGEXDataComponents.CATALYST_SOURCE.get(), ItemContainerContents.fromItems(List.of(original)));
+        }
+    }
+
+    private static void copyCurrentMekanismState(ItemStack source, ItemStack target) {
+        var moduleType = mekanism.common.registries.MekanismDataComponents.MODULE_CONTAINER.get();
+        var energyType = mekanism.common.registries.MekanismDataComponents.ATTACHED_ENERGY.get();
+        var modules = source.get(moduleType);
+        var energy = source.get(energyType);
+        if (modules == null) target.remove(moduleType); else target.set(moduleType, modules);
+        if (energy == null) target.remove(energyType); else target.set(energyType, energy);
+        var legacyEnergy = source.get(GroupACompatDataComponents.ENERGY.get());
+        if (legacyEnergy == null) target.remove(GroupACompatDataComponents.ENERGY.get());
+        else target.set(GroupACompatDataComponents.ENERGY.get(), legacyEnergy);
+        var legacyModules = source.get(GroupACompatDataComponents.MEKANISM_MODULES.get());
+        if (legacyModules == null) target.remove(GroupACompatDataComponents.MEKANISM_MODULES.get());
+        else target.set(GroupACompatDataComponents.MEKANISM_MODULES.get(), legacyModules);
+    }
+
+    private static void clearMekanismState(ItemStack stack) {
+        stack.remove(mekanism.common.registries.MekanismDataComponents.MODULE_CONTAINER.get());
+        stack.remove(mekanism.common.registries.MekanismDataComponents.ATTACHED_ENERGY.get());
+        stack.remove(GroupACompatDataComponents.ENERGY.get());
+        stack.remove(GroupACompatDataComponents.MEKANISM_MODULES.get());
     }
 
     @Override

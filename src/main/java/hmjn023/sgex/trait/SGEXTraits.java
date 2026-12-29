@@ -1,6 +1,7 @@
 package hmjn023.sgex.trait;
 
 import hmjn023.sgex.SGEX;
+import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.registries.DeferredHolder;
@@ -27,10 +28,14 @@ public final class SGEXTraits {
     public static void register(IEventBus modEventBus) {
         EFFECT_TYPES.register(modEventBus);
         NeoForge.EVENT_BUS.addListener(SGEXTraitEventHandlers::onCriticalHit);
-        NeoForge.EVENT_BUS.addListener(SGEXTraitEventHandlers::onLivingDamagePre);
-        NeoForge.EVENT_BUS.addListener(SGEXTraitEventHandlers::onLivingKnockBack);
+        NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, SGEXTraitEventHandlers::captureCriticalHit);
+        NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, SGEXTraitEventHandlers::onIncomingDeflection);
+        NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, SGEXTraitEventHandlers::onTelescopeProtection);
+        NeoForge.EVENT_BUS.addListener(SGEXTraitEventHandlers::onLivingDamagePost);
+        NeoForge.EVENT_BUS.addListener(SGEXTraitEventHandlers::onLivingDrops);
         NeoForge.EVENT_BUS.addListener(SGEXTraitEventHandlers::onLivingDeath);
         NeoForge.EVENT_BUS.addListener(SGEXTraitEventHandlers::onEntityJoinLevel);
+        NeoForge.EVENT_BUS.addListener(SGEXTraitEventHandlers::onProjectileImpact);
         NeoForge.EVENT_BUS.addListener(SGEXTraitEventHandlers::onLeftClickBlock);
         NeoForge.EVENT_BUS.addListener(SGEXTraitEventHandlers::onBreakSpeed);
     }

@@ -5,6 +5,6 @@
     "type": "productivemetalworks:item_casting",
     "cast": {"item": "productivemetalworks:ingot_cast"},
     "consume_cast": false,
-    "fluid": {"amount": 90, "ingredient": "sgex:molten_od"},
+    "fluid": {"amount": 90, "fluid": "sgex:molten_od"},
     "result": {"id": "sgex:od_ingot", "count": 1}
 }

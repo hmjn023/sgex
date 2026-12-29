@@ -1,0 +1,10 @@
+{
+  "replace": false,
+  "values": [
+    {"id": "#tconstruct:alloyer_tanks", "required": false},
+    {"id": "#c:fluid_tanks", "required": false},
+    {"id": "#productivemetalworks:foundry_tanks", "required": false},
+    {"id": "#productivemetalworks:foundry_controllers", "required": false},
+    {"id": "#productivemetalworks:foundry_drains", "required": false}
+  ]
+}

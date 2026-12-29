@@ -1,0 +1,13 @@
+{
+  "neoforge:conditions": [{"type": "neoforge:mod_loaded", "modid": "slashblade"}],
+  "type": "silentgear:core",
+  "crafting": {
+    "can_salvage": true,
+    "gear_type_blacklist": [],
+    "ingredient": {"tag": "sgex:slashblade_saya_part"}
+  },
+  "display": {"name": {"translate": "item.sgex.slashblade_saya"}, "name_prefix": ""},
+  "gear_type": "silentgear:tool",
+  "part_type": "silentgear:rod",
+  "properties": {}
+}

@@ -45,8 +45,10 @@ public final class CoreSmithingRecipe implements SmithingRecipe {
                 || !isAdditionIngredient(input.addition())) {
             return ItemStack.EMPTY;
         }
-        return CoreHelper.installCore(input.base(), input.addition(), CoreInstallMode.PROGRESSION)
+        ItemStack result = CoreHelper.installCore(input.base(), input.addition(), CoreInstallMode.PROGRESSION)
                 .orElse(ItemStack.EMPTY);
+        ReconstructionPayload.inheritMekanicCore(input.addition(), result);
+        return result;
     }
 
     @Override

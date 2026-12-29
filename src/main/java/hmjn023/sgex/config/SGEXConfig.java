@@ -10,6 +10,10 @@ public final class SGEXConfig {
     public static final ModConfigSpec COMMON_SPEC;
     public static final ModConfigSpec CLIENT_SPEC;
 
+    public static final ModConfigSpec.IntValue RF_FURNACE_RATE_CAPACITY;
+    public static final ModConfigSpec.BooleanValue RF_FURNACE_USE_MORE_CONFIG;
+    public static final ModConfigSpec.ConfigValue<List<? extends String>> RF_FURNACE_FUEL_TEMP;
+    public static final ModConfigSpec.ConfigValue<List<? extends String>> RF_FURNACE_FUEL_RATE;
     public static final ModConfigSpec.IntValue TRANSMUTER_ENERGY_CAPACITY;
     public static final ModConfigSpec.IntValue TRANSMUTER_ENERGY_RATE;
     public static final ModConfigSpec.IntValue TRANSMUTER_ENERGY_COST;
@@ -41,6 +45,23 @@ public final class SGEXConfig {
     static {
         ModConfigSpec.Builder common = new ModConfigSpec.Builder();
 
+        common.push("rf_furnace");
+        RF_FURNACE_RATE_CAPACITY = common
+                .comment("Maximum FE input rate used to select an RF furnace heat level.")
+                .defineInRange("rateCapacity", 100_000, 1, Integer.MAX_VALUE);
+        RF_FURNACE_USE_MORE_CONFIG = common
+                .comment("Apply the TiCEX per-fuel temperature and speed overrides below.")
+                .define("useMoreConfig", false);
+        RF_FURNACE_FUEL_TEMP = common
+                .comment("TiCEX RF Furnace Temps entries: zero-based fuel index|temperature.")
+                .defineListAllowEmpty("RF Furnace Temps", List.of("19|2147483647"),
+                        () -> "", value -> value instanceof String);
+        RF_FURNACE_FUEL_RATE = common
+                .comment("TiCEX Speed Rate of RF Furnace Fuel entries: zero-based fuel index|rate (divide by 10 for multiplier).")
+                .defineListAllowEmpty("Speed Rate of RF Furnace Fuel", List.of("19|655350"),
+                        () -> "", value -> value instanceof String);
+        common.pop();
+
         common.push("fluid_transmuter");
         TRANSMUTER_ENERGY_CAPACITY = common
                 .comment("FE capacity of the fluid transmuter.")
@@ -53,12 +74,12 @@ public final class SGEXConfig {
                 .defineInRange("energyCostPerCycle", 1, 0, Integer.MAX_VALUE);
         FLUID_TRANSMUTER_PATTERNS = common
                 .comment("Fluid tag ID prefixes eligible for transmutation.")
-                .defineListAllowEmpty("tagPrefixes", List.of("c:molten_"), () -> "", value -> value instanceof String);
+                .defineListAllowEmpty("tagPrefixes", List.of("c:"), () -> "", value -> value instanceof String);
         FLUID_TRANSMUTER_EXCLUDE_PATTERNS = common
                 .comment("Fluid tag ID prefixes excluded from transmutation.")
                 .defineListAllowEmpty(
                         "excludedTagPrefixes",
-                        List.of("c:molten_water", "c:molten_lava"),
+                        List.of("c:water", "c:lava"),
                         () -> "",
                         value -> value instanceof String
                 );

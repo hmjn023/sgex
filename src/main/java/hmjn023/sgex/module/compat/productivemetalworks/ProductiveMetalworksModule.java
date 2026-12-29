@@ -87,6 +87,7 @@ public final class ProductiveMetalworksModule implements SGEXModule {
 
     @Override
     public void initialize(IEventBus modEventBus, IEventBus neoForgeEventBus) {
+        hmjn023.sgex.block.furnace.RFFurnaceModule.register(modEventBus);
         ITEMS.register(modEventBus);
         BLOCKS.register(modEventBus);
         FLUID_TYPES.register(modEventBus);

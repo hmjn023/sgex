@@ -9,7 +9,7 @@
       "effect": "sgex:incomparable"
     }
   ],
-  "max_level": 6,
+  "max_level": 2147483647,
   "name": {
     "translate": "trait.sgex.incomparable"
   }

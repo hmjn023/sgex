@@ -39,7 +39,7 @@ Silent Gear 既存のパーツ枠（`Main / Rod / Tip / Coating / Grip / Binding
 | :--- | :--- | :--- |
 | **1. 抽出（カタリスト化）** | Foundry で `Reconstruction Core` を溶融し、Casting Table に他 Mod 装備を置いて注ぎ **Catalyst パーツ** を鋳造。 | 鍛冶台（または専用レシピ）で「他 Mod 装備 ＋ `Reconstruction Core`」を合成して **Catalyst パーツ** を生成。 |
 | **2. 設計図（Blueprint）** | 共通：専用装備を組み立てる場合は、対応する **Blueprint** を用意。 | 同左 |
-| **3. 組み立て・装着** | 共通：専用装備は「Blueprint ＋ 素材パーツ ＋ Catalyst パーツ」で組み立て、保存されたデータ・属性と `Rebirth` を付与。MekaSuit の Catalyst は **Mekanic Core** として同じ部位の既存 SGear 防具に後付けする。 | 同左 |
+| **3. 組み立て・装着** | 共通：専用装備は「Blueprint ＋ 素材パーツ ＋ Catalyst パーツ」で組み立て、保存されたデータ・属性と `Rebirth` を付与。MekaSuit の Catalyst は **Mekanic Core** として、Gem 防具の Catalyst は対応する **Gem Core** に加工して既存 SGear 防具に後付けする。両 Core は同じ防具に併用できる。 | 同左 |
 | **4. 解体・再構築** | 共通：SGear の **Salvager** に対応。解体時に素材パーツだけでなく **Catalyst も NBT 保持のまま返却** し、高 Grade / Starcharged 素材への作り直しを快適にする。 | 同左 |
 
 抜刀剣のカタリスト化では、鍛冶台と鋳造で同じ `shouldConsumeSlashblade` 設定を使います。既定では元の刀を残し、見た目（モデル・テクスチャ）と SA・SE のみを継承します。元の刀を消費する設定では、ProudSoul・Refine・エンチャントも継承します。 [レシピ構想書](./sgear_recipe_design.md)
@@ -86,6 +86,7 @@ Silent Gear 標準素材（Tier 0〜4）の上位、**エンドゲーム帯（Ti
 - **コア**: `embossment`（純粋トレイト移植 Core）
 - **Draconic Evolution**: `evolved`（4段階コア：Tier に応じた **DE モジュールグリッド GUI** と OP/FE ストレージを解放）
 - **Mekanism**: `mekanic`（MekaSuit の部位別 Catalyst を同じ部位の SGear 防具に後付けする **Mekanic Core**。`MekaEdge` では固有トレイトとしても使用）、`radiation_shielding`（防具用 Core / または Lining 枠）
+- **ProjectE**: `abyssal`（頭）, `infernal`（胸）, `gravity`（脚）, `hurricane`（靴）。各 Gem Core を対応する通常防具に後付けし、Mekanic Core と併用する。
 - **Apotheosis**: `overload`（競合エンチャント解禁 Core）, `override`（最大Lv上限突破 Core）
 - **Ars Nouveau**: `reactive`, `alterative`（防具スレッド統合 Core）
 - **Psi**: `psionizing_radiation`, `socket`, `sensor`
@@ -94,8 +95,7 @@ Silent Gear 標準素材（Tier 0〜4）の上位、**エンドゲーム帯（Ti
 - **Re:Avaritia**: `celestial`（ブーツ用 Core）, `endestshot`（弓用 Core）
 - **SlashBlade**: `konpaku`, `koshirae`, `hidden_proud`（抜刀剣専用 Core / 継承要素）
 
-### C. 専用再構築 Gear でのみ使う固有トレイト（6種）
-- **ProjectE**: `abyssal`（頭）, `infernal`（胸）, `gravity`（脚）, `hurricane`（靴）（`Singular Gem Armor` 各部位固有＋単品 Core として他防具へ移植可能にする拡張余地あり）
+### C. 専用再構築 Gear でのみ使う固有トレイト
 - **Iron's Spells**: `overcasting`（`Revival Spellbook` 固有）
 - **Curios**: `incomparable`（`Resonance Gauntlet` 固有）
 
@@ -128,7 +128,7 @@ Silent Gear 標準素材（Tier 0〜4）の上位、**エンドゲーム帯（Ti
 | 9 | **Iron's Spells 'n Spellbooks** | `Revival Spellbook` Blueprint, `Overcasting`（魔法火力への近接ステ＆トレイト統合）。 |
 | 10 | **Curios API** | `Resonance Gauntlet` Blueprint, `Exhausted Glove`, `Incomparable`。SGear 標準 Curios 装備と同じ導線で運用。 |
 | 11 | **Create** | `Cardboard` Core（Create v6 段ボールステルス）。 |
-| 12 | **ProjectE** | `Singular Gem Armor`（4部位）, 4種 Gem 能力（`abyssal/infernal/gravity/hurricane`）。 |
+| 12 | **ProjectE** | 通常の SGear 防具に装着する 4 種 Gem Core（`abyssal/infernal/gravity/hurricane`）。Mekanic Core と併用可能。 |
 | 13 | **Psi** | `Psionizing Radiation` Core, `Socket`, `Sensor`。任意 SGear 装備の CAD 化・自動詠唱防具化。 |
 | 14 | **CC: Tweaked** | `Modem` Core, Lua プロパティ連携（各 Core/Trait の制御・状態取得）。 |
 | 15 | **JEI** | 再構築・鋳造（PMW 導入時）・液体変換器のレシピ表示。 |

@@ -54,6 +54,8 @@ public final class SGEXCoreDefinitions {
         add(map, "override_core", "override", 1, 1, false, false, false, SGEXCoreDefinitions::isGear);
         add(map, "reactive_core", "reactive", 1, 1, true, true, false, SGEXCoreDefinitions::isGear);
         add(map, "alterative_core", "alterative", 1, 3, true, true, false, SGEXCoreDefinitions::isArmor);
+        add(map, ArcaneArmorCore.ITEM_PATH, ArcaneArmorCore.FAMILY_PATH, 1, 1, true, true, false,
+                SGEXCoreDefinitions::isArmor);
         add(map, "psionizing_radiation_core", "psionizing_radiation", 1, 1, true, true, false,
                 SGEXCoreDefinitions::isGear);
         addForeign(map, ResourceLocation.fromNamespaceAndPath("psi", "cad_socket_basic"),
@@ -79,6 +81,8 @@ public final class SGEXCoreDefinitions {
         add(map, "infernal_core", "infernal", 1, 1, true, true, false, SGEXCoreDefinitions::isChestplate);
         add(map, "gravity_core", "gravity", 1, 1, true, true, false, SGEXCoreDefinitions::isLeggings);
         add(map, "hurricane_core", "hurricane", 1, 1, true, true, false, SGEXCoreDefinitions::isBoots);
+        add(map, "dark_cluster_core", "cluster", 1, 2, true, true, false, SGEXCoreDefinitions::isHarvestToolOrWeapon);
+        add(map, "red_cluster_core", "cluster", 2, 2, true, true, false, SGEXCoreDefinitions::isHarvestToolOrWeapon);
         add(map, "fantasy_ending_damage_core", "fantasy_ending_damage", 1, 5, true, true, false,
                 SGEXCoreDefinitions::isNonArmorGear);
         add(map, "fade_power_core", "fade_power", 1, 5, true, true, false, SGEXCoreDefinitions::isNonArmorGear);

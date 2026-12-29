@@ -6,6 +6,7 @@ import dan200.computercraft.api.peripheral.IComputerAccess;
 import dan200.computercraft.api.peripheral.IPeripheral;
 import dan200.computercraft.api.pocket.IPocketAccess;
 import hmjn023.sgex.data.CoreAttachment;
+import hmjn023.sgex.module.compat.irons.IronsSpellbookModule;
 import hmjn023.sgex.util.CoreHelper;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -161,6 +162,31 @@ public final class ModemCorePeripheral implements IPeripheral {
     @LuaFunction(mainThread = true)
     public boolean setFeatureEnabled(String feature, boolean enabled) throws LuaException {
         return CCTweakedModule.setFeatureEnabled(requirePlayer(), feature, enabled);
+    }
+
+    @LuaFunction(mainThread = true)
+    public List<String> getAllSpells() throws LuaException {
+        return IronsSpellbookModule.getAllSpells(requirePlayer());
+    }
+
+    @LuaFunction(mainThread = true)
+    public float getIronsMana() throws LuaException {
+        return IronsSpellbookModule.getIronsMana(requirePlayer());
+    }
+
+    @LuaFunction(mainThread = true)
+    public String getIronsSpellName(int page) throws LuaException {
+        return IronsSpellbookModule.getIronsSpellName(requirePlayer(), page);
+    }
+
+    @LuaFunction(mainThread = true)
+    public float getIronsSpellCooldown(int page) throws LuaException {
+        return IronsSpellbookModule.getIronsSpellCooldown(requirePlayer(), page);
+    }
+
+    @LuaFunction(mainThread = true)
+    public boolean castIronsSpell(int page) throws LuaException {
+        return IronsSpellbookModule.castIronsSpell(requirePlayer(), page);
     }
 
     private Player requirePlayer() throws LuaException {

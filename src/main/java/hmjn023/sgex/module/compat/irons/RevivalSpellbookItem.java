@@ -22,7 +22,7 @@ public final class RevivalSpellbookItem extends Item implements GearItem {
 
     @Override
     public GearType getGearType() {
-        return GearTypes.WEAPON.get();
+        return GearTypes.SWORD.get();
     }
 
     public static int maxSpellSlots() {

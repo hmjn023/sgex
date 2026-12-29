@@ -1,0 +1,21 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "sgex:seared_rf_furnace",
+      "required": false
+    },
+    {
+      "id": "sgex:scorched_rf_furnace",
+      "required": false
+    },
+    {
+      "id": "sgex:creative_seared_rf_furnace",
+      "required": false
+    },
+    {
+      "id": "sgex:creative_scorched_rf_furnace",
+      "required": false
+    }
+  ]
+}

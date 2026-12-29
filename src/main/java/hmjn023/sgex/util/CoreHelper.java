@@ -1,10 +1,12 @@
 package hmjn023.sgex.util;
 
 import hmjn023.sgex.core.CoreDefinition;
+import hmjn023.sgex.core.ArcaneArmorCore;
 import hmjn023.sgex.core.SGEXCoreDefinitions;
 import hmjn023.sgex.data.CoreAttachment;
 import hmjn023.sgex.data.CoreInstallMode;
 import hmjn023.sgex.data.InstalledCores;
+import hmjn023.sgex.module.compat.arsnouveau.ArsNouveauModule;
 import hmjn023.sgex.registry.SGEXDataComponents;
 import net.minecraft.core.component.DataComponentPatch;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -12,6 +14,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.neoforged.fml.ModList;
 import net.silentchaos512.gear.api.item.GearItem;
 import net.silentchaos512.gear.setup.gear.GearTypes;
 
@@ -56,7 +59,11 @@ public final class CoreHelper {
             return Optional.empty();
         }
         CoreDefinition definition = SGEXCoreDefinitions.get(attachment.coreId()).orElse(null);
-        if (definition == null || !definition.accepts(gearStack)) {
+        if (definition == null || !definition.accepts(gearStack)
+                || (attachment.familyId().equals(ArcaneArmorCore.FAMILY) && !ArcaneArmorCore.accepts(gearStack, attachment))) {
+            return Optional.empty();
+        }
+        if (ArsNouveauModule.isAlterative(attachment.familyId()) && !ArcaneArmorCore.findArsArmor(gearStack).isEmpty()) {
             return Optional.empty();
         }
 
@@ -96,10 +103,22 @@ public final class CoreHelper {
         ItemStack result = gearStack.copy();
         result.setCount(1);
         result.set(SGEXDataComponents.CORES.get(), updated.orElseThrow());
+        if (attachment.familyId().equals(ArcaneArmorCore.FAMILY)) {
+            ItemStack source = ArcaneArmorCore.findArsArmor(result);
+            if (!source.isEmpty()) {
+                if (ArsNouveauModule.hasAlterative(gearStack)) return Optional.empty();
+                ArsNouveauModule.copyArmorThreads(source, result);
+            }
+        }
         return Optional.of(result);
     }
 
     public static Optional<ItemStack> installCore(ItemStack gearStack, ItemStack coreStack, CoreInstallMode mode) {
+        if (ModList.get().isLoaded("mekanism")
+                && coreStack.getItem() instanceof hmjn023.sgex.module.compat.mekanism.MekanicCoreItem
+                && !hmjn023.sgex.module.compat.mekanism.MekanicCoreItem.canMergePayload(coreStack, gearStack)) {
+            return Optional.empty();
+        }
         return attachmentFor(coreStack).flatMap(attachment -> installCore(gearStack, attachment, mode));
     }
 
@@ -126,6 +145,7 @@ public final class CoreHelper {
 
         ItemStack updatedGear = gearStack.copy();
         InstalledCores remaining = installed.withoutFamily(removed.familyId()).orElse(InstalledCores.EMPTY);
+        releaseOptionalPayload(updatedGear, restored, removed);
         writeCores(updatedGear, remaining);
         return Optional.of(new CoreRemoval(updatedGear, restored));
     }
@@ -145,9 +165,14 @@ public final class CoreHelper {
             return Optional.empty();
         }
 
+        ItemStack restored = restoreCore(removed.orElseThrow()).orElseThrow();
+        releaseOptionalPayload(gearStack, restored, removed.orElseThrow());
+        CoreAttachment old = removed.orElseThrow();
+        CoreAttachment recovered = new CoreAttachment(old.coreId(), old.familyId(), old.level(), old.removable(),
+                old.recoverable(), old.allowOverwrite(), restored.getComponentsPatch());
         InstalledCores remaining = installed.withoutFamily(familyId).orElse(InstalledCores.EMPTY);
         writeCores(gearStack, remaining);
-        return removed;
+        return Optional.of(recovered);
     }
 
     public static Optional<SalvagerRecovery> prepareCoresForSalvager(ItemStack gearStack) {
@@ -161,6 +186,7 @@ public final class CoreHelper {
         }
         List<ItemStack> recovered = new ArrayList<>();
         List<CoreAttachment> remaining = new ArrayList<>();
+        ItemStack sanitizedGear = gearStack.copy();
         for (CoreAttachment core : installed.entries()) {
             if (!core.recoverable()) {
                 remaining.add(core);
@@ -170,9 +196,11 @@ public final class CoreHelper {
             if (restored.isEmpty()) {
                 return Optional.empty();
             }
-            recovered.add(restored.orElseThrow());
+            ItemStack recoveredCore = restored.orElseThrow();
+            releaseOptionalPayload(sanitizedGear, recoveredCore, core);
+            recovered.add(recoveredCore);
         }
-        return Optional.of(new SalvagerRecovery(List.copyOf(recovered), new InstalledCores(remaining)));
+        return Optional.of(new SalvagerRecovery(List.copyOf(recovered), new InstalledCores(remaining), sanitizedGear));
     }
 
     /** Removes recoverable entries only when every recovery stack can be reconstructed. */
@@ -180,6 +208,12 @@ public final class CoreHelper {
         Optional<SalvagerRecovery> plan = prepareCoresForSalvager(gearStack);
         if (plan.isEmpty()) {
             return Optional.empty();
+        }
+        int recoveredIndex = 0;
+        for (CoreAttachment core : getInstalledCores(gearStack).entries()) {
+            if (core.recoverable()) {
+                releaseOptionalPayload(gearStack, plan.orElseThrow().recoveredCores().get(recoveredIndex++), core);
+            }
         }
         writeCores(gearStack, plan.orElseThrow().remainingCores());
         return Optional.of(plan.orElseThrow().recoveredCores());
@@ -198,6 +232,16 @@ public final class CoreHelper {
         return Optional.of(restored);
     }
 
+    private static void releaseOptionalPayload(ItemStack gear, ItemStack recovered, CoreAttachment core) {
+        if (core.familyId().equals(ArcaneArmorCore.FAMILY)) {
+            ArsNouveauModule.recoverArmorThreads(gear, recovered);
+        }
+        if (core.familyId().equals(ResourceLocation.fromNamespaceAndPath("sgex", "mekanic"))
+                && ModList.get().isLoaded("mekanism")) {
+            hmjn023.sgex.module.compat.mekanism.MekanicCoreItem.releasePayload(gear, recovered);
+        }
+    }
+
     private static void writeCores(ItemStack gearStack, InstalledCores cores) {
         if (!cores.isValid()) {
             return;
@@ -212,6 +256,7 @@ public final class CoreHelper {
     public record CoreRemoval(ItemStack updatedGear, ItemStack removedCore) {
     }
 
-    public record SalvagerRecovery(List<ItemStack> recoveredCores, InstalledCores remainingCores) {
+    public record SalvagerRecovery(List<ItemStack> recoveredCores, InstalledCores remainingCores,
+                                   ItemStack sanitizedGear) {
     }
 }

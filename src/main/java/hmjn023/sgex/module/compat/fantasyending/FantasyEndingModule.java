@@ -124,6 +124,7 @@ public final class FantasyEndingModule implements SGEXModule {
     }
 
     public static int countRunicShieldPieces(LivingEntity entity) {
+        if (hasReconstructedEndingSet(entity)) return ARMOR_SLOTS.length;
         int count = 0;
         for (EquipmentSlot slot : ARMOR_SLOTS) {
             if (hasRunicShield(entity.getItemBySlot(slot))) {
@@ -134,6 +135,7 @@ public final class FantasyEndingModule implements SGEXModule {
     }
 
     public static int countLastStandPieces(LivingEntity entity) {
+        if (hasReconstructedEndingSet(entity)) return ARMOR_SLOTS.length;
         int count = 0;
         for (EquipmentSlot slot : ARMOR_SLOTS) {
             if (hasLastStand(entity.getItemBySlot(slot))) {
@@ -144,6 +146,7 @@ public final class FantasyEndingModule implements SGEXModule {
     }
 
     public static int countArmorTraitPieces(LivingEntity entity, String traitPath) {
+        if (traitPath.equals("fantasy_ending_armor") && hasReconstructedEndingSet(entity)) return ARMOR_SLOTS.length;
         int count = 0;
         for (EquipmentSlot slot : ARMOR_SLOTS) {
             ItemStack stack = entity.getItemBySlot(slot);
@@ -152,6 +155,10 @@ public final class FantasyEndingModule implements SGEXModule {
             }
         }
         return count;
+    }
+
+    private static boolean hasReconstructedEndingSet(LivingEntity entity) {
+        return ModList.get().isLoaded(MOD_ID) && FantasyEndingApiBridge.hasReconstructedEndingSet(entity, ARMOR_SLOTS);
     }
 
     public static RunicShieldProfile runicShieldProfile(int pieces, double maxResistance) {

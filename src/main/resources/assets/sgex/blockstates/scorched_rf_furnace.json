@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "attached=false": {
+      "model": "sgex:block/scorched_rf_furnace_inactive"
+    },
+    "attached=true": {
+      "model": "sgex:block/scorched_rf_furnace_active"
+    }
+  }
+}

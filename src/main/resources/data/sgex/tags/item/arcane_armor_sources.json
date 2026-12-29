@@ -1,0 +1,180 @@
+{
+  "values": [
+    {
+      "id": "#irons_spellbooks:armors/helmets",
+      "required": false
+    },
+    {
+      "id": "#irons_spellbooks:armors/chestplates",
+      "required": false
+    },
+    {
+      "id": "#irons_spellbooks:armors/leggings",
+      "required": false
+    },
+    {
+      "id": "#irons_spellbooks:armors/boots",
+      "required": false
+    },
+    {
+      "id": "#fantasy_ending:armors/helmets",
+      "required": false
+    },
+    {
+      "id": "#fantasy_ending:armors/chestplates",
+      "required": false
+    },
+    {
+      "id": "#fantasy_ending:armors/leggings",
+      "required": false
+    },
+    {
+      "id": "#fantasy_ending:armors/boots",
+      "required": false
+    },
+    {
+      "id": "allthewizardgear:allthemodium_mage_helmet",
+      "required": false
+    },
+    {
+      "id": "allthewizardgear:allthemodium_mage_chestplate",
+      "required": false
+    },
+    {
+      "id": "allthewizardgear:allthemodium_mage_leggings",
+      "required": false
+    },
+    {
+      "id": "allthewizardgear:allthemodium_mage_boots",
+      "required": false
+    },
+    {
+      "id": "allthewizardgear:vibranium_mage_helmet",
+      "required": false
+    },
+    {
+      "id": "allthewizardgear:vibranium_mage_chestplate",
+      "required": false
+    },
+    {
+      "id": "allthewizardgear:vibranium_mage_leggings",
+      "required": false
+    },
+    {
+      "id": "allthewizardgear:vibranium_mage_boots",
+      "required": false
+    },
+    {
+      "id": "allthewizardgear:unobtainium_mage_helmet",
+      "required": false
+    },
+    {
+      "id": "allthewizardgear:unobtainium_mage_chestplate",
+      "required": false
+    },
+    {
+      "id": "allthewizardgear:unobtainium_mage_leggings",
+      "required": false
+    },
+    {
+      "id": "allthewizardgear:unobtainium_mage_boots",
+      "required": false
+    },
+    {
+      "id": "ars_nouveau:sorcerer_hood",
+      "required": false
+    },
+    {
+      "id": "ars_nouveau:sorcerer_robes",
+      "required": false
+    },
+    {
+      "id": "ars_nouveau:sorcerer_leggings",
+      "required": false
+    },
+    {
+      "id": "ars_nouveau:sorcerer_boots",
+      "required": false
+    },
+    {
+      "id": "ars_nouveau:arcanist_hood",
+      "required": false
+    },
+    {
+      "id": "ars_nouveau:arcanist_robes",
+      "required": false
+    },
+    {
+      "id": "ars_nouveau:arcanist_leggings",
+      "required": false
+    },
+    {
+      "id": "ars_nouveau:arcanist_boots",
+      "required": false
+    },
+    {
+      "id": "ars_nouveau:battlemage_hood",
+      "required": false
+    },
+    {
+      "id": "ars_nouveau:battlemage_robes",
+      "required": false
+    },
+    {
+      "id": "ars_nouveau:battlemage_leggings",
+      "required": false
+    },
+    {
+      "id": "ars_nouveau:battlemage_boots",
+      "required": false
+    },
+    {
+      "id": "allthearcanistgear:allthemodium_hat",
+      "required": false
+    },
+    {
+      "id": "allthearcanistgear:allthemodium_robes",
+      "required": false
+    },
+    {
+      "id": "allthearcanistgear:allthemodium_leggings",
+      "required": false
+    },
+    {
+      "id": "allthearcanistgear:allthemodium_boots",
+      "required": false
+    },
+    {
+      "id": "allthearcanistgear:vibranium_hat",
+      "required": false
+    },
+    {
+      "id": "allthearcanistgear:vibranium_robes",
+      "required": false
+    },
+    {
+      "id": "allthearcanistgear:vibranium_leggings",
+      "required": false
+    },
+    {
+      "id": "allthearcanistgear:vibranium_boots",
+      "required": false
+    },
+    {
+      "id": "allthearcanistgear:unobtainium_hat",
+      "required": false
+    },
+    {
+      "id": "allthearcanistgear:unobtainium_robes",
+      "required": false
+    },
+    {
+      "id": "allthearcanistgear:unobtainium_leggings",
+      "required": false
+    },
+    {
+      "id": "allthearcanistgear:unobtainium_boots",
+      "required": false
+    }
+  ]
+}

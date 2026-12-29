@@ -6,10 +6,6 @@
       "required": false
     },
     {
-      "id": "sgex:singular_gem_blueprint",
-      "required": false
-    },
-    {
       "id": "sgex:reforged_slashblade_blueprint",
       "required": false
     },

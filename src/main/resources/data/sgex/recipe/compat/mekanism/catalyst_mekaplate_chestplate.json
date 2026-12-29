@@ -1,7 +1,22 @@
 {
-  "type": "minecraft:crafting_shapeless",
-  "category": "misc",
-  "ingredients": [{"item": "sgex:reconstruction_core"}, {"item": "sgex:mekaplate_chestplate"}, {"item": "mekanism:energy_tablet"}],
-  "result": {"id": "sgex:catalyst_mekaplate_chestplate"},
-  "neoforge:conditions": [{"type": "neoforge:mod_loaded", "modid": "mekanism"}]
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "mekanism"
+    }
+  ],
+  "type": "sgex:catalyst_smithing",
+  "template": {
+    "item": "sgex:reconstruction_template"
+  },
+  "base": {
+    "item": "mekanism:mekasuit_bodyarmor"
+  },
+  "addition": {
+    "item": "sgex:reconstruction_core"
+  },
+  "result": {
+    "id": "sgex:catalyst_mekaplate_chestplate",
+    "count": 1
+  }
 }

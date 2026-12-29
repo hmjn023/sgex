@@ -121,6 +121,15 @@ public final class CCTweakedModule implements SGEXModule {
         return true;
     }
 
+    /** A missing modem or an unset toggle leaves the feature enabled. */
+    public static boolean isFeatureEnabled(Player player, String feature) {
+        if (!modemEnabled(player)) {
+            return true;
+        }
+        ItemStack chest = player.getItemBySlot(EquipmentSlot.CHEST);
+        return CompatReflection.getCustomBoolean(chest, "cctweaked", "feature_" + feature, true);
+    }
+
     public static boolean modemEnabled(Player player) {
         ItemStack chest = player.getItemBySlot(EquipmentSlot.CHEST);
         return CoreHelper.hasCore(chest, MODEM_FAMILY);
@@ -129,25 +138,25 @@ public final class CCTweakedModule implements SGEXModule {
     private static void onPlayerAttack(AttackEntityEvent event) {
         Player player = event.getEntity();
         if (!player.level().isClientSide() && modemEnabled(player)) {
-            queueEventToPocketComputers(player, "player_attack", event.getTarget().getName().getString());
+            queueEventToPocketComputers(player, "player_attack", event.getTarget());
         }
     }
 
     private static void onPlayerHurt(LivingDamageEvent.Post event) {
         if (event.getEntity() instanceof Player player && !player.level().isClientSide() && modemEnabled(player)) {
-            queueEventToPocketComputers(player, "player_hurt", event.getSource().getMsgId());
+            queueEventToPocketComputers(player, "player_hurt", event.getSource().getEntity());
         }
     }
 
     private static void onPlayerJump(LivingEvent.LivingJumpEvent event) {
         if (event.getEntity() instanceof Player player && !player.level().isClientSide() && modemEnabled(player)) {
-            queueEventToPocketComputers(player, "player_jump", "");
+            queueEventToPocketComputers(player, "player_jump");
         }
     }
 
     private static void onPlayerDeath(LivingDeathEvent event) {
         if (event.getEntity() instanceof Player player && !player.level().isClientSide() && modemEnabled(player)) {
-            queueEventToPocketComputers(player, "player_death", event.getSource().getMsgId());
+            queueEventToPocketComputers(player, "player_death");
         }
     }
 
@@ -161,12 +170,12 @@ public final class CCTweakedModule implements SGEXModule {
 
     private static void onPlayerTick(PlayerTickEvent.Post event) {
         Player player = event.getEntity();
-        if (!player.level().isClientSide() && player.tickCount % 20 == 0 && modemEnabled(player)) {
-            queueEventToPocketComputers(player, "player_tick", "");
+        if (!player.level().isClientSide() && modemEnabled(player)) {
+            queueEventToPocketComputers(player, "player_tick");
         }
     }
 
-    private static void queueEventToPocketComputers(Player player, String eventName, String detail) {
+    private static void queueEventToPocketComputers(Player player, String eventName, Object... detail) {
         if (ModList.get().isLoaded("computercraft")) {
             CCTweakedApiBridge.dispatchEvent(player, eventName, detail);
         }

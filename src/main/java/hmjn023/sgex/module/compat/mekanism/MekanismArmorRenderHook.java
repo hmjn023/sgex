@@ -48,9 +48,6 @@ public final class MekanismArmorRenderHook {
         if (stack.isEmpty()) {
             return false;
         }
-        if (stack.getItem() instanceof MekaPlateArmorItem) {
-            return true;
-        }
         return CoreHelper.getInstalledCores(stack).entries().stream()
                 .anyMatch(core -> core.familyId().getPath().equals("mekanic"));
     }

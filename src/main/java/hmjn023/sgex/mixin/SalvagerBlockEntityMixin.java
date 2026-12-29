@@ -2,12 +2,15 @@ package hmjn023.sgex.mixin;
 
 import hmjn023.sgex.SGEX;
 import hmjn023.sgex.data.InstalledCores;
+import hmjn023.sgex.registry.SGEXDataComponents;
+import hmjn023.sgex.recipe.ReconstructionPayload;
 import hmjn023.sgex.util.CoreHelper;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.CustomData;
+import net.minecraft.world.item.component.ItemContainerContents;
 import net.silentchaos512.gear.block.SgContainerBlockEntity;
 import net.silentchaos512.gear.block.salvager.SalvagerBlockEntity;
 import net.silentchaos512.gear.crafting.recipe.salvage.SalvagingRecipe;
@@ -47,8 +50,19 @@ public abstract class SalvagerBlockEntityMixin extends SgContainerBlockEntity {
             return;
         }
 
+        // Plan core recovery before collecting a separately retained reconstruction
+        // catalyst, so Mekanic state is owned by exactly one of the returned items.
+        ItemStack sanitizedGear = gearStack;
+        if (!installed.entries().isEmpty()) {
+            var preview = CoreHelper.prepareCoresForSalvager(gearStack);
+            if (preview.isEmpty()) {
+                callback.setReturnValue(List.of(oneItem(gearStack)));
+                return;
+            }
+            sanitizedGear = preview.orElseThrow().sanitizedGear();
+        }
         List<ItemStack> results = new ArrayList<>(callback.getReturnValue());
-        boolean hasCatalysts = sgex$preserveCatalystParts(gearStack, results);
+        boolean hasCatalysts = sgex$preserveCatalystParts(sanitizedGear, results);
 
         if (installed.entries().isEmpty()) {
             if (hasCatalysts) {
@@ -90,6 +104,21 @@ public abstract class SalvagerBlockEntityMixin extends SgContainerBlockEntity {
         }
 
         boolean modified = false;
+        ItemStack retainedCatalyst = gearStack.getOrDefault(SGEXDataComponents.RECONSTRUCTION_CATALYST.get(),
+                ItemContainerContents.EMPTY).copyOne();
+        if (!retainedCatalyst.isEmpty()) {
+            retainedCatalyst = ReconstructionPayload.recoverCatalyst(gearStack, retainedCatalyst);
+            boolean replaced = false;
+            for (int i = 0; i < results.size(); i++) {
+                if (ItemStack.isSameItem(results.get(i), retainedCatalyst)) {
+                    results.set(i, retainedCatalyst);
+                    replaced = true;
+                    break;
+                }
+            }
+            if (!replaced) results.add(retainedCatalyst);
+            modified = true;
+        }
         CustomData gearCustomData = gearStack.get(DataComponents.CUSTOM_DATA);
 
         for (PartInstance part : GearData.getConstruction(gearStack).parts()) {

@@ -73,6 +73,8 @@ neoForge {
 }
 
 dependencies {
+    // The newer CC and Ars versions are needed when testing Create 6.0.10 and Botania Revived together.
+    def useModernCompatRuntime = project.hasProperty('withModernCompatRuntime')
     implementation "curse.maven:silent-gear-297039:${silentgear_file_id}"
     implementation "curse.maven:silent-lib-242998:${silentlib_file_id}"
     compileOnly "net.fabricmc:sponge-mixin:0.16.4+mixin.0.8.7"
@@ -99,6 +101,7 @@ dependencies {
     compileOnly "curse.maven:apothic-enchanting-1063926:9095862"
     compileOnly "curse.maven:placebo-283644:9153039"
     compileOnly "curse.maven:mekanism-weapons-929829:8951656"
+    compileOnly "curse.maven:timeless-and-classics-zero-1028108:9623169"
 
     def localFantasyEndingJars = fileTree(dir: '../fantasy_ending/build/libs', include: ['fantasy_ending-*.jar'])
     if (!localFantasyEndingJars.isEmpty()) {
@@ -113,7 +116,9 @@ dependencies {
         runtimeOnly "top.theillusivec4.curios:curios-neoforge:9.6.0+1.21.1"
         runtimeOnly "mezz.jei:jei-1.21.1-neoforge:19.57.0.448"
         runtimeOnly "curse.maven:projecte-226410:6611984"
-        runtimeOnly "cc.tweaked:cc-tweaked-1.21.1-forge:1.113.1"
+        if (!useModernCompatRuntime) {
+            runtimeOnly "cc.tweaked:cc-tweaked-1.21.1-forge:1.113.1"
+        }
         runtimeOnly "curse.maven:slashblade-resharped-1022428:9862512"
         runtimeOnly "curse.maven:placebo-283644:9153039"
         runtimeOnly "curse.maven:apothic-attributes-898963:8502288"
@@ -128,9 +133,106 @@ dependencies {
         runtimeOnly "curse.maven:irons-spells-n-spellbooks-855414:7605616"
         runtimeOnly "curse.maven:playeranimator-658587:6024462"
     }
+
+    if (project.hasProperty('withTaczRuntime')) {
+        runtimeOnly "curse.maven:timeless-and-classics-zero-1028108:9623169"
+    }
+
+    // Individual integration test profiles also work without the larger compat profile.
+    if (project.hasProperty('withPsiRuntime')) {
+        runtimeOnly "curse.maven:psi-241665:8786571"
+        // Prefer the local server's identical Patchouli JAR when offline.
+        def patchouliJar = file('../mc-setup/my-server/mods/Patchouli-1.21.1-93-NEOFORGE.jar')
+        if (patchouliJar.isFile()) {
+            runtimeOnly files(patchouliJar)
+        } else {
+            runtimeOnly "curse.maven:patchouli-306770:7730942"
+        }
+    }
+
+    if (project.hasProperty('withArsRuntime')) {
+        if (!useModernCompatRuntime) {
+            runtimeOnly "curse.maven:ars-nouveau-401955:6379806"
+        }
+        runtimeOnly "top.theillusivec4.curios:curios-neoforge:9.6.0+1.21.1"
+        runtimeOnly "curse.maven:geckolib-388172:7415496"
+    }
+
+    if (useModernCompatRuntime) {
+        def modernCc = file('../mc-setup/my-server/mods/cc-tweaked-1.21.1-forge-1.120.2.jar')
+        def modernArs = file('../mc-setup/my-server/mods/ars_nouveau-1.21.1-5.13.1.jar')
+        if (!modernCc.isFile() || !modernArs.isFile()) {
+            throw new GradleException("Modern compat test requires ${modernCc} and ${modernArs}")
+        }
+        runtimeOnly files(modernCc, modernArs)
+        runtimeOnly "top.theillusivec4.curios:curios-neoforge:9.6.0+1.21.1"
+        runtimeOnly "curse.maven:geckolib-388172:7415496"
+    }
+
+    if (project.hasProperty('withCreateRuntime')) {
+        // Create 6.0.10 embeds Ponder, Flywheel, and Registrate via Jar-in-Jar.
+        def createJar = file('../mc-setup/my-server/mods/create-1.21.1-6.0.10.jar')
+        if (createJar.isFile()) {
+            runtimeOnly files(createJar)
+        } else {
+            runtimeOnly "curse.maven:create-328085:7963363"
+        }
+    }
+
+    if (project.hasProperty('withBotaniaRuntime')) {
+        runtimeOnly "curse.maven:botania-revived-1725641:9144042"
+        // Match the Psi profile's Patchouli dependency when the profiles are combined.
+        def patchouliJar = file('../mc-setup/my-server/mods/Patchouli-1.21.1-93-NEOFORGE.jar')
+        if (patchouliJar.isFile()) {
+            runtimeOnly files(patchouliJar)
+        } else {
+            runtimeOnly "curse.maven:patchouli-306770:7730942"
+        }
+    }
+
+    if (project.hasProperty('withAvaritiaRuntime')) {
+        // The artifact can exist in the shared cache without cached Maven metadata.
+        def avaritiaJars = fileTree(
+                dir: new File(gradle.gradleUserHomeDir, 'caches/modules-2/files-2.1/curse.maven/re-avaritia-623969/9567627'),
+                include: ['*/*.jar']
+        )
+        if (!avaritiaJars.isEmpty()) {
+            runtimeOnly avaritiaJars
+        } else {
+            runtimeOnly "curse.maven:re-avaritia-623969:9567627"
+        }
+    }
+
+    if (project.hasProperty('withIronsRuntime')) {
+        // Keep the version used by compileOnly; later runtime profiles can resolve a newer version.
+        runtimeOnly "curse.maven:irons-spells-n-spellbooks-855414:7271541"
+        runtimeOnly "top.theillusivec4.curios:curios-neoforge:9.6.0+1.21.1"
+        runtimeOnly "curse.maven:geckolib-388172:7415496"
+        runtimeOnly "curse.maven:playeranimator-658587:6024462"
+    }
+
+    if (project.hasProperty('withMekaWeaponsRuntime')) {
+        runtimeOnly "mekanism:Mekanism:1.21.1-10.7.19.85"
+        runtimeOnly "curse.maven:mekanism-weapons-929829:8951656"
+    }
+
+    if (project.hasProperty('withPmwRuntime')) {
+        def pmwJar = file('../mc-setup/my-server/mods/productivemetalworks-1.21.1-1.15.1.jar')
+        if (!pmwJar.isFile()) {
+            throw new GradleException("Productive Metalworks test JAR not found: ${pmwJar}")
+        }
+        runtimeOnly files(pmwJar)
+    }
 }
 
 processResources {
+    into('META-INF') {
+        from('LICENSE', 'THIRD_PARTY_NOTICES.md')
+        from('LICENSES') {
+            into 'LICENSES'
+        }
+    }
+
     def replaceProperties = [
             mod_id: mod_id,
             mod_name: mod_name,

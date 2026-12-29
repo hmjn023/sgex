@@ -1,0 +1,11 @@
+{
+  "replace": false,
+  "values": [
+    "minecraft:furnace",
+    "minecraft:blast_furnace",
+    "minecraft:smoker",
+    {"id": "#tconstruct:fuel_tanks", "required": false},
+    {"id": "#c:fluid_tanks", "required": false},
+    {"id": "#productivemetalworks:foundry_tanks", "required": false}
+  ]
+}

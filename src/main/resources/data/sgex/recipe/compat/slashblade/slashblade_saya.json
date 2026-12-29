@@ -1,21 +1,12 @@
 {
-  "neoforge:conditions": [
-    {"type": "neoforge:mod_loaded", "modid": "slashblade"}
-  ],
-  "type": "minecraft:crafting_shaped",
+  "neoforge:conditions": [{"type": "neoforge:mod_loaded", "modid": "slashblade"}],
+  "type": "silentgear:compound_part",
   "category": "misc",
-  "pattern": [
-    "  L",
-    " W ",
-    "I  "
+  "ingredients": [
+    {"item": "sgex:reforged_slashblade_blueprint"},
+    {"type": "silentgear:blueprint", "gear_type": "silentgear:none", "part_type": "silentgear:rod"},
+    {"type": "silentgear:material", "gear_type": "silentgear:tool", "part_type": "silentgear:rod"},
+    {"type": "silentgear:material", "gear_type": "silentgear:tool", "part_type": "silentgear:rod"}
   ],
-  "key": {
-    "L": {"item": "minecraft:leather"},
-    "W": {"tag": "minecraft:planks"},
-    "I": {"item": "silentgear:crimson_steel_ingot"}
-  },
-  "result": {
-    "id": "sgex:slashblade_saya",
-    "count": 1
-  }
+  "result": {"id": "sgex:slashblade_saya", "count": 1}
 }

@@ -6,6 +6,6 @@
     "type": "productivemetalworks:item_casting",
     "cast": {"item": "tacz:modern_kinetic_gun"},
     "consume_cast": true,
-    "fluid": {"amount": 1000, "ingredient": "sgex:molten_reconstruction_core"},
+    "fluid": {"amount": 1000, "fluid": "sgex:molten_reconstruction_core"},
     "result": {"id": "sgex:catalyst_kinetic_gun", "count": 1}
 }

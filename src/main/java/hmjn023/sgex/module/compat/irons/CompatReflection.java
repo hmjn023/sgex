@@ -1,6 +1,8 @@
 package hmjn023.sgex.module.compat.irons;
 
 import hmjn023.sgex.core.CoreEffectHandlers;
+import hmjn023.sgex.trait.SGEXTraitEventHandlers;
+import hmjn023.sgex.trait.TraitAttackDamageContext;
 import hmjn023.sgex.util.CoreHelper;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -13,7 +15,6 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.CustomData;
 import net.silentchaos512.gear.api.traits.TraitActionContext;
 import net.silentchaos512.gear.gear.trait.Trait;
-import net.silentchaos512.gear.setup.SgRegistries;
 import net.silentchaos512.gear.setup.gear.GearProperties;
 import net.silentchaos512.gear.util.GearData;
 import net.silentchaos512.gear.util.TraitHelper;
@@ -164,27 +165,22 @@ public final class CompatReflection {
     }
 
     public static float applyGearAttackTraits(Player attacker, ItemStack gear, LivingEntity target, float damage) {
+        return applyGearAttackTraits(attacker, gear, target, damage, false);
+    }
+
+    private static float applyGearAttackTraits(Player attacker, ItemStack gear, LivingEntity target,
+                                                float damage, boolean critical) {
         if (attacker == null || target == null || !CoreHelper.isSilentGearItem(gear)) {
             return damage;
         }
-        float updated = TraitHelper.activateTraits(gear, damage, (trait, value) -> {
-            Trait resolved = trait.getTrait();
-            return resolved == null ? value : resolved.onAttackEntity(
-                    new TraitActionContext(attacker, trait, gear), target, value
-            );
-        });
-        var embossed = CoreEffectHandlers.embossedTrait(gear);
-        if (embossed.isPresent()) {
-            Trait embossedTrait = SgRegistries.TRAIT.get(embossed.orElseThrow().traitId());
-            if (embossedTrait != null) {
-                updated = embossedTrait.onAttackEntity(
-                        new TraitActionContext(attacker, embossedTrait, embossed.orElseThrow().level(), gear),
-                        target,
-                        updated
-                );
-            }
-        }
-        return updated;
+        float updated = TraitAttackDamageContext.withAttack(damage, true,
+                () -> TraitHelper.activateTraits(gear, damage, (trait, value) -> {
+                    Trait resolved = trait.getTrait();
+                    return resolved == null ? value : resolved.onAttackEntity(
+                            new TraitActionContext(attacker, trait, gear), target, value
+                    );
+                }));
+        return SGEXTraitEventHandlers.applyCompatDeflection(attacker, gear, target, updated, critical);
     }
 
     public static float applyGearAttack(
@@ -194,7 +190,8 @@ public final class CompatReflection {
             float baseDamage,
             boolean baseCrit
     ) {
-        float damage = isGearCrit(attacker, gear, baseCrit) ? baseDamage * 1.5F : baseDamage;
-        return applyGearAttackTraits(attacker, gear, target, damage);
+        boolean critical = isGearCrit(attacker, gear, baseCrit);
+        float damage = critical ? baseDamage * 1.5F : baseDamage;
+        return applyGearAttackTraits(attacker, gear, target, damage, critical);
     }
 }

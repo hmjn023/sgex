@@ -3,6 +3,8 @@ package hmjn023.sgex.client;
 import hmjn023.sgex.SGEX;
 import hmjn023.sgex.block.SGEXBlocks;
 import hmjn023.sgex.data.CoreAttachment;
+import hmjn023.sgex.data.CoreInstallMode;
+import hmjn023.sgex.util.CoreHelper;
 import hmjn023.sgex.data.InstalledCores;
 import hmjn023.sgex.registry.SGEXCreativeTabs;
 import hmjn023.sgex.registry.SGEXDataComponents;
@@ -37,6 +39,11 @@ import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
+import net.silentchaos512.gear.api.util.DataResource;
+import net.silentchaos512.gear.gear.material.MaterialInstance;
+import net.silentchaos512.gear.gear.part.PartInstance;
+import net.silentchaos512.gear.item.GearItemSet;
+import net.silentchaos512.gear.setup.GearItemSets;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -96,20 +103,28 @@ public final class SGEXVisualVerifier {
                 mc.setScreen(null);
                 stage = 3;
             } else if (stage == 3 && tickCounter == 78) {
+                LOGGER.info("SGEX shader readiness: cosmic={}, trace={}",
+                        SGEXShaders.isCosmicReady(), SGEXShaders.isTraceReady());
+                mc.player.setXRot(0);
+                mc.player.getInventory().selected = 0;
                 equipCelestialWingsScene(mc);
                 mc.options.setCameraType(CameraType.THIRD_PERSON_BACK);
                 stage = 4;
             } else if (stage == 4 && tickCounter == 100) {
+                LOGGER.info("SGEX visual check: celestial boots={}",
+                        SGEXShaders.hasCosmicVisual(mc.player.getItemBySlot(EquipmentSlot.FEET)));
                 takeShot(mc, "03_celestial_wings_back.png");
                 equipMekaSuitScene(mc);
                 mc.options.setCameraType(CameraType.THIRD_PERSON_FRONT);
                 stage = 5;
             } else if (stage == 5 && tickCounter == 125) {
                 takeShot(mc, "04_mekasuit_3d_and_hud.png");
-                equipDeTraceAndRebuiltScene(mc);
+                equipDeTraceAndRebuiltScene(mc, SGEXShaders.isCosmicReady() && SGEXShaders.isTraceReady());
                 mc.options.setCameraType(CameraType.THIRD_PERSON_FRONT);
                 stage = 6;
             } else if (stage == 6 && tickCounter == 150) {
+                LOGGER.info("SGEX visual check: trace chest tier={}",
+                        SGEXShaders.getTraceTier(mc.player.getItemBySlot(EquipmentSlot.CHEST)));
                 takeShot(mc, "05_de_trace_and_rebuilt_gears.png");
                 mc.options.setCameraType(CameraType.FIRST_PERSON);
                 openFluidTransmuter(mc);
@@ -153,6 +168,20 @@ public final class SGEXVisualVerifier {
         ResourceLocation id = ResourceLocation.fromNamespaceAndPath(SGEX.MODID, path);
         Item item = BuiltInRegistries.ITEM.getOptional(id).orElse(Items.BARRIER);
         return new ItemStack(item);
+    }
+
+    private static ItemStack visualArmor(GearItemSet<?> set, String... corePaths) {
+        MaterialInstance material = MaterialInstance.of(DataResource.material(
+                ResourceLocation.fromNamespaceAndPath("silentgear", "iron")));
+        PartInstance part = PartInstance.from(set.mainPart().create(material));
+        ItemStack armor = set.gearItem().construct(List.of(part));
+        for (String path : corePaths) {
+            ItemStack installed = sgexItem(path);
+            if (!installed.is(Items.BARRIER)) {
+                armor = CoreHelper.installCore(armor, installed, CoreInstallMode.PROGRESSION).orElse(armor);
+            }
+        }
+        return armor;
     }
 
     private static CoreAttachment core(String corePath, String familyPath, int level) {
@@ -199,7 +228,7 @@ public final class SGEXVisualVerifier {
             ItemStack helm = new ItemStack(Items.NETHERITE_HELMET);
             ItemStack chest = new ItemStack(Items.NETHERITE_CHESTPLATE);
             ItemStack legs = new ItemStack(Items.NETHERITE_LEGGINGS);
-            ItemStack boots = new ItemStack(Items.NETHERITE_BOOTS);
+            ItemStack boots = visualArmor(GearItemSets.BOOTS);
             if (infinityTrim.isPresent() && silencePattern.isPresent()) {
                 ArmorTrim trim = new ArmorTrim(infinityTrim.get(), silencePattern.get());
                 helm.set(DataComponents.TRIM, trim);
@@ -207,13 +236,13 @@ public final class SGEXVisualVerifier {
                 legs.set(DataComponents.TRIM, trim);
                 boots.set(DataComponents.TRIM, trim);
             }
-            chest.set(SGEXDataComponents.CORES.get(), new InstalledCores(List.of(celestial)));
+            boots.set(SGEXDataComponents.CORES.get(), new InstalledCores(List.of(celestial)));
 
             sp.setItemSlot(EquipmentSlot.HEAD, helm);
             sp.setItemSlot(EquipmentSlot.CHEST, chest);
             sp.setItemSlot(EquipmentSlot.LEGS, legs);
             sp.setItemSlot(EquipmentSlot.FEET, boots);
-            sp.inventoryMenu.broadcastChanges();
+            sp.inventoryMenu.broadcastFullState();
 
             ItemStack sword = new ItemStack(Items.NETHERITE_SWORD);
             sword.set(SGEXDataComponents.CORES.get(), new InstalledCores(List.of(celestial)));
@@ -223,7 +252,7 @@ public final class SGEXVisualVerifier {
             sp.getInventory().setItem(3, sgexItem("revival_spellbook"));
             sp.getInventory().setItem(4, sgexItem("meka_edge"));
             sp.getInventory().setItem(5, sgexItem("resonance_gauntlet"));
-            sp.getInventory().setItem(6, sgexItem("singular_gem_helmet"));
+            sp.getInventory().setItem(6, visualArmor(GearItemSets.HELMET, "mekanic_core", "abyssal_core"));
             sp.getInventory().setItem(7, sgexItem("mekanic_core"));
             sp.getInventory().setItem(8, sgexItem("eternity_core"));
 
@@ -245,16 +274,16 @@ public final class SGEXVisualVerifier {
             if (sp == null) {
                 return;
             }
-            sp.setItemSlot(EquipmentSlot.HEAD, sgexItem("mekaplate_helmet"));
-            sp.setItemSlot(EquipmentSlot.CHEST, sgexItem("mekaplate_chestplate"));
-            sp.setItemSlot(EquipmentSlot.LEGS, sgexItem("mekaplate_leggings"));
-            sp.setItemSlot(EquipmentSlot.FEET, sgexItem("mekaplate_boots"));
+            sp.setItemSlot(EquipmentSlot.HEAD, visualArmor(GearItemSets.HELMET, "mekanic_core", "abyssal_core"));
+            sp.setItemSlot(EquipmentSlot.CHEST, visualArmor(GearItemSets.CHESTPLATE, "mekanic_core", "infernal_core"));
+            sp.setItemSlot(EquipmentSlot.LEGS, visualArmor(GearItemSets.LEGGINGS, "mekanic_core", "gravity_core"));
+            sp.setItemSlot(EquipmentSlot.FEET, visualArmor(GearItemSets.BOOTS, "mekanic_core", "hurricane_core"));
             sp.getInventory().selected = 4; // meka_edge
-            sp.inventoryMenu.broadcastChanges();
+            sp.inventoryMenu.broadcastFullState();
         });
     }
 
-    private static void equipDeTraceAndRebuiltScene(Minecraft mc) {
+    private static void equipDeTraceAndRebuiltScene(Minecraft mc, boolean shaderItems) {
         MinecraftServer server = mc.getSingleplayerServer();
         if (server == null) {
             return;
@@ -264,18 +293,27 @@ public final class SGEXVisualVerifier {
             if (sp == null) {
                 return;
             }
-            CoreAttachment chaotic = core("chaotic_evolved_core", "evolved", 4);
-            ItemStack helm = sgexItem("singular_gem_helmet");
-            ItemStack chest = sgexItem("singular_gem_chestplate");
-            ItemStack legs = sgexItem("singular_gem_leggings");
-            ItemStack boots = sgexItem("singular_gem_boots");
-            chest.set(SGEXDataComponents.CORES.get(), new InstalledCores(List.of(chaotic)));
+            ItemStack helm = visualArmor(GearItemSets.HELMET, "mekanic_core", "abyssal_core");
+            ItemStack chest = visualArmor(GearItemSets.CHESTPLATE);
+            chest.set(SGEXDataComponents.CORES.get(),
+                    new InstalledCores(List.of(core("chaotic_evolved_core", "evolved", 4))));
+            if (shaderItems) {
+                String[] materials = {"infinity", "draconium", "wyvern", "draconic", "chaotic"};
+                for (int i = 0; i < materials.length; i++) {
+                    var id = ResourceLocation.fromNamespaceAndPath(SGEX.MODID, materials[i]);
+                    var material = MaterialInstance.of(DataResource.material(id));
+                    var part = PartInstance.from(GearItemSets.SWORD.mainPart().create(material));
+                    sp.getInventory().setItem(i + 4, GearItemSets.SWORD.gearItem().construct(List.of(part)));
+                }
+            }
+            ItemStack legs = visualArmor(GearItemSets.LEGGINGS, "mekanic_core", "gravity_core");
+            ItemStack boots = visualArmor(GearItemSets.BOOTS, "mekanic_core", "hurricane_core");
 
             sp.setItemSlot(EquipmentSlot.HEAD, helm);
             sp.setItemSlot(EquipmentSlot.CHEST, chest);
             sp.setItemSlot(EquipmentSlot.LEGS, legs);
             sp.setItemSlot(EquipmentSlot.FEET, boots);
-            sp.inventoryMenu.broadcastChanges();
+            sp.inventoryMenu.broadcastFullState();
             sp.getInventory().selected = 1; // reforged_slashblade
         });
     }

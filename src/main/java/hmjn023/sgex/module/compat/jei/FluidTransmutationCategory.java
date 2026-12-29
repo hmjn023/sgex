@@ -99,7 +99,7 @@ public final class FluidTransmutationCategory implements IRecipeCategory<JEIModu
     ) {
         arrow.draw(graphics, 57, 18);
         Font font = Minecraft.getInstance().font;
-        Component energyText = Component.literal(recipe.energyCost() + " FE");
+        Component energyText = Component.translatable("jei.sgex.fluid_transmuter.energy_or_fuel", recipe.energyCost());
         int textX = (WIDTH - font.width(energyText)) / 2;
         graphics.drawString(font, energyText, textX, 45, 0x404040, false);
     }

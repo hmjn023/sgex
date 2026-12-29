@@ -2,6 +2,7 @@ package hmjn023.sgex.module.compat.jei;
 
 import hmjn023.sgex.SGEX;
 import hmjn023.sgex.config.SGEXConfig;
+import hmjn023.sgex.block.transmuter.FluidTransmutationResolver;
 import hmjn023.sgex.module.SGEXModule;
 import hmjn023.sgex.module.SGEXModuleRegistry;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -14,6 +15,7 @@ import net.neoforged.fml.ModList;
 
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
@@ -49,6 +51,9 @@ public final class JEIModule implements SGEXModule {
         List<? extends String> includePrefixes = SGEXConfig.FLUID_TRANSMUTER_PATTERNS.get();
         List<? extends String> excludePrefixes = SGEXConfig.FLUID_TRANSMUTER_EXCLUDE_PATTERNS.get();
         List<FluidTransmutationRecipe> recipes = new ArrayList<>();
+        // Each source fluid has one actual target: the resolver picks the first
+        // matching tag in sorted order, rather than one result for every tag.
+        Set<Fluid> indexedSources = new HashSet<>();
         int amount = 20;
         int energyCost = SGEXConfig.TRANSMUTER_ENERGY_COST.get();
 
@@ -62,7 +67,8 @@ public final class JEIModule implements SGEXModule {
             }
             List<Fluid> fluids = pair.getSecond().stream()
                     .map(holder -> holder.value())
-                    .filter(fluid -> fluid != Fluids.EMPTY && fluid.isSource(fluid.defaultFluidState()))
+                    .filter(fluid -> fluid != Fluids.EMPTY && !FluidTransmutationResolver.isExcludedFluid(fluid))
+                    .distinct()
                     .sorted(Comparator.comparing(fluid -> BuiltInRegistries.FLUID.getKey(fluid).toString()))
                     .toList();
             if (fluids.size() < 2) {
@@ -73,7 +79,9 @@ public final class JEIModule implements SGEXModule {
                 Fluid output = fluids.get((i + 1) % fluids.size());
                 ResourceLocation inputId = BuiltInRegistries.FLUID.getKey(input);
                 ResourceLocation outputId = BuiltInRegistries.FLUID.getKey(output);
-                if (inputId != null && outputId != null) {
+                if (inputId != null && outputId != null
+                        && FluidTransmutationResolver.nextCompatibleFluid(input).filter(output::equals).isPresent()
+                        && indexedSources.add(input)) {
                     recipes.add(new FluidTransmutationRecipe(tagId, inputId, outputId, amount, energyCost));
                 }
             }

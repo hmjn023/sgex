@@ -1,18 +1,24 @@
 package hmjn023.sgex.core;
 
+import net.minecraft.core.component.DataComponentPatch;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.Tag;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.CustomData;
+import net.silentchaos512.gear.api.traits.TraitInstance;
 import net.silentchaos512.gear.gear.part.PartInstance;
 
-import java.util.Collection;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Optional;
 
-/** Stores only a selected trait identity and level, never source-part stats. */
+/** A trait extracted from a part; the core stores all traits without copying the part's stats. */
 public record EmbossmentTraitData(ResourceLocation traitId, int level) {
     private static final String DATA_KEY = "sgex_embossment";
+    private static final String TRAITS_KEY = "traits";
 
     public EmbossmentTraitData {
         if (traitId == null || level < 1) {
@@ -20,53 +26,93 @@ public record EmbossmentTraitData(ResourceLocation traitId, int level) {
         }
     }
 
-    public static Optional<EmbossmentTraitData> extract(ItemStack partStack, ResourceLocation selectedTrait) {
+    /** Returns every trait contributed by all materials in this particular kind of part. */
+    public static List<EmbossmentTraitData> extractAll(ItemStack partStack) {
         if (partStack.isEmpty()) {
-            return Optional.empty();
+            return List.of();
         }
         PartInstance part = PartInstance.from(partStack);
         if (part == null || !part.isValid()) {
-            return Optional.empty();
+            return List.of();
         }
-
-        Collection<net.silentchaos512.gear.api.traits.TraitInstance> traits = part.getMaterials().stream()
+        return part.getMaterials().stream()
                 .flatMap(material -> material.getTraits(part.getKey()).stream())
+                .filter(TraitInstance::isValid)
+                .filter(trait -> trait.getLevel() > 0)
+                .map(trait -> new EmbossmentTraitData(trait.getTraitId(), trait.getLevel()))
                 .toList();
-        return traits.stream()
-                .filter(net.silentchaos512.gear.api.traits.TraitInstance::isValid)
-                .filter(trait -> selectedTrait == null || selectedTrait.equals(trait.getTraitId()))
-                .findFirst()
-                .map(trait -> new EmbossmentTraitData(trait.getTraitId(), trait.getLevel()));
+    }
+
+    /** Compatibility accessor for callers that select a single trait. */
+    public static Optional<EmbossmentTraitData> extract(ItemStack partStack, ResourceLocation selectedTrait) {
+        return extractAll(partStack).stream()
+                .filter(trait -> selectedTrait == null || selectedTrait.equals(trait.traitId()))
+                .findFirst();
     }
 
     public void writeTo(ItemStack embossmentCore) {
-        CompoundTag root = new CompoundTag();
+        writeAllTo(embossmentCore, List.of(this));
+    }
+
+    public static void writeAllTo(ItemStack embossmentCore, List<EmbossmentTraitData> traits) {
+        if (traits.isEmpty()) {
+            throw new IllegalArgumentException("Embossment requires at least one trait");
+        }
+        CustomData original = embossmentCore.get(DataComponents.CUSTOM_DATA);
+        CompoundTag root = original == null ? new CompoundTag() : original.copyTag();
         CompoundTag payload = new CompoundTag();
-        payload.putString("trait", traitId.toString());
-        payload.putInt("level", level);
+        ListTag list = new ListTag();
+        for (EmbossmentTraitData trait : traits) {
+            CompoundTag entry = new CompoundTag();
+            entry.putString("trait", trait.traitId().toString());
+            entry.putInt("level", trait.level());
+            list.add(entry);
+        }
+        payload.put(TRAITS_KEY, list);
+        // Keep the old fields readable by older versions for the first trait.
+        payload.putString("trait", traits.getFirst().traitId().toString());
+        payload.putInt("level", traits.getFirst().level());
         root.put(DATA_KEY, payload);
         embossmentCore.set(DataComponents.CUSTOM_DATA, CustomData.of(root));
     }
 
     public static Optional<EmbossmentTraitData> read(ItemStack embossmentCore) {
-        CustomData customData = embossmentCore.get(DataComponents.CUSTOM_DATA);
-        return customData == null ? Optional.empty() : read(customData.copyTag());
+        return readAll(embossmentCore).stream().findFirst();
     }
 
-    public static Optional<EmbossmentTraitData> read(net.minecraft.core.component.DataComponentPatch patch) {
-        return patch.get(DataComponents.CUSTOM_DATA).flatMap(data -> read(data.copyTag()));
+    public static Optional<EmbossmentTraitData> read(DataComponentPatch patch) {
+        return readAll(patch).stream().findFirst();
     }
 
-    private static Optional<EmbossmentTraitData> read(CompoundTag root) {
-        if (!root.contains(DATA_KEY, CompoundTag.TAG_COMPOUND)) {
-            return Optional.empty();
+    public static List<EmbossmentTraitData> readAll(ItemStack embossmentCore) {
+        CustomData data = embossmentCore.get(DataComponents.CUSTOM_DATA);
+        return data == null ? List.of() : readAll(data.copyTag());
+    }
+
+    public static List<EmbossmentTraitData> readAll(DataComponentPatch patch) {
+        return patch.get(DataComponents.CUSTOM_DATA).map(data -> readAll(data.copyTag())).orElseGet(List::of);
+    }
+
+    private static List<EmbossmentTraitData> readAll(CompoundTag root) {
+        if (!root.contains(DATA_KEY, Tag.TAG_COMPOUND)) {
+            return List.of();
         }
         CompoundTag payload = root.getCompound(DATA_KEY);
-        ResourceLocation traitId = ResourceLocation.tryParse(payload.getString("trait"));
-        int level = payload.getInt("level");
-        if (traitId == null || level < 1) {
-            return Optional.empty();
+        if (payload.contains(TRAITS_KEY, Tag.TAG_LIST)) {
+            ListTag entries = payload.getList(TRAITS_KEY, Tag.TAG_COMPOUND);
+            List<EmbossmentTraitData> result = new ArrayList<>();
+            for (int i = 0; i < entries.size(); i++) {
+                parseEntry(entries.getCompound(i)).ifPresent(result::add);
+            }
+            return List.copyOf(result);
         }
-        return Optional.of(new EmbossmentTraitData(traitId, level));
+        // Existing cores stored a single trait directly in the payload.
+        return parseEntry(payload).map(List::of).orElseGet(List::of);
+    }
+
+    private static Optional<EmbossmentTraitData> parseEntry(CompoundTag entry) {
+        ResourceLocation trait = ResourceLocation.tryParse(entry.getString("trait"));
+        int level = entry.getInt("level");
+        return trait == null || level < 1 ? Optional.empty() : Optional.of(new EmbossmentTraitData(trait, level));
     }
 }

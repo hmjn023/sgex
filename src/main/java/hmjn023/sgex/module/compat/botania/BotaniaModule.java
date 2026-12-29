@@ -9,11 +9,16 @@ import hmjn023.sgex.module.compat.mekanism.GroupACompatDataComponents;
 import hmjn023.sgex.util.CoreHelper;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EquipmentSlotGroup;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.damagesource.DamageType;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
@@ -24,6 +29,7 @@ import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModList;
 import net.neoforged.neoforge.event.ItemAttributeModifierEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
+import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
 import net.neoforged.neoforge.event.entity.player.CriticalHitEvent;
 import net.neoforged.neoforge.event.entity.player.ItemTooltipEvent;
 import net.neoforged.neoforge.registries.DeferredHolder;
@@ -38,6 +44,8 @@ import java.util.UUID;
 public final class BotaniaModule implements SGEXModule {
     private static final String VERAC_PIERCE_UUID = "sgex_verac_pierce_attacker";
     private static final String VERAC_PIERCE_TICK = "sgex_verac_pierce_tick";
+    private static final ResourceKey<DamageType> ARMOR_PIERCING_DAMAGE = ResourceKey.create(
+            Registries.DAMAGE_TYPE, ResourceLocation.fromNamespaceAndPath("botania", "player_attack_armor_piercing"));
     private static final ResourceLocation NECTAR_ARMOR_MODIFIER =
             ResourceLocation.fromNamespaceAndPath(SGEX.MODID, "nectar_armor_synergy");
     private static final ResourceLocation NECTAR_TOUGHNESS_MODIFIER =
@@ -66,6 +74,7 @@ public final class BotaniaModule implements SGEXModule {
         GroupACompatDataComponents.register(modEventBus);
         ITEMS.register(modEventBus);
         neoForgeEventBus.addListener(BotaniaModule::onCriticalHit);
+        neoForgeEventBus.addListener(BotaniaModule::onLivingIncomingDamage);
         neoForgeEventBus.addListener(BotaniaModule::onLivingDamage);
         neoForgeEventBus.addListener(BotaniaModule::onItemAttributes);
         neoForgeEventBus.addListener(BotaniaModule::onItemTooltip);
@@ -117,21 +126,6 @@ public final class BotaniaModule implements SGEXModule {
             return;
         }
 
-        // Verac true armor-piercing damage (ignores armor/protection reduction)
-        if (event.getSource().getEntity() instanceof Player attacker) {
-            var data = entity.getPersistentData();
-            if (data.hasUUID(VERAC_PIERCE_UUID)) {
-                UUID markedAttacker = data.getUUID(VERAC_PIERCE_UUID);
-                long markedTick = data.getLong(VERAC_PIERCE_TICK);
-                data.remove(VERAC_PIERCE_UUID);
-                data.remove(VERAC_PIERCE_TICK);
-                if (markedAttacker.equals(attacker.getUUID())
-                        && entity.level().getGameTime() - markedTick <= 1L) {
-                    event.setNewDamage(Math.max(event.getNewDamage(), event.getOriginalDamage()));
-                }
-            }
-        }
-
         // Nectar Core: armor Synergy & defense scaling (consumes Botania mana when loaded)
         int totalNectar = 0;
         for (ItemStack armor : entity.getArmorSlots()) {
@@ -148,13 +142,55 @@ public final class BotaniaModule implements SGEXModule {
         }
     }
 
+    private static void onLivingIncomingDamage(LivingIncomingDamageEvent event) {
+        LivingEntity target = event.getEntity();
+        if (target.level().isClientSide() || !(event.getSource().getEntity() instanceof Player attacker)) {
+            return;
+        }
+        var data = target.getPersistentData();
+        if (!data.hasUUID(VERAC_PIERCE_UUID)) {
+            return;
+        }
+        UUID markedAttacker = data.getUUID(VERAC_PIERCE_UUID);
+        long markedTick = data.getLong(VERAC_PIERCE_TICK);
+        data.remove(VERAC_PIERCE_UUID);
+        data.remove(VERAC_PIERCE_TICK);
+        if (!markedAttacker.equals(attacker.getUUID())
+                || target.level().getGameTime() - markedTick > 1L) {
+            return;
+        }
+
+        int veracCount = 0;
+        for (ItemStack armor : attacker.getArmorSlots()) {
+            if (hasAncientWill(armor, "guthan")) {
+                attacker.heal(event.getAmount() * 0.25F);
+            }
+            if (hasAncientWill(armor, "verac")) {
+                veracCount++;
+            }
+        }
+        if (veracCount > 0 && ModList.get().isLoaded("botania")) {
+            var damageType = target.level().registryAccess().registryOrThrow(Registries.DAMAGE_TYPE)
+                    .getHolder(ARMOR_PIERCING_DAMAGE);
+            if (damageType.isEmpty()) {
+                return;
+            }
+            event.setCanceled(true);
+            DamageSource piercing = new DamageSource(damageType.get(), event.getSource().getDirectEntity(), attacker);
+            for (int i = 0; i < veracCount; i++) {
+                target.hurt(piercing, event.getAmount());
+                attacker.getMainHandItem().hurtAndBreak(1, attacker, EquipmentSlot.MAINHAND);
+            }
+        }
+    }
+
     private static void onCriticalHit(CriticalHitEvent event) {
         Player player = event.getEntity();
         if (player.level().isClientSide() || !event.isCriticalHit()) {
             return;
         }
         boolean ahrim = false;
-        boolean dharok = false;
+        int dharok = 0;
         boolean guthan = false;
         boolean torag = false;
         boolean verac = false;
@@ -167,7 +203,7 @@ public final class BotaniaModule implements SGEXModule {
                 }
                 switch (family) {
                     case "ahrim" -> ahrim = true;
-                    case "dharok" -> dharok = true;
+                    case "dharok" -> dharok++;
                     case "guthan" -> guthan = true;
                     case "torag" -> torag = true;
                     case "verac" -> verac = true;
@@ -179,16 +215,13 @@ public final class BotaniaModule implements SGEXModule {
         }
 
         float multiplier = event.getDamageMultiplier();
-        if (dharok) {
+        for (int i = 0; i < dharok; i++) {
             multiplier *= 1.0F + (1.0F - player.getHealth() / player.getMaxHealth()) * 0.5F;
         }
         event.setDamageMultiplier(multiplier);
 
-        if (guthan) {
-            player.heal((float) (player.getAttributeValue(Attributes.ATTACK_DAMAGE) * multiplier * 0.25F));
-        }
         if (event.getTarget() instanceof LivingEntity target) {
-            if (verac) {
+            if (guthan || verac) {
                 target.getPersistentData().putUUID(VERAC_PIERCE_UUID, player.getUUID());
                 target.getPersistentData().putLong(VERAC_PIERCE_TICK, target.level().getGameTime());
             }

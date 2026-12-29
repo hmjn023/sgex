@@ -58,6 +58,19 @@ final class FantasyEndingApiBridge {
     private FantasyEndingApiBridge() {
     }
 
+    static boolean hasReconstructedEndingSet(LivingEntity entity, EquipmentSlot[] armorSlots) {
+        boolean hasReconstructedPiece = false;
+        for (EquipmentSlot slot : armorSlots) {
+            ItemStack equipped = entity.getItemBySlot(slot);
+            if (equipped.getItem() instanceof FantasyEndingArmorItem) continue;
+            boolean reconstructed = hmjn023.sgex.core.ArcaneArmorCore.findSourceArmor(equipped, slot)
+                    .filter(source -> source.getItem() instanceof FantasyEndingArmorItem).isPresent();
+            if (!reconstructed) return false;
+            hasReconstructedPiece = true;
+        }
+        return hasReconstructedPiece;
+    }
+
     static void initialize(IEventBus modEventBus, IEventBus neoForgeEventBus) {
         neoForgeEventBus.addListener(EventPriority.NORMAL, FantasyEndingApiBridge::onItemAttributeModifiers);
         neoForgeEventBus.addListener(EventPriority.NORMAL, FantasyEndingApiBridge::onLivingDamagePost);

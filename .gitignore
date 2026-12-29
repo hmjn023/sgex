@@ -15,3 +15,6 @@ hs_err_pid*
 !gradle/
 !gradle/wrapper/
 !gradle/wrapper/gradle-wrapper.jar
+
+__pycache__/
+*.py[cod]

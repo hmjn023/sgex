@@ -20,6 +20,7 @@ import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.Tag;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.tags.TagKey;
@@ -35,6 +36,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.item.enchantment.ItemEnchantments;
+import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.Level;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.event.AnvilUpdateEvent;
@@ -43,6 +45,9 @@ import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
 import net.silentchaos512.gear.api.item.GearItem;
 import net.silentchaos512.gear.setup.gear.GearTypes;
+import net.silentchaos512.gear.setup.gear.PartTypes;
+import net.silentchaos512.gear.item.MainPartItem;
+import net.silentchaos512.gear.item.CompoundPartItem;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -61,6 +66,12 @@ public final class SlashBladeModule implements SGEXModule {
             ResourceLocation.fromNamespaceAndPath("sgex", "hidden_proud");
     private static final TagKey<Item> PROUDSOULS_TAG =
             ItemTags.create(ResourceLocation.fromNamespaceAndPath("slashblade", "proudsouls"));
+    private static final Set<net.minecraft.resources.ResourceKey<net.minecraft.world.item.enchantment.Enchantment>>
+            DISALLOWED_ENCHANTMENTS = Set.of(
+                    Enchantments.UNBREAKING, Enchantments.MENDING, Enchantments.SHARPNESS,
+                    Enchantments.BANE_OF_ARTHROPODS, Enchantments.SMITE, Enchantments.FIRE_ASPECT,
+                    Enchantments.KNOCKBACK, Enchantments.LOOTING
+            );
 
     private static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(SGEX.MODID);
     private static final DeferredRegister<EntityType<?>> ENTITY_TYPES =
@@ -79,9 +90,11 @@ public final class SlashBladeModule implements SGEXModule {
     public static final DeferredHolder<Item, Item> REFORGED_SLASHBLADE =
             ITEMS.register("reforged_slashblade", () -> new NativeReforgedSlashBladeItem(new Item.Properties()));
     public static final DeferredHolder<Item, Item> REFORGED_SLASHBLADE_BLUEPRINT =
-            ITEMS.register("reforged_slashblade_blueprint", () -> new Item(new Item.Properties()));
-    public static final DeferredHolder<Item, Item> SLASHBLADE_BLADE = item("slashblade_blade");
-    public static final DeferredHolder<Item, Item> SLASHBLADE_SAYA = item("slashblade_saya");
+            ITEMS.register("reforged_slashblade_blueprint", () -> new ReusableSlashBladeBlueprintItem(new Item.Properties()));
+    public static final DeferredHolder<Item, Item> SLASHBLADE_BLADE = ITEMS.register("slashblade_blade",
+            () -> new MainPartItem(GearTypes.SWORD::get, new Item.Properties()));
+    public static final DeferredHolder<Item, Item> SLASHBLADE_SAYA = ITEMS.register("slashblade_saya",
+            () -> new CompoundPartItem(PartTypes.ROD::get, new Item.Properties()));
     public static final DeferredHolder<Item, Item> CATALYST_SLASHBLADE = item("catalyst_slashblade");
     public static final DeferredHolder<Item, Item> KONPAKU_CORE = core("konpaku_core", "konpaku");
     public static final DeferredHolder<Item, Item> KOSHIRAE_CORE = core("koshirae_core", "koshirae");
@@ -128,10 +141,16 @@ public final class SlashBladeModule implements SGEXModule {
 
     /** Copies SlashBlade data onto a catalyst or reforged blade, respecting SGEXConfig.SHOULD_CONSUME_SLASHBLADE. */
     public static boolean copyBladeData(ItemStack source, ItemStack target) {
+        return copyBladeData(source, target, SGEXConfig.SHOULD_CONSUME_SLASHBLADE.get());
+    }
+
+    public static boolean copyBladeData(ItemStack source, ItemStack target, boolean fullInherit) {
         if (!isSlashBlade(source) || target == null || target.isEmpty()) {
             return false;
         }
-        boolean fullInherit = SGEXConfig.SHOULD_CONSUME_SLASHBLADE.get();
+        if (target.is(CATALYST_SLASHBLADE.get())) {
+            target.set(SGEXDataComponents.SLASHBLADE_FULL_INHERIT.get(), fullInherit);
+        }
         boolean copied = false;
 
         // Native 1.21.1 SlashBlade DataComponent state transfer
@@ -165,7 +184,15 @@ public final class SlashBladeModule implements SGEXModule {
         CustomData sourceData = source.get(DataComponents.CUSTOM_DATA);
         if (sourceData != null) {
             if (fullInherit) {
-                target.set(DataComponents.CUSTOM_DATA, sourceData);
+                CompoundTag targetTag = target.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag();
+                // Do not discard the serialized native state already placed on a catalyst.
+                CompoundTag serialized = targetTag.contains("bladeState")
+                        ? targetTag.getCompound("bladeState").copy() : null;
+                targetTag.merge(sourceData.copyTag());
+                if (serialized != null) {
+                    targetTag.put("bladeState", serialized);
+                }
+                target.set(DataComponents.CUSTOM_DATA, CustomData.of(targetTag));
             } else if (!copied) {
                 CompoundTag sourceTag = sourceData.copyTag();
                 CompoundTag filtered = new CompoundTag();
@@ -194,25 +221,36 @@ public final class SlashBladeModule implements SGEXModule {
     }
 
     private static void copyNativeState(ISlashBladeState src, ISlashBladeState dst, boolean fullInherit) {
-        src.getModel().ifPresent(dst::setModel);
-        src.getTexture().ifPresent(dst::setTexture);
-        if (src.getSlashArtsKey() != null) {
-            dst.setSlashArtsKey(src.getSlashArtsKey());
-        }
-        if (fullInherit) {
-            dst.setProudSoulCount(Math.max(dst.getProudSoulCount(), src.getProudSoulCount()));
-            dst.setKillCount(Math.max(dst.getKillCount(), src.getKillCount()));
-            dst.setRefine(Math.max(dst.getRefine(), src.getRefine()));
-            dst.setColorCode(src.getColorCode());
-            dst.setEffectColorInverse(src.isEffectColorInverse());
-            if (src.getTranslationKey() != null && !src.getTranslationKey().isEmpty()) {
-                dst.setTranslationKey(src.getTranslationKey());
-            }
-        }
+        applySerializedBladeState(src.serializeNBT(), dst, fullInherit);
     }
 
-    private static void applyCatalystStateToBlade(ItemStack catalyst, ItemStack blade) {
-        boolean fullInherit = SGEXConfig.SHOULD_CONSUME_SLASHBLADE.get();
+    private static void applySerializedBladeState(CompoundTag source, ISlashBladeState dst, boolean fullInherit) {
+        // Deserialize a complete state: old catalysts and non-consuming catalysts may contain
+        // only appearance keys, while SlashBlade's deserializer expects several other keys.
+        CompoundTag merged = dst.serializeNBT();
+        int proud = dst.getProudSoulCount();
+        int kills = dst.getKillCount();
+        int refine = dst.getRefine();
+        if (fullInherit) {
+            merged.merge(source);
+            merged.putInt("proudSoul", Math.max(proud, source.getInt("proudSoul")));
+            merged.putInt("killCount", Math.max(kills, source.getInt("killCount")));
+            merged.putInt("RepairCounter", Math.max(refine, source.getInt("RepairCounter")));
+        } else {
+            for (String key : new String[]{"ModelName", "TextureName", "SpecialAttackType", "SpecialEffects"}) {
+                if (source.contains(key)) {
+                    merged.put(key, source.get(key).copy());
+                }
+            }
+        }
+        dst.deserializeNBT(merged);
+        // An absent list means an empty set; do not retain effects from the old blade.
+        dst.setSpecialEffects(source.getList("SpecialEffects", Tag.TAG_STRING));
+    }
+
+    public static void applyCatalystStateToBlade(ItemStack catalyst, ItemStack blade) {
+        boolean fullInherit = catalyst.getOrDefault(SGEXDataComponents.SLASHBLADE_FULL_INHERIT.get(),
+                catalyst.has(SGEXDataComponents.CATALYST_SOURCE.get()));
         var catalystState = BladeStateAccess.of(catalyst);
         var bladeState = BladeStateAccess.of(blade);
         if (catalystState.isPresent() && bladeState.isPresent()) {
@@ -223,38 +261,11 @@ public final class SlashBladeModule implements SGEXModule {
                 CompoundTag tag = catalystData.copyTag();
                 if (bladeState.isPresent() && tag.contains("bladeState")) {
                     CompoundTag serialized = tag.getCompound("bladeState");
-                    ISlashBladeState dst = bladeState.get();
-                    if (serialized.contains("ModelName")) {
-                        ResourceLocation model = ResourceLocation.tryParse(serialized.getString("ModelName"));
-                        if (model != null) {
-                            dst.setModel(model);
-                        }
-                    }
-                    if (serialized.contains("TextureName")) {
-                        ResourceLocation texture = ResourceLocation.tryParse(serialized.getString("TextureName"));
-                        if (texture != null) {
-                            dst.setTexture(texture);
-                        }
-                    }
-                    if (serialized.contains("SpecialAttackType")) {
-                        ResourceLocation sa = ResourceLocation.tryParse(serialized.getString("SpecialAttackType"));
-                        if (sa != null) {
-                            dst.setSlashArtsKey(sa);
-                        }
-                    }
-                    if (fullInherit) {
-                        if (serialized.contains("proudSoul")) {
-                            dst.setProudSoulCount(Math.max(dst.getProudSoulCount(), serialized.getInt("proudSoul")));
-                        }
-                        if (serialized.contains("killCount")) {
-                            dst.setKillCount(Math.max(dst.getKillCount(), serialized.getInt("killCount")));
-                        }
-                        if (serialized.contains("RepairCounter")) {
-                            dst.setRefine(Math.max(dst.getRefine(), serialized.getInt("RepairCounter")));
-                        }
-                    }
+                    applySerializedBladeState(serialized, bladeState.get(), fullInherit);
                 }
-                blade.set(DataComponents.CUSTOM_DATA, catalystData);
+                CompoundTag bladeTag = blade.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag();
+                bladeTag.put("bladeState", tag.getCompound("bladeState").copy());
+                blade.set(DataComponents.CUSTOM_DATA, CustomData.of(bladeTag));
             }
         }
     }
@@ -346,7 +357,8 @@ public final class SlashBladeModule implements SGEXModule {
                 && right.is(CATALYST_SLASHBLADE.get())) {
             ItemStack output = left.copy();
             applyCatalystStateToBlade(right, output);
-            if (SGEXConfig.SHOULD_CONSUME_SLASHBLADE.get()) {
+            if (right.getOrDefault(SGEXDataComponents.SLASHBLADE_FULL_INHERIT.get(),
+                    right.has(SGEXDataComponents.CATALYST_SOURCE.get()))) {
                 mergeEnchantments(output, right.getOrDefault(DataComponents.ENCHANTMENTS, ItemEnchantments.EMPTY));
             }
             event.setOutput(output);
@@ -358,15 +370,26 @@ public final class SlashBladeModule implements SGEXModule {
         if ((isBladeHost || CoreHelper.hasCore(left, HIDDEN_PROUD_FAMILY)) && isProudSoul(right)) {
             ItemStack output = left.copy();
             int count = right.getCount();
-            int currentProud = CompatReflection.getCustomInt(output, "slashblade", "proud_soul", 0);
-            int currentRefine = CompatReflection.getCustomInt(output, "slashblade", "refine", 0);
-            int newProud = currentProud + 100 * count;
-            int newRefine = currentRefine + 1;
+            ItemEnchantments soulEnchantments = EnchantmentHelper.getEnchantmentsForCrafting(right);
+            if (hasDisallowedEnchantment(soulEnchantments)) {
+                return;
+            }
+            int enchantability = Math.max(0, right.getItem().getEnchantmentValue());
+            int currentProud = Math.max(CompatReflection.getCustomInt(output, "slashblade", "proud_soul", 0),
+                    BladeStateAccess.of(output).map(ISlashBladeState::getProudSoulCount).orElse(0));
+            int currentRefine = getEffectiveRefine(output);
+            int newProud = (int) Math.min(Integer.MAX_VALUE,
+                    (long) currentProud + (long) Math.min(5000, enchantability * 10L) * count);
+            int refineLimit = Math.max(10, enchantability);
+            int newRefine = currentRefine < refineLimit ? Math.min(refineLimit, currentRefine + count) : currentRefine;
             CompatReflection.setCustomInt(output, "slashblade", "proud_soul", newProud);
             CompatReflection.setCustomInt(output, "slashblade", "refine", newRefine);
             BladeStateAccess.of(output).ifPresent(state -> {
-                state.setProudSoulCount(Math.max(state.getProudSoulCount() + 100 * count, newProud));
-                state.setRefine(Math.max(state.getRefine() + 1, newRefine));
+                state.setProudSoulCount(newProud);
+                state.setRefine(newRefine);
+                if (newRefine > currentRefine && newRefine < 200) {
+                    state.setMaxDamage(state.getMaxDamage() + 1);
+                }
                 CustomData soulData = right.get(DataComponents.CUSTOM_DATA);
                 if (soulData != null) {
                     CompoundTag soulTag = soulData.copyTag();
@@ -375,14 +398,29 @@ public final class SlashBladeModule implements SGEXModule {
                         if (sa != null) {
                             state.setSlashArtsKey(sa);
                         }
+                    } else if (soulTag.contains("SpecialEffectType")) {
+                        ResourceLocation effect = ResourceLocation.tryParse(soulTag.getString("SpecialEffectType"));
+                        if (effect != null) {
+                            state.addSpecialEffect(effect);
+                        }
                     }
                 }
             });
-            if (right.isEnchanted()) {
+            if (!soulEnchantments.isEmpty()) {
                 double chance = proudSoulEnchantChance(right);
-                if (chance >= 1.0D || event.getPlayer().getRandom().nextDouble() < chance) {
-                    mergeEnchantments(output, EnchantmentHelper.getEnchantmentsForCrafting(right));
+                ItemEnchantments.Mutable enchantments = new ItemEnchantments.Mutable(
+                        EnchantmentHelper.getEnchantmentsForCrafting(output));
+                for (var entry : soulEnchantments.entrySet()) {
+                    for (int i = 0; i < count; i++) {
+                        if (chance >= 1.0D || event.getPlayer().getRandom().nextDouble() < chance) {
+                            int current = enchantments.getLevel(entry.getKey());
+                            int incoming = entry.getIntValue();
+                            int combined = current == incoming ? current + 1 : Math.max(current, incoming);
+                            enchantments.set(entry.getKey(), Math.min(combined, entry.getKey().value().getMaxLevel()));
+                        }
+                    }
                 }
+                EnchantmentHelper.setEnchantments(output, enchantments.toImmutable());
             }
             event.setOutput(output);
             event.setCost(Math.max(1, count));
@@ -393,9 +431,9 @@ public final class SlashBladeModule implements SGEXModule {
         if ((isBladeHost || CoreHelper.hasCore(left, KONPAKU_FAMILY))
                 && right.getItem() instanceof EnchantedBookItem) {
             ItemEnchantments bookEnchants = EnchantmentHelper.getEnchantmentsForCrafting(right);
-            if (!bookEnchants.isEmpty()) {
+            if (!bookEnchants.isEmpty() && !hasDisallowedEnchantment(bookEnchants)) {
                 ItemStack output = left.copy();
-                mergeEnchantments(output, bookEnchants);
+                mergeBladeEnchantments(output, bookEnchants);
                 event.setOutput(output);
                 event.setCost(Math.max(1, bookEnchants.size() * 2));
                 event.setMaterialCost(1);
@@ -445,6 +483,21 @@ public final class SlashBladeModule implements SGEXModule {
             mutable.set(entry.getKey(), existing == incoming ? existing + 1 : Math.max(existing, incoming));
         });
         EnchantmentHelper.setEnchantments(target, mutable.toImmutable());
+    }
+
+    private static boolean hasDisallowedEnchantment(ItemEnchantments enchantments) {
+        return enchantments.keySet().stream().anyMatch(holder -> DISALLOWED_ENCHANTMENTS.stream().anyMatch(holder::is));
+    }
+
+    private static void mergeBladeEnchantments(ItemStack target, ItemEnchantments additions) {
+        ItemEnchantments.Mutable merged = new ItemEnchantments.Mutable(EnchantmentHelper.getEnchantmentsForCrafting(target));
+        additions.entrySet().forEach(entry -> {
+            int existing = merged.getLevel(entry.getKey());
+            int incoming = entry.getIntValue();
+            int combined = existing == incoming ? existing + 1 : Math.max(existing, incoming);
+            merged.set(entry.getKey(), Math.min(combined, entry.getKey().value().getMaxLevel()));
+        });
+        EnchantmentHelper.setEnchantments(target, merged.toImmutable());
     }
 
     private static DeferredHolder<Item, Item> item(String id) {

@@ -2,7 +2,7 @@
   "neoforge:conditions": [
     {"type": "neoforge:mod_loaded", "modid": "slashblade"}
   ],
-  "type": "minecraft:crafting_shapeless",
+  "type": "sgex:reconstruction_shapeless",
   "category": "equipment",
   "ingredients": [
     {"item": "sgex:reforged_slashblade_blueprint"},

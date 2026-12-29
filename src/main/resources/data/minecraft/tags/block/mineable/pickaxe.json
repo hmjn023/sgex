@@ -4,6 +4,22 @@
         "sgex:etheric_block",
         "sgex:od_block",
         "sgex:astral_block",
-        "sgex:fluid_transmuter"
+        "sgex:fluid_transmuter",
+        {
+            "id": "sgex:seared_rf_furnace",
+            "required": false
+        },
+        {
+            "id": "sgex:scorched_rf_furnace",
+            "required": false
+        },
+        {
+            "id": "sgex:creative_seared_rf_furnace",
+            "required": false
+        },
+        {
+            "id": "sgex:creative_scorched_rf_furnace",
+            "required": false
+        }
     ]
 }

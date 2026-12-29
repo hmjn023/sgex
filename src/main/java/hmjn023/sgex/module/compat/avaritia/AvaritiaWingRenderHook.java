@@ -96,15 +96,9 @@ public final class AvaritiaWingRenderHook {
         float flapBase = isFlying ? 28.0F : 16.0F;
         float flapAngle = flapBase + Mth.sin(time * flapSpeed) * (isFlying ? 18.0F : 6.0F);
 
-        RenderType renderType;
-        if (SGEXShaders.isCosmicReady()) {
-            SGEXShaders.updateCurrentCosmicUniforms(0.92F);
-            renderType = SGEXShaders.cosmicRenderType(WING_TEXTURE);
-        } else {
-            renderType = RenderType.entityTranslucentEmissive(WING_TEXTURE);
-        }
-
-        VertexConsumer consumer = event.getMultiBufferSource().getBuffer(renderType);
+        VertexConsumer consumer = SGEXShaders.isCosmicReady()
+                ? SGEXShaders.wingPass(event.getMultiBufferSource())
+                : event.getMultiBufferSource().getBuffer(RenderType.entityTranslucentEmissive(WING_TEXTURE));
 
         poseStack.pushPose();
         poseStack.mulPose(Axis.YP.rotationDegrees(180.0F - bodyYaw));

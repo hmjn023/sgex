@@ -1,27 +1,40 @@
+// SPDX-License-Identifier: GPL-3.0-only
+// Integration based on TicEXArsModule (LGPL-3.0-only), (c) 2025, 2026 Moffy.
+// Adapted for Silent Gear by hmjn023, 2026-12-30. See THIRD_PARTY_NOTICES.md.
+
 package hmjn023.sgex.module.compat.arsnouveau;
 
+import com.hollingsworth.arsnouveau.api.perk.ITickablePerk;
+import com.hollingsworth.arsnouveau.api.perk.PerkInstance;
 import com.hollingsworth.arsnouveau.api.perk.PerkAttributes;
 import com.hollingsworth.arsnouveau.api.perk.PerkSlot;
 import com.hollingsworth.arsnouveau.api.registry.PerkRegistry;
 import com.hollingsworth.arsnouveau.api.registry.SpellCasterRegistry;
 import com.hollingsworth.arsnouveau.api.spell.AbstractCaster;
-import com.hollingsworth.arsnouveau.common.capability.ManaCap;
+import com.hollingsworth.arsnouveau.api.util.PerkUtil;
+import com.hollingsworth.arsnouveau.common.perk.RepairingPerk;
 import com.hollingsworth.arsnouveau.common.items.data.ArmorPerkHolder;
 import com.hollingsworth.arsnouveau.common.items.data.ReactiveCasterData;
-import com.hollingsworth.arsnouveau.setup.registry.CapabilityRegistry;
 import com.hollingsworth.arsnouveau.setup.registry.DataComponentRegistry;
 import hmjn023.sgex.SGEX;
 import hmjn023.sgex.config.SGEXConfig;
+import hmjn023.sgex.core.ArcaneArmorCore;
 import hmjn023.sgex.core.CoreEffectHandlers;
 import hmjn023.sgex.module.compat.irons.CompatReflection;
+import hmjn023.sgex.module.compat.cctweaked.CCTweakedModule;
 import hmjn023.sgex.util.CoreHelper;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.EquipmentSlotGroup;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.ArmorItem;
+import net.minecraft.world.item.component.ItemAttributeModifiers;
 import net.neoforged.bus.api.IEventBus;
+import net.neoforged.neoforge.event.ItemAttributeModifierEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
 import net.neoforged.neoforge.event.entity.player.AttackEntityEvent;
 import net.neoforged.neoforge.event.entity.player.CriticalHitEvent;
@@ -29,16 +42,12 @@ import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 
 import java.util.List;
-import java.util.Map;
-import java.util.UUID;
-import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * Native 1.21.1 Ars Nouveau API integration.
  * Only loaded when {@code ars_nouveau} is present.
  */
 final class ArsNouveauApiBridge {
-    private static final double REPAIR_MANA_COST = 10.0D;
     private static final ResourceLocation MAX_MANA_MODIFIER =
             ResourceLocation.fromNamespaceAndPath(SGEX.MODID, "alterative_max_mana");
     private static final ResourceLocation MANA_REGEN_MODIFIER =
@@ -48,7 +57,6 @@ final class ArsNouveauApiBridge {
             List.of(PerkSlot.ONE, PerkSlot.TWO),
             List.of(PerkSlot.ONE, PerkSlot.TWO, PerkSlot.THREE)
     );
-    private static final Map<UUID, Long> REACTIVE_COOLDOWNS = new ConcurrentHashMap<>();
 
     private ArsNouveauApiBridge() {
     }
@@ -59,6 +67,7 @@ final class ArsNouveauApiBridge {
         neoForgeEventBus.addListener(ArsNouveauApiBridge::onRightClickItem);
         neoForgeEventBus.addListener(ArsNouveauApiBridge::onLivingDamagePost);
         neoForgeEventBus.addListener(ArsNouveauApiBridge::onPlayerTick);
+        neoForgeEventBus.addListener(ArsNouveauApiBridge::onItemAttributes);
     }
 
     private static void onCriticalHit(CriticalHitEvent event) {
@@ -89,18 +98,18 @@ final class ArsNouveauApiBridge {
         }
     }
 
-    private static boolean tryReactiveCast(Player player, ItemStack gear) {
+    static boolean tryReactiveCast(Player player, ItemStack gear) {
         if (player == null || player.level().isClientSide()
-                || !CoreHelper.hasCore(gear, ArsNouveauModule.REACTIVE_FAMILY)) {
+                || !CoreHelper.hasCore(gear, ArsNouveauModule.REACTIVE_FAMILY)
+                || !CCTweakedModule.isFeatureEnabled(player, "reactive")) {
             return false;
         }
         long now = player.level().getGameTime();
-        long next = REACTIVE_COOLDOWNS.getOrDefault(player.getUUID(), 0L);
-        if (now < next) {
+        if (!ReactiveCooldown.isReady(gear, now)) {
             return false;
         }
         if (castSpell(player, gear)) {
-            REACTIVE_COOLDOWNS.put(player.getUUID(), now + SGEXConfig.REACTIVE_COOLDOWN.get());
+            ReactiveCooldown.markUsed(gear, now, SGEXConfig.REACTIVE_COOLDOWN.get());
             return true;
         }
         return false;
@@ -126,28 +135,62 @@ final class ArsNouveauApiBridge {
             return;
         }
         int maxLevel = 0;
-        boolean repairTick = player.tickCount % 20 == 0;
         for (ItemStack armor : player.getArmorSlots()) {
-            int level = CoreEffectHandlers.level(armor, ArsNouveauModule.ALTERATIVE_FAMILY);
+            maxLevel = Math.max(maxLevel, CoreEffectHandlers.level(armor, ArsNouveauModule.ALTERATIVE_FAMILY));
+        }
+        // TiCEX invokes Alterative's inventory tick for equipped and carried gear alike.
+        for (int slot = 0; slot < player.getInventory().getContainerSize(); slot++) {
+            ItemStack gear = player.getInventory().getItem(slot);
+            int level = CoreEffectHandlers.level(gear, ArsNouveauModule.ALTERATIVE_FAMILY);
             if (level <= 0) {
+                if (!ArcaneArmorCore.findArsArmor(gear).isEmpty()) tickThreads(gear, player);
                 continue;
             }
-            maxLevel = Math.max(maxLevel, level);
-            syncThreadSlots(armor, level);
-            if (repairTick && armor.isDamaged() && consumeMana(player, REPAIR_MANA_COST)) {
-                armor.setDamageValue(armor.getDamageValue() - 1);
-            }
+            syncThreadSlots(gear, level);
+            tickThreads(gear, player);
         }
         updateManaBonuses(player, maxLevel);
     }
 
-    private static boolean consumeMana(Player player, double amount) {
-        ManaCap manaCap = CapabilityRegistry.getMana(player);
-        if (manaCap == null || manaCap.getCurrentMana() < amount) {
-            return false;
+    private static void tickThreads(ItemStack gear, Player player) {
+        RepairingPerk.attemptRepair(gear, player);
+        for (PerkInstance instance : PerkUtil.getPerksFromItem(gear)) {
+            if (instance.getPerk() instanceof ITickablePerk tickable) {
+                tickable.tick(gear, player.level(), player, instance);
+            }
         }
-        manaCap.removeMana(amount);
-        return true;
+    }
+
+    static void copyArmorThreads(ItemStack source, ItemStack target) {
+        ArmorPerkHolder holder = source.get(DataComponentRegistry.ARMOR_PERKS.get());
+        if (holder != null) target.set(DataComponentRegistry.ARMOR_PERKS.get(), holder);
+    }
+
+    static void clearArmorThreads(ItemStack gear) {
+        gear.remove(DataComponentRegistry.ARMOR_PERKS.get());
+    }
+
+    static void stripArmorThreads(ItemStack source) {
+        ArmorPerkHolder holder = source.get(DataComponentRegistry.ARMOR_PERKS.get());
+        if (holder != null) source.set(DataComponentRegistry.ARMOR_PERKS.get(), holder.setPerks(List.of()));
+    }
+
+    private static void onItemAttributes(ItemAttributeModifierEvent event) {
+        ItemStack armor = event.getItemStack();
+        EquipmentSlot slot = armor.getItem() instanceof ArmorItem item
+                && !ArcaneArmorCore.findArsArmor(armor).isEmpty() ? item.getEquipmentSlot() : null;
+        if (slot == null && CoreEffectHandlers.level(armor, ArsNouveauModule.ALTERATIVE_FAMILY) <= 0) {
+            return;
+        }
+        EquipmentSlotGroup group = slot == null ? EquipmentSlotGroup.ARMOR : EquipmentSlotGroup.bySlot(slot);
+        ItemAttributeModifiers modifiers = ItemAttributeModifiers.EMPTY;
+        for (PerkInstance instance : PerkUtil.getPerksFromItem(armor)) {
+            modifiers = instance.getPerk().applyAttributeModifiers(
+                    modifiers, armor, instance.getSlot().value(), group);
+        }
+        for (ItemAttributeModifiers.Entry entry : modifiers.modifiers()) {
+            event.addModifier(entry.attribute(), entry.modifier(), entry.slot());
+        }
     }
 
     private static void syncThreadSlots(ItemStack armor, int alterativeLevel) {
@@ -171,7 +214,7 @@ final class ArsNouveauApiBridge {
         AttributeInstance maxMana = player.getAttribute(PerkAttributes.MAX_MANA);
         AttributeInstance manaRegen = player.getAttribute(PerkAttributes.MANA_REGEN_BONUS);
         if (coreLevel > 0) {
-            double tier = coreLevel + 1.0D;
+            double tier = Math.min(3, coreLevel);
             if (maxMana != null) {
                 maxMana.addOrUpdateTransientModifier(new AttributeModifier(
                         MAX_MANA_MODIFIER,

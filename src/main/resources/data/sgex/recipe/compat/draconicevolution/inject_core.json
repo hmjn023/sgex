@@ -1,21 +1,44 @@
 {
   "neoforge:conditions": [
-    {"type": "neoforge:mod_loaded", "modid": "draconicevolution"}
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "draconicevolution"
+    }
   ],
   "type": "draconicevolution:fusion_crafting",
   "catalyst": {
     "item": "sgex:reconstruction_core"
   },
   "ingredients": [
-    {"item": "draconicevolution:draconium_core"},
-    {"item": "draconicevolution:wyvern_core"},
-    {"item": "draconicevolution:awakened_core"},
-    {"item": "draconicevolution:chaotic_core"}
+    {
+      "consume": true,
+      "ingredient": {
+        "item": "draconicevolution:draconium_core"
+      }
+    },
+    {
+      "consume": true,
+      "ingredient": {
+        "item": "draconicevolution:wyvern_core"
+      }
+    },
+    {
+      "consume": true,
+      "ingredient": {
+        "item": "draconicevolution:awakened_core"
+      }
+    },
+    {
+      "consume": true,
+      "ingredient": {
+        "item": "draconicevolution:chaotic_core"
+      }
+    }
   ],
   "result": {
     "id": "sgex:inject_core",
     "count": 1
   },
-  "tier": "DRACONIC",
-  "total_energy": 256000000
+  "techLevel": "draconic",
+  "totalEnergy": 256000000
 }

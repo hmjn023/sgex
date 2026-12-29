@@ -5,6 +5,6 @@
   "type": "productivemetalworks:block_casting",
   "cast": [],
   "consume_cast": false,
-  "fluid": {"amount": 810, "ingredient": "sgex:molten_astral"},
+  "fluid": {"amount": 810, "fluid": "sgex:molten_astral"},
   "result": {"id": "sgex:astral_block", "count": 1}
 }

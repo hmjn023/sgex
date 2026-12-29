@@ -35,6 +35,10 @@ import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.IEventBus;
+import net.neoforged.fml.ModList;
+import net.neoforged.neoforge.common.ModConfigSpec;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
 import net.neoforged.neoforge.event.AnvilUpdateEvent;
 import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
 import net.neoforged.neoforge.event.entity.ProjectileImpactEvent;
@@ -54,6 +58,7 @@ import java.util.Optional;
 
 public final class AvaritiaModule implements SGEXModule {
     private static final Logger LOGGER = LoggerFactory.getLogger("sgex");
+    private static final ThreadLocal<Boolean> OMNIPOTENCE_EXPLOSION = ThreadLocal.withInitial(() -> false);
     private static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(SGEX.MODID);
     private static final DeferredRegister.Blocks BLOCKS = DeferredRegister.createBlocks(SGEX.MODID);
     private static final DeferredRegister<Fluid> FLUIDS = DeferredRegister.create(Registries.FLUID, SGEX.MODID);
@@ -95,6 +100,34 @@ public final class AvaritiaModule implements SGEXModule {
     private static final ResourceLocation GAPING_VOID_ID = ResourceLocation.fromNamespaceAndPath("avaritia", "gaping_void");
     private static final ResourceLocation STARCHARGED_ID = ResourceLocation.fromNamespaceAndPath("silentgear", "starcharged");
     private static final String ENDESTSHOT_TAG = "sgex_endestshot";
+
+    public static void setSlaughterAll(ItemStack stack, boolean enabled) {
+        CompatReflection.setCustomBoolean(stack, "avaritia", "omnipotent_slaughter", enabled);
+    }
+
+    /** Calls the installed Avaritia's own configured infinity-sword area attack. */
+    public static boolean annihilate(Player player, ItemStack stack) {
+        if (player.level().isClientSide() || !ModList.get().isLoaded("avaritia")
+                || player.getCooldowns().isOnCooldown(stack.getItem())) {
+            return false;
+        }
+        try {
+            Class<?> config = Class.forName("committee.nova.mods.avaritia.init.config.ModConfig");
+            int range = ((ModConfigSpec.IntValue) config.getField("swordAttackRange").get(null)).get();
+            int damage = ((ModConfigSpec.IntValue) config.getField("swordRangeDamage").get(null)).get();
+            boolean lightning = ((ModConfigSpec.BooleanValue) config.getField("isSwordAttackLightning").get(null)).get();
+            boolean slaughter = CompatReflection.getCustomBoolean(stack, "avaritia", "omnipotent_slaughter", false);
+            Class<?> utils = Class.forName("committee.nova.mods.avaritia.util.ToolUtils");
+            utils.getMethod("aoeAttack", Player.class, float.class, float.class, boolean.class, boolean.class)
+                    .invoke(null, player, (float) range, (float) damage, slaughter, lightning);
+            player.getCooldowns().addCooldown(stack.getItem(), 20);
+            player.level().playSound(null, player.getOnPos(), SoundEvents.PLAYER_LEVELUP, SoundSource.PLAYERS, 1.0F, 5.0F);
+            return true;
+        } catch (ReflectiveOperationException | LinkageError exception) {
+            LOGGER.error("Could not invoke Avaritia area attack", exception);
+            return false;
+        }
+    }
 
     @Override
     public void initialize(IEventBus modEventBus, IEventBus neoForgeEventBus) {
@@ -139,19 +172,25 @@ public final class AvaritiaModule implements SGEXModule {
 
         if (event.getSource().getEntity() instanceof LivingEntity attacker) {
             ItemStack weapon = attacker.getMainHandItem();
-            if (CoreEffectHandlers.effectiveTraitLevel(weapon, "omnipotence") > 0 && hasInfinityArmor(victim)) {
+            if (!OMNIPOTENCE_EXPLOSION.get()
+                    && CoreEffectHandlers.effectiveTraitLevel(weapon, "omnipotence") > 0 && hasInfinityArmor(victim)) {
                 boolean pvpAllowed = !(victim instanceof Player p)
                         || p.getServer() == null
                         || p.getServer().isPvpAllowed();
                 if (pvpAllowed) {
-                    victim.level().explode(
-                            attacker,
-                            victim.getX(),
-                            victim.getY(),
-                            victim.getZ(),
-                            4.0F,
-                            Level.ExplosionInteraction.NONE
-                    );
+                    OMNIPOTENCE_EXPLOSION.set(true);
+                    try {
+                        victim.level().explode(
+                                attacker,
+                                victim.getBlockX(),
+                                victim.getBlockY(),
+                                victim.getBlockZ(),
+                                25.0F,
+                                Level.ExplosionInteraction.MOB
+                        );
+                    } finally {
+                        OMNIPOTENCE_EXPLOSION.remove();
+                    }
                     victim.invulnerableTime = 0;
                     float lethal = Math.max(20.0F, event.getNewDamage());
                     victim.setHealth(Math.max(0.0F, victim.getHealth() - lethal));
@@ -200,56 +239,49 @@ public final class AvaritiaModule implements SGEXModule {
     }
 
     private static void onEntityJoinLevel(EntityJoinLevelEvent event) {
-        if (event.getLevel().isClientSide() || !(event.getEntity() instanceof AbstractArrow arrow)) {
+        if (event.getLevel().isClientSide() || !(event.getEntity() instanceof net.minecraft.world.entity.projectile.Projectile projectile)
+                || !(projectile.getOwner() instanceof LivingEntity owner)) {
             return;
         }
-        if (!(arrow.getOwner() instanceof LivingEntity owner)) {
-            return;
+        ItemStack weapon = projectile instanceof AbstractArrow arrow ? arrow.getWeaponItem() : null;
+        if (weapon == null || weapon.isEmpty()) {
+            weapon = owner.getMainHandItem();
         }
-        ItemStack bow = owner.getMainHandItem();
-        if (!CoreHelper.hasCore(bow, ENDESTSHOT_FAMILY) && CoreHelper.hasCore(owner.getOffhandItem(), ENDESTSHOT_FAMILY)) {
-            bow = owner.getOffhandItem();
+        if (!CoreHelper.hasCore(weapon, ENDESTSHOT_FAMILY)
+                && CoreHelper.hasCore(owner.getOffhandItem(), ENDESTSHOT_FAMILY)) {
+            weapon = owner.getOffhandItem();
         }
-        if (CoreHelper.hasCore(bow, ENDESTSHOT_FAMILY)) {
-            arrow.addTag(ENDESTSHOT_TAG);
-            arrow.setBaseDamage(arrow.getBaseDamage() * 2.0D);
-        }
-        int eternity = CoreEffectHandlers.level(bow, ETERNITY_FAMILY);
-        if (eternity > 0) {
-            arrow.setBaseDamage(arrow.getBaseDamage() * (1.0D + 0.15D * eternity));
+        if (CoreHelper.hasCore(weapon, ENDESTSHOT_FAMILY)) {
+            projectile.addTag(ENDESTSHOT_TAG);
         }
     }
 
     private static void onProjectileImpact(ProjectileImpactEvent event) {
-        if (event.getProjectile().level().isClientSide() || !event.getProjectile().getTags().contains(ENDESTSHOT_TAG)) {
+        var projectile = event.getProjectile();
+        if (projectile.level().isClientSide() || !projectile.getTags().contains(ENDESTSHOT_TAG)) {
             return;
         }
-        event.getProjectile().removeTag(ENDESTSHOT_TAG);
+        if (event.getRayTraceResult() instanceof net.minecraft.world.phys.EntityHitResult entityHit
+                && hmjn023.sgex.trait.SGEXTraitEventHandlers.isProjectileShieldBlocked(projectile, entityHit.getEntity())) {
+            return;
+        }
+        projectile.removeTag(ENDESTSHOT_TAG);
         Vec3 pos = event.getRayTraceResult().getLocation();
-        Level level = event.getProjectile().level();
-        Entity owner = event.getProjectile().getOwner();
-        if (trySpawnGapingVoid(level, pos, owner)) {
-            return;
+        if (event.getRayTraceResult() instanceof net.minecraft.world.phys.EntityHitResult entityHit
+                && entityHit.getEntity() instanceof LivingEntity target) {
+            var direction = target.getDirection();
+            pos = target.position().add(direction.getStepX() * 0.25D,
+                    direction.getStepY() * 0.25D, direction.getStepZ() * 0.25D);
+        } else if (event.getRayTraceResult() instanceof net.minecraft.world.phys.BlockHitResult blockHit) {
+            var block = blockHit.getBlockPos();
+            var direction = blockHit.getDirection();
+            pos = new Vec3(block.getX() + direction.getStepX() * 0.25D,
+                    block.getY() + direction.getStepY() * 0.25D, block.getZ() + direction.getStepZ() * 0.25D);
         }
-        // Fallback when Re:Avaritia GapingVoid is unavailable: high-power explosion + gravitational pull
-        level.explode(
-                event.getProjectile(),
-                pos.x,
-                pos.y,
-                pos.z,
-                6.0F,
-                Level.ExplosionInteraction.NONE
-        );
-        AABB box = new AABB(pos.x - 10.0D, pos.y - 10.0D, pos.z - 10.0D,
-                pos.x + 10.0D, pos.y + 10.0D, pos.z + 10.0D);
-        for (LivingEntity target : level.getEntitiesOfClass(LivingEntity.class, box)) {
-            if (target == owner) {
-                continue;
-            }
-            Vec3 pull = pos.subtract(target.position()).normalize().scale(1.6D);
-            target.addDeltaMovement(pull);
-            target.hurt(level.damageSources().magic(), 12.0F);
+        if (projectile.getOwner() instanceof LivingEntity owner) {
+            trySpawnGapingVoid(projectile.level(), pos, owner);
         }
+        projectile.remove(Entity.RemovalReason.KILLED);
     }
 
     private static boolean trySpawnGapingVoid(Level level, Vec3 pos, Entity owner) {
