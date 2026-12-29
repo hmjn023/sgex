@@ -1,11 +1,17 @@
 package hmjn023.sgex.module.compat.slashblade;
 
+import mods.flammpfeil.slashblade.registry.slashblade.SlashBladeDefinition;
+import net.minecraft.core.HolderLookup;
 import mods.flammpfeil.slashblade.capability.slashblade.BladeStateAccess;
 import mods.flammpfeil.slashblade.capability.slashblade.ISlashBladeState;
 import mods.flammpfeil.slashblade.event.BladeMotionEvent;
 import mods.flammpfeil.slashblade.event.SlashBladeEvent;
 import mods.flammpfeil.slashblade.event.handler.InputCommandEvent;
 import mods.flammpfeil.slashblade.item.ItemSlashBlade;
+import mods.flammpfeil.slashblade.item.SwordType;
+import net.minecraft.world.item.component.ItemContainerContents;
+import net.minecraft.world.item.enchantment.Enchantments;
+import net.minecraft.network.chat.Component;
 import hmjn023.sgex.SGEX;
 import hmjn023.sgex.config.SGEXConfig;
 import hmjn023.sgex.data.CoreAttachment;
@@ -59,7 +65,18 @@ import java.util.Set;
  * client 3D rendering hooks, combat/summoned-sword/input events, and Koshirae / Hidden Proud / Konpaku cores.
  */
 public final class SlashBladeModule implements SGEXModule {
+    public static ItemStack exampleSource(HolderLookup.Provider access) {
+        return access.lookup(SlashBladeDefinition.REGISTRY_KEY)
+                .flatMap(registry -> registry.get(net.minecraft.resources.ResourceKey.create(
+                        SlashBladeDefinition.REGISTRY_KEY, ResourceLocation.parse("slashblade:yamato"))))
+                .map(holder -> holder.value().getBlade(access)).orElse(ItemStack.EMPTY);
+    }
+
     private static final Logger LOGGER = LoggerFactory.getLogger("sgex");
+    private static final Set<String> APPEARANCE_KEYS = Set.of(
+            "ModelName", "TextureName", "StandbyRenderType", "adjustXYZ", "firstPersonOffsetXYZ",
+            "SpecialAttackType", "SpecialEffects"
+    );
     private static final ResourceLocation KONPAKU_FAMILY = ResourceLocation.fromNamespaceAndPath("sgex", "konpaku");
     private static final ResourceLocation KOSHIRAE_FAMILY = ResourceLocation.fromNamespaceAndPath("sgex", "koshirae");
     private static final ResourceLocation HIDDEN_PROUD_FAMILY =
@@ -91,9 +108,9 @@ public final class SlashBladeModule implements SGEXModule {
             ITEMS.register("reforged_slashblade", () -> new NativeReforgedSlashBladeItem(new Item.Properties()));
     public static final DeferredHolder<Item, Item> REFORGED_SLASHBLADE_BLUEPRINT =
             ITEMS.register("reforged_slashblade_blueprint", () -> new ReusableSlashBladeBlueprintItem(new Item.Properties()));
-    public static final DeferredHolder<Item, Item> SLASHBLADE_BLADE = ITEMS.register("slashblade_blade",
+    public static final DeferredHolder<Item, MainPartItem> SLASHBLADE_BLADE = ITEMS.register("slashblade_blade",
             () -> new MainPartItem(GearTypes.SWORD::get, new Item.Properties()));
-    public static final DeferredHolder<Item, Item> SLASHBLADE_SAYA = ITEMS.register("slashblade_saya",
+    public static final DeferredHolder<Item, CompoundPartItem> SLASHBLADE_SAYA = ITEMS.register("slashblade_saya",
             () -> new CompoundPartItem(PartTypes.ROD::get, new Item.Properties()));
     public static final DeferredHolder<Item, Item> CATALYST_SLASHBLADE = item("catalyst_slashblade");
     public static final DeferredHolder<Item, Item> KONPAKU_CORE = core("konpaku_core", "konpaku");
@@ -136,7 +153,9 @@ public final class SlashBladeModule implements SGEXModule {
     }
 
     public static boolean hasKoshirae(ItemStack stack) {
-        return stack != null && !stack.isEmpty() && CoreHelper.hasCore(stack, KOSHIRAE_FAMILY);
+        return stack != null && !stack.isEmpty() && (CoreHelper.hasCore(stack, KOSHIRAE_FAMILY)
+                || stack.getOrDefault(SGEXDataComponents.RECONSTRUCTION_CATALYST.get(),
+                        ItemContainerContents.EMPTY).copyOne().is(CATALYST_SLASHBLADE.get()));
     }
 
     /** Copies SlashBlade data onto a catalyst or reforged blade, respecting SGEXConfig.SHOULD_CONSUME_SLASHBLADE. */
@@ -150,6 +169,16 @@ public final class SlashBladeModule implements SGEXModule {
         }
         if (target.is(CATALYST_SLASHBLADE.get())) {
             target.set(SGEXDataComponents.SLASHBLADE_FULL_INHERIT.get(), fullInherit);
+        }
+        // Koshirae compares each counter even when the original blade stays in the smithing table.
+        if (target.is(CATALYST_SLASHBLADE.get())) {
+            BladeStateAccess.of(source).ifPresent(state -> CustomData.update(DataComponents.CUSTOM_DATA, target, tag -> {
+                CompoundTag progress = new CompoundTag();
+                progress.putInt("souls", state.getProudSoulCount());
+                progress.putInt("kills", state.getKillCount());
+                progress.putInt("refine", state.getRefine());
+                tag.put("sgex_koshirae_progress", progress);
+            }));
         }
         boolean copied = false;
 
@@ -167,7 +196,7 @@ public final class SlashBladeModule implements SGEXModule {
                 CompoundTag serialized = srcState.serializeNBT();
                 if (!fullInherit) {
                     CompoundTag appearance = new CompoundTag();
-                    for (String key : new String[]{"ModelName", "TextureName", "SpecialAttackType", "SpecialEffects"}) {
+                    for (String key : APPEARANCE_KEYS) {
                         if (serialized.contains(key)) {
                             appearance.put(key, serialized.get(key).copy());
                         }
@@ -199,7 +228,7 @@ public final class SlashBladeModule implements SGEXModule {
                 if (sourceTag.contains("bladeState")) {
                     CompoundTag bladeState = sourceTag.getCompound("bladeState");
                     CompoundTag appearanceState = new CompoundTag();
-                    for (String key : new String[]{"ModelName", "TextureName", "SpecialAttackType", "SpecialEffects"}) {
+                    for (String key : APPEARANCE_KEYS) {
                         if (bladeState.contains(key)) {
                             appearanceState.put(key, bladeState.get(key).copy());
                         }
@@ -237,7 +266,7 @@ public final class SlashBladeModule implements SGEXModule {
             merged.putInt("killCount", Math.max(kills, source.getInt("killCount")));
             merged.putInt("RepairCounter", Math.max(refine, source.getInt("RepairCounter")));
         } else {
-            for (String key : new String[]{"ModelName", "TextureName", "SpecialAttackType", "SpecialEffects"}) {
+            for (String key : APPEARANCE_KEYS) {
                 if (source.contains(key)) {
                     merged.put(key, source.get(key).copy());
                 }
@@ -344,6 +373,37 @@ public final class SlashBladeModule implements SGEXModule {
         return Math.max(customRefine, nativeRefine);
     }
 
+    public static ItemStack bewitchedExample(ItemStack blade, HolderLookup.Provider access) {
+        ItemStack example = blade.copy();
+        example.set(DataComponents.CUSTOM_NAME, Component.translatable("tooltip.sgex.koshirae.input"));
+        example.enchant(access.lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(Enchantments.SHARPNESS), 1);
+        return example;
+    }
+
+    public static ItemStack applyKoshirae(ItemStack left, ItemStack right) {
+        if (!left.is(REFORGED_SLASHBLADE.get()) || !right.is(CATALYST_SLASHBLADE.get())
+                || !SwordType.from(left).contains(SwordType.BEWITCHED)
+                || !right.has(SGEXDataComponents.SLASHBLADE_FULL_INHERIT.get())
+                        && !right.has(SGEXDataComponents.CATALYST_SOURCE.get())) return ItemStack.EMPTY;
+        ItemStack output = left.copy();
+        var before = BladeStateAccess.of(left).orElseThrow();
+        var progress = right.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag()
+                .getCompound("sgex_koshirae_progress");
+        applyCatalystStateToBlade(right, output);
+        var after = BladeStateAccess.of(output).orElseThrow();
+        after.setProudSoulCount(Math.max(after.getProudSoulCount(),
+                Math.max(before.getProudSoulCount(), progress.getInt("souls"))));
+        after.setKillCount(Math.max(after.getKillCount(), Math.max(before.getKillCount(), progress.getInt("kills"))));
+        after.setRefine(Math.max(after.getRefine(), Math.max(before.getRefine(), progress.getInt("refine"))));
+        if (right.getOrDefault(SGEXDataComponents.SLASHBLADE_FULL_INHERIT.get(),
+                right.has(SGEXDataComponents.CATALYST_SOURCE.get()))) {
+            mergeEnchantments(output, right.getOrDefault(DataComponents.ENCHANTMENTS, ItemEnchantments.EMPTY));
+        }
+        output.set(SGEXDataComponents.RECONSTRUCTION_CATALYST.get(),
+                ItemContainerContents.fromItems(java.util.List.of(right.copyWithCount(1))));
+        return output;
+    }
+
     private static void onAnvilUpdate(AnvilUpdateEvent event) {
         ItemStack left = event.getLeft();
         ItemStack right = event.getRight();
@@ -353,13 +413,20 @@ public final class SlashBladeModule implements SGEXModule {
 
         boolean isBladeHost = left.getItem() instanceof ReforgedSlashBladeItem
                 || left.getItem() instanceof NativeReforgedSlashBladeItem;
-        if ((isBladeHost || CoreHelper.hasCore(left, KOSHIRAE_FAMILY))
-                && right.is(CATALYST_SLASHBLADE.get())) {
-            ItemStack output = left.copy();
-            applyCatalystStateToBlade(right, output);
-            if (right.getOrDefault(SGEXDataComponents.SLASHBLADE_FULL_INHERIT.get(),
-                    right.has(SGEXDataComponents.CATALYST_SOURCE.get()))) {
-                mergeEnchantments(output, right.getOrDefault(DataComponents.ENCHANTMENTS, ItemEnchantments.EMPTY));
+        if (right.is(CATALYST_SLASHBLADE.get())) {
+            ItemStack output;
+            if (isBladeHost) {
+                output = applyKoshirae(left, right);
+                if (output.isEmpty()) return;
+            } else if (CoreHelper.hasCore(left, KOSHIRAE_FAMILY)) {
+                output = left.copy();
+                applyCatalystStateToBlade(right, output);
+                if (right.getOrDefault(SGEXDataComponents.SLASHBLADE_FULL_INHERIT.get(),
+                        right.has(SGEXDataComponents.CATALYST_SOURCE.get()))) {
+                    mergeEnchantments(output, right.getOrDefault(DataComponents.ENCHANTMENTS, ItemEnchantments.EMPTY));
+                }
+            } else {
+                return;
             }
             event.setOutput(output);
             event.setCost(3);

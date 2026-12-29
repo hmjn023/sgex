@@ -1,6 +1,7 @@
 package hmjn023.sgex.registry;
 
 import hmjn023.sgex.SGEX;
+import hmjn023.sgex.recipe.WeaponExamples;
 import hmjn023.sgex.block.SGEXBlocks;
 import hmjn023.sgex.item.SGEXItems;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -40,7 +41,12 @@ public final class SGEXCreativeTabs {
                                 .filter(entry -> !entry.getKey().location().getPath().equals("mekanic_arrow"))
                                 .sorted(java.util.Comparator.comparing(entry -> entry.getKey().location().getPath()))
                                 .map(java.util.Map.Entry::getValue)
-                                .forEach(item -> add(output, added, item));
+                                .forEach(item -> {
+                                    if (added.add(item)) {
+                                        ItemStack stack = WeaponExamples.create(item, parameters.holders());
+                                        if (!stack.isEmpty()) output.accept(stack);
+                                    }
+                                });
                     })
                     .build());
 

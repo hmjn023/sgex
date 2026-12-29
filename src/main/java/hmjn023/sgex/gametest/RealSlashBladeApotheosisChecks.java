@@ -2,6 +2,7 @@ package hmjn023.sgex.gametest;
 
 import dev.shadowsoffire.apotheosis.loot.LootCategory;
 import mods.flammpfeil.slashblade.capability.slashblade.BladeStateAccess;
+import mods.flammpfeil.slashblade.client.renderer.CarryType;
 import mods.flammpfeil.slashblade.item.ItemSlashBlade;
 import hmjn023.sgex.SGEX;
 import hmjn023.sgex.config.SGEXConfig;
@@ -11,6 +12,7 @@ import hmjn023.sgex.module.compat.slashblade.SlashBladeModule;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.phys.Vec3;
 import net.silentchaos512.gear.api.item.GearItem;
 import net.silentchaos512.gear.api.util.DataResource;
 import net.silentchaos512.gear.gear.material.MaterialInstance;
@@ -42,6 +44,9 @@ public final class RealSlashBladeApotheosisChecks {
         ResourceLocation effect = ResourceLocation.fromNamespaceAndPath("slashblade", "wither_edge");
         stateOpt.get().setModel(model);
         stateOpt.get().setTexture(texture);
+        stateOpt.get().setCarryType(CarryType.NINJA);
+        stateOpt.get().setAdjust(new Vec3(0.25, 0.5, 0));
+        stateOpt.get().setFirstPersonOffset(new Vec3(0, -0.25, 0.5));
         stateOpt.get().addSpecialEffect(effect);
         ItemStack catalyst = new ItemStack(SlashBladeModule.CATALYST_SLASHBLADE.get());
         helper.assertTrue(SlashBladeModule.copyBladeData(blade, catalyst),
@@ -53,6 +58,10 @@ public final class RealSlashBladeApotheosisChecks {
                 "Rebuilt blade must retain the original model");
         helper.assertTrue(restoredState.getTexture().filter(texture::equals).isPresent(),
                 "Rebuilt blade must retain the original texture");
+        helper.assertTrue(restoredState.getCarryType() == CarryType.NINJA
+                        && restoredState.getAdjust().equals(new Vec3(0.25, 0.5, 0))
+                        && restoredState.getFirstPersonOffset().equals(new Vec3(0, -0.25, 0.5)),
+                "Rebuilt blade must retain carry type and model offsets");
         helper.assertTrue(restoredState.hasSpecialEffect(effect),
                 "Rebuilt blade must retain the original special effects");
         if (SGEXConfig.SHOULD_CONSUME_SLASHBLADE.get()) {

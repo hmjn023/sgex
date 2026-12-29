@@ -1,13 +1,16 @@
 package hmjn023.sgex.client;
 
 import hmjn023.sgex.SGEX;
+import hmjn023.sgex.module.compat.jei.JeiVisualCheck;
 import hmjn023.sgex.block.SGEXBlocks;
 import hmjn023.sgex.data.CoreAttachment;
 import hmjn023.sgex.data.CoreInstallMode;
-import hmjn023.sgex.util.CoreHelper;
 import hmjn023.sgex.data.InstalledCores;
+import hmjn023.sgex.module.compat.slashblade.SlashBladeVisualCheck;
+import hmjn023.sgex.module.compat.tacz.TaCZVisualCheck;
 import hmjn023.sgex.registry.SGEXCreativeTabs;
 import hmjn023.sgex.registry.SGEXDataComponents;
+import hmjn023.sgex.util.CoreHelper;
 import net.minecraft.client.CameraType;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Screenshot;
@@ -37,6 +40,7 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.ModList;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.silentchaos512.gear.api.util.DataResource;
@@ -83,6 +87,18 @@ public final class SGEXVisualVerifier {
 
         tickCounter++;
         try {
+            if (Boolean.getBoolean("sgex.verifyJei") && tickCounter >= 78) {
+                int elapsed = tickCounter - 78;
+                int index = elapsed / 14;
+                if (index >= JeiVisualCheck.STEPS.size()) {
+                    finish(mc);
+                    return;
+                }
+                String path = JeiVisualCheck.STEPS.get(index);
+                if (elapsed % 14 == 0) JeiVisualCheck.show(path);
+                if (elapsed % 14 == 10) takeShot(mc, "jei_" + path + ".png");
+                return;
+            }
             if (stage == 0 && tickCounter == 40) {
                 CreativeModeInventoryScreen screen = new CreativeModeInventoryScreen(
                         mc.player,
@@ -119,27 +135,81 @@ public final class SGEXVisualVerifier {
                 stage = 5;
             } else if (stage == 5 && tickCounter == 125) {
                 takeShot(mc, "04_mekasuit_3d_and_hud.png");
+                mc.player.getInventory().selected = 0;
                 equipDeTraceAndRebuiltScene(mc, SGEXShaders.isCosmicReady() && SGEXShaders.isTraceReady());
                 mc.options.setCameraType(CameraType.THIRD_PERSON_FRONT);
                 stage = 6;
-            } else if (stage == 6 && tickCounter == 150) {
+            } else if (stage == 6 && tickCounter == 145) {
+                if (ModList.get().isLoaded("slashblade")) {
+                    takeShot(mc, "05a_original_slashblade.png");
+                    mc.options.setCameraType(CameraType.FIRST_PERSON);
+                }
+            } else if (stage == 6 && tickCounter == 165 && ModList.get().isLoaded("slashblade")) {
+                takeShot(mc, "05a_original_first_person.png");
+                mc.options.setCameraType(CameraType.THIRD_PERSON_FRONT);
+                mc.player.getInventory().selected = 1;
+                // Slot zero otherwise renders as a second sheathed sword on the player's waist.
+                var server = mc.getSingleplayerServer();
+                var uuid = mc.player.getUUID();
+                server.execute(() -> {
+                    var player = server.getPlayerList().getPlayer(uuid);
+                    if (player != null) {
+                        player.getInventory().setItem(0, ItemStack.EMPTY);
+                        player.inventoryMenu.broadcastFullState();
+                    }
+                });
+            } else if (stage == 6 && tickCounter == 185) {
                 LOGGER.info("SGEX visual check: trace chest tier={}",
                         SGEXShaders.getTraceTier(mc.player.getItemBySlot(EquipmentSlot.CHEST)));
                 takeShot(mc, "05_de_trace_and_rebuilt_gears.png");
                 mc.options.setCameraType(CameraType.FIRST_PERSON);
-                openFluidTransmuter(mc);
                 stage = 7;
-            } else if (stage == 7 && tickCounter == 170) {
+            } else if (stage == 7 && tickCounter == 205) {
+                if (ModList.get().isLoaded("slashblade")) {
+                    takeShot(mc, "05b_slashblade_first_person.png");
+                }
+                openFluidTransmuter(mc);
+                stage = 8;
+            } else if (stage == 8 && tickCounter == 225) {
                 takeShot(mc, "06_fluid_transmuter_gui.png");
-                done = true;
-                LOGGER.info("SGEX Compat Visual Verification complete. Stopping client.");
-                mc.stop();
+                if (ModList.get().isLoaded("tacz")) {
+                    mc.player.closeContainer();
+                    mc.player.getInventory().selected = 0;
+                    var server = mc.getSingleplayerServer();
+                    var uuid = mc.player.getUUID();
+                    server.execute(() -> TaCZVisualCheck.equipPair(server.getPlayerList().getPlayer(uuid)));
+                    stage = 9;
+                } else {
+                    finish(mc);
+                }
+            } else if (stage == 9 && tickCounter == 285) {
+                takeShot(mc, "07a_original_gun_first.png");
+                mc.options.setCameraType(CameraType.THIRD_PERSON_FRONT);
+                stage = 10;
+            } else if (stage == 10 && tickCounter == 310) {
+                takeShot(mc, "07b_original_gun_third.png");
+                mc.player.getInventory().selected = 1;
+                mc.options.setCameraType(CameraType.FIRST_PERSON);
+                stage = 11;
+            } else if (stage == 11 && tickCounter == 370) {
+                takeShot(mc, "08a_blitz_gun_first.png");
+                mc.options.setCameraType(CameraType.THIRD_PERSON_FRONT);
+                stage = 12;
+            } else if (stage == 12 && tickCounter == 395) {
+                takeShot(mc, "08b_blitz_gun_third.png");
+                finish(mc);
             }
         } catch (Throwable t) {
             LOGGER.error("SGEX Visual Verification error at stage {}", stage, t);
             done = true;
             mc.stop();
         }
+    }
+
+    private static void finish(Minecraft mc) {
+        done = true;
+        LOGGER.info("SGEX Compat Visual Verification complete. Stopping client.");
+        mc.stop();
     }
 
     private static void selectSgexTab(CreativeModeInventoryScreen screen) {
@@ -246,8 +316,11 @@ public final class SGEXVisualVerifier {
 
             ItemStack sword = new ItemStack(Items.NETHERITE_SWORD);
             sword.set(SGEXDataComponents.CORES.get(), new InstalledCores(List.of(celestial)));
-            sp.getInventory().setItem(0, sword);
-            sp.getInventory().setItem(1, sgexItem("reforged_slashblade"));
+            if (ModList.get().isLoaded("slashblade")) {
+                SlashBladeVisualCheck.equipPair(sp);
+            } else {
+                sp.getInventory().setItem(0, sword);
+            }
             sp.getInventory().setItem(2, sgexItem("blitz_gun"));
             sp.getInventory().setItem(3, sgexItem("revival_spellbook"));
             sp.getInventory().setItem(4, sgexItem("meka_edge"));
@@ -314,7 +387,6 @@ public final class SGEXVisualVerifier {
             sp.setItemSlot(EquipmentSlot.LEGS, legs);
             sp.setItemSlot(EquipmentSlot.FEET, boots);
             sp.inventoryMenu.broadcastFullState();
-            sp.getInventory().selected = 1; // reforged_slashblade
         });
     }
 

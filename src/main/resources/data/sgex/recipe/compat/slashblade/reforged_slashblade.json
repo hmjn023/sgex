@@ -5,11 +5,9 @@
   "type": "sgex:reconstruction_shapeless",
   "category": "equipment",
   "ingredients": [
-    {"item": "sgex:reforged_slashblade_blueprint"},
-    {"item": "sgex:catalyst_slashblade"},
     {"item": "sgex:slashblade_blade"},
     {"item": "sgex:slashblade_saya"},
-    {"item": "minecraft:blaze_rod"}
+    {"item": "silentgear:rod"}
   ],
   "result": {
     "id": "sgex:reforged_slashblade",

@@ -6,6 +6,7 @@
     "plugin": "hmjn023.sgex.mixin.slashblade.SlashBladeMixinPlugin",
     "mixins": [
         "AttackHelperMixin",
+        "SmithingMenuMixin",
         "ItemSlashBladeMixin"
     ],
     "client": [

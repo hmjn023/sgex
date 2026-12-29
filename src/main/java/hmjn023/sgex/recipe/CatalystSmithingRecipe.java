@@ -13,18 +13,16 @@ import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.component.ItemContainerContents;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.RecipeSerializer;
-import net.minecraft.world.item.crafting.SmithingRecipe;
 import net.minecraft.world.item.crafting.SmithingRecipeInput;
-import net.minecraft.world.level.Level;
+import net.minecraft.world.item.crafting.SmithingTransformRecipe;
 import net.neoforged.fml.ModList;
 
 import java.util.List;
-import java.util.stream.Stream;
-import net.minecraft.world.item.component.ItemContainerContents;
 
-public final class CatalystSmithingRecipe implements SmithingRecipe {
+public final class CatalystSmithingRecipe extends SmithingTransformRecipe {
     public static final RecipeSerializer<CatalystSmithingRecipe> SERIALIZER = new RecipeSerializer<>() {
         private final MapCodec<CatalystSmithingRecipe> codec = RecordCodecBuilder.mapCodec(instance -> instance.group(
                 Ingredient.CODEC.fieldOf("template").forGetter(r -> r.template),
@@ -67,18 +65,13 @@ public final class CatalystSmithingRecipe implements SmithingRecipe {
             ItemStack result,
             boolean slashbladeRule
     ) {
+        // Expose the three slots to viewers that handle vanilla smithing transforms.
+        super(template, base, addition, result);
         this.template = template;
         this.base = base;
         this.addition = addition;
         this.result = result;
         this.slashbladeRule = slashbladeRule;
-    }
-
-    @Override
-    public boolean matches(SmithingRecipeInput input, Level level) {
-        return template.test(input.template())
-                && base.test(input.base())
-                && addition.test(input.addition());
     }
 
     @Override
@@ -129,7 +122,7 @@ public final class CatalystSmithingRecipe implements SmithingRecipe {
     @Override
     public NonNullList<ItemStack> getRemainingItems(SmithingRecipeInput input) {
         NonNullList<ItemStack> remaining = NonNullList.withSize(input.size(), ItemStack.EMPTY);
-        if (slashbladeRule && !SGEXConfig.SHOULD_CONSUME_SLASHBLADE.get()) {
+        if (keepsBase()) {
             ItemStack baseStack = input.base();
             if (!baseStack.isEmpty()) {
                 remaining.set(1, baseStack.copyWithCount(1));
@@ -143,24 +136,12 @@ public final class CatalystSmithingRecipe implements SmithingRecipe {
         return result.copy();
     }
 
-    @Override
-    public boolean isTemplateIngredient(ItemStack stack) {
-        return template.test(stack);
-    }
+    public Ingredient templateIngredient() { return template; }
+    public Ingredient baseIngredient() { return base; }
+    public Ingredient additionIngredient() { return addition; }
 
-    @Override
-    public boolean isBaseIngredient(ItemStack stack) {
-        return base.test(stack);
-    }
-
-    @Override
-    public boolean isAdditionIngredient(ItemStack stack) {
-        return addition.test(stack);
-    }
-
-    @Override
-    public boolean isIncomplete() {
-        return Stream.of(template, base, addition).anyMatch(Ingredient::hasNoItems);
+    public boolean keepsBase() {
+        return slashbladeRule && !SGEXConfig.SHOULD_CONSUME_SLASHBLADE.get();
     }
 
     @Override

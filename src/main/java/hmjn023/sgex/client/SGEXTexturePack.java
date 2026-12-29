@@ -76,11 +76,14 @@ public final class SGEXTexturePack extends AbstractPackResources {
                 var reader = new BufferedReader(new InputStreamReader(input, StandardCharsets.UTF_8))) {
             String line;
             while ((line = reader.readLine()) != null) {
-                // SGEX path, TiCEX path, vanilla fallback, PNG CRC32, optional animation CRC32.
+                // SGEX path, TiCEX path, fallback, PNG CRC32, optional animation CRC32.
                 String[] row = line.split(" ");
                 String target = "textures/" + row[0] + ".png";
                 if (archive != null && addExternal(target, row[1], row[3], row[4])) {
                     matched++;
+                } else if (row[2].equals("sgex")) {
+                    addBundled(target);
+                    if (target.startsWith("textures/fluid/")) addBundled(target + ".mcmeta");
                 } else if (!row[2].equals("-")) {
                     addVanilla(target, "textures/" + row[2] + ".png");
                     addVanilla(target + ".mcmeta", "textures/" + row[2] + ".png.mcmeta");
@@ -103,10 +106,15 @@ public final class SGEXTexturePack extends AbstractPackResources {
             try {
                 return new ZipFile(file.toFile());
             } catch (IOException e) {
-                LOGGER.warn("Cannot open {}, using vanilla textures", file, e);
+                LOGGER.warn("Cannot open {}, using default textures", file, e);
             }
         }
         return null;
+    }
+
+    // Serve the PNG and its animation from the same pack so external metadata cannot leak into defaults.
+    private void addBundled(String target) {
+        resources.put(ResourceLocation.fromNamespaceAndPath(SGEX.MODID, target), () -> local(target));
     }
 
     private void addVanilla(String target, String source) {

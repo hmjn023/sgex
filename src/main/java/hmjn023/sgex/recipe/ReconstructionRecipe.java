@@ -48,7 +48,37 @@ public final class ReconstructionRecipe implements CraftingRecipe {
     private ReconstructionRecipe(ShapelessRecipe delegate) { this.delegate = delegate; }
     private ReconstructionRecipe(ShapedRecipe delegate) { this.delegate = delegate; }
 
-    @Override public boolean matches(CraftingInput input, Level level) { return delegate.matches(input, level); }
+    public int width() { return delegate instanceof ShapedRecipe shaped ? shaped.getWidth() : 0; }
+    public int height() { return delegate instanceof ShapedRecipe shaped ? shaped.getHeight() : 0; }
+
+    @Override
+    public boolean matches(CraftingInput input, Level level) {
+        if (!delegate.matches(input, level)) return false;
+        return !isBlade(delegate.getResultItem(level.registryAccess())) || bladeParts(input).size() == 3;
+    }
+
+    private static boolean isBlade(ItemStack stack) {
+        return BuiltInRegistries.ITEM.getKey(stack.getItem()).getPath().equals("reforged_slashblade");
+    }
+
+    private static List<PartInstance> bladeParts(CraftingInput input) {
+        // Both the sheath and handle use rod materials. Keep the actual handle first for GearData.
+        PartInstance edge = null;
+        PartInstance handle = null;
+        PartInstance sheath = null;
+        for (var stack : input.items()) {
+            if (stack.isEmpty()) continue;
+            var part = PartInstance.from(stack, false);
+            if (part == null || !part.isValid() || part.getMaterials().isEmpty()) return List.of();
+            switch (BuiltInRegistries.ITEM.getKey(stack.getItem()).toString()) {
+                case "sgex:slashblade_blade" -> edge = part;
+                case "sgex:slashblade_saya" -> sheath = part;
+                case "silentgear:rod" -> handle = part;
+                default -> { return List.of(); }
+            }
+        }
+        return edge == null || handle == null || sheath == null ? List.of() : List.of(edge, handle, sheath);
+    }
     @Override public boolean canCraftInDimensions(int width, int height) { return delegate.canCraftInDimensions(width, height); }
     @Override public CraftingBookCategory category() { return delegate.category(); }
     @Override public String getGroup() { return delegate.getGroup(); }
@@ -69,6 +99,11 @@ public final class ReconstructionRecipe implements CraftingRecipe {
     public ItemStack assemble(CraftingInput input, HolderLookup.Provider registries) {
         ItemStack result = delegate.assemble(input, registries);
         if (result.isEmpty()) return result;
+
+        if (isBlade(result)) {
+            var blade = bladeParts(input);
+            return blade.isEmpty() ? ItemStack.EMPTY : ReconstructionDefaults.construct(result, blade);
+        }
 
         List<PartInstance> parts = new ArrayList<>();
         ItemStack catalyst = ItemStack.EMPTY;

@@ -1,5 +1,6 @@
 package hmjn023.sgex.event;
 
+import hmjn023.sgex.SGEX;
 import hmjn023.sgex.block.SGEXBlocks;
 import hmjn023.sgex.block.entity.SGEXBlockEntities;
 import hmjn023.sgex.core.CoreEffectHandlers;
@@ -11,6 +12,8 @@ import hmjn023.sgex.registry.SGEXDataComponents;
 import hmjn023.sgex.registry.SGEXRegistries;
 import hmjn023.sgex.util.CoreHelper;
 import net.minecraft.ChatFormatting;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.locale.Language;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -156,6 +159,13 @@ public final class SGEXEventHandlers {
 
     public static void onItemTooltip(ItemTooltipEvent event) {
         ItemStack stack = event.getItemStack();
+        ResourceLocation id = BuiltInRegistries.ITEM.getKey(stack.getItem());
+        if (SGEX.MODID.equals(id.getNamespace())) {
+            String key = "tooltip.sgex.usage." + id.getPath();
+            if (Language.getInstance().has(key)) {
+                event.getToolTip().add(Component.translatable(key).withStyle(ChatFormatting.GRAY));
+            }
+        }
         if (!CoreHelper.isSilentGearItem(stack)) {
             return;
         }

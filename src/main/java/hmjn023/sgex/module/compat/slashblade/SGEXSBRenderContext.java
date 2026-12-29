@@ -30,7 +30,11 @@ public final class SGEXSBRenderContext {
             if (SlashBladeModule.hasKoshirae(stack)) {
                 PART_COLORS.remove();
             } else {
-                PART_COLORS.set(new PartColors(colorFor(stack, PartTypes.MAIN.get()), colorFor(stack, PartTypes.ROD.get())));
+                int handle = colorFor(stack, PartTypes.ROD.get());
+                int saya = GearData.getConstruction(stack).parts().stream()
+                        .filter(part -> part.getItem().is(SlashBladeModule.SLASHBLADE_SAYA.get()))
+                        .findFirst().map(part -> part.getColor(stack) | 0xFF000000).orElse(handle);
+                PART_COLORS.set(new PartColors(colorFor(stack, PartTypes.MAIN.get()), saya));
             }
         } else {
             ACTIVE_STACK.remove();

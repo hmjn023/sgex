@@ -37,7 +37,6 @@ public final class ReconstructionPartRecipe extends CustomRecipe {
     };
 
     private static final Map<String, Target> TARGETS = Map.of(
-            "catalyst_slashblade", new Target("reforged_slashblade", "reforged_slashblade_blueprint"),
             "catalyst_irons_spellbook", new Target("revival_spellbook", "revival_spellbook_blueprint"),
             "catalyst_kinetic_gun", new Target("blitz_gun", "blitz_gun_blueprint"),
             "catalyst_meka_edge", new Target("meka_edge", ""),

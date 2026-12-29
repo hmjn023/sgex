@@ -4,6 +4,10 @@
 
 package hmjn023.sgex.module.compat.tacz;
 
+import com.tacz.guns.api.item.builder.GunItemBuilder;
+import com.tacz.guns.api.item.gun.FireMode;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.core.HolderLookup;
 import com.tacz.guns.api.event.common.EntityHurtByGunEvent;
 import com.tacz.guns.api.event.common.EntityKillByGunEvent;
 import com.tacz.guns.api.event.common.GunDamageSourcePart;
@@ -43,6 +47,11 @@ import java.util.Set;
 
 /** Combines TaCZ bullet and gunstock melee damage with SGear attack stats, crits, and traits. */
 public final class TaCZModule implements SGEXModule {
+    public static ItemStack exampleSource(HolderLookup.Provider access) {
+        return GunItemBuilder.create().setId(ResourceLocation.parse("tacz:ak47"))
+                .setAmmoCount(7).setFireMode(FireMode.AUTO).build(access);
+    }
+
     private static final String FIRING_GUN = "sgex:blitz_firing_gun";
     private static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(SGEX.MODID);
     public static final DeferredHolder<Item, Item> BLITZ_GUN =
@@ -67,6 +76,11 @@ public final class TaCZModule implements SGEXModule {
         neoForgeEventBus.addListener(TaCZModule::onMelee);
         neoForgeEventBus.addListener(TaCZModule::onFire);
         neoForgeEventBus.addListener(TaCZModule::onBulletJoin);
+    }
+
+    @Override
+    public void initializeClient(IEventBus modEventBus) {
+        modEventBus.addListener(TaCZClientHooks::onClientSetup);
     }
 
     private static void addGearComponents(ModifyDefaultComponentsEvent event) {

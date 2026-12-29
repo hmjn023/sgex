@@ -38,8 +38,9 @@ to `false` in `config/sgex-client.toml` to disable the extra gear passes.
 
 ### Textures
 
-SGEX works without TiCEX. By default, it uses vanilla textures for items,
-blocks, fluids and trim palettes that previously shipped TiCEX images. The
+SGEX works without TiCEX. SGEX includes original item icons, animated fluids,
+alloy blocks and Fluid Transmuter textures. The RF furnaces and some trim
+palettes use vanilla textures when no external archive is available. The
 Fluid Transmuter can also use the Tinkers' Construct alloyer background.
 
 To use the original artwork, point `config/sgex/ticex.jar` in the client game
@@ -52,6 +53,34 @@ Ordinary resource packs overriding the SGEX paths take priority.
 
 See the [texture mapping](docs/sgear_migration/texture_origins.csv) and
 [source audit](docs/sgear_migration/source_audit.md) for provenance and limitations.
+
+## Rebuilding weapons
+
+### Reforged SlashBlade
+
+Use the reusable Reforged SlashBlade blueprint with a Silent Gear sword
+blueprint and two main materials to craft the blade. Use the same SGEX
+blueprint with a rod blueprint and two rod materials for the sheath.
+Combine the blade, sheath and a regular Silent Gear rod in any order.
+You can choose a different material for each part.
+
+For optional **Koshirae**, name and enchant the finished blade to make it
+bewitched. Put it in the left anvil slot and a SlashBlade catalyst in the
+right slot. This costs three levels. Each of the ProudSoul, kill and refine
+counts keeps the higher value. Look up the Reforged SlashBlade in JEI and
+select the crafting or anvil tab to see these steps.
+
+### Catalysts and Blitz Guns
+
+At a smithing table, place a Reconstruction Template, the original weapon
+and a Reconstruction Core from left to right. Take the resulting catalyst.
+This consumes a TaCZ gun. A SlashBlade stays in the base slot by default.
+With `shouldConsumeSlashblade` enabled, smithing consumes the blade and
+transfers its full state.
+
+Craft a Blitz Gun with its reusable blueprint, the gun catalyst, two
+Crimson Steel Ingots and gunpowder. Use a configured TaCZ gun as the
+source to carry over its gun ID and ammunition.
 
 ## Mekanism and ProjectE armor cores
 

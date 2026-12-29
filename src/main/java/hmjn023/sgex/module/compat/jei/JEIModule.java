@@ -33,6 +33,7 @@ public final class JEIModule implements SGEXModule {
             ResourceLocation.fromNamespaceAndPath(SGEX.MODID, "core/embossment_installation")
     );
     private static volatile Object jeiRuntime;
+    static Object runtime() { return jeiRuntime; }
 
     @Override
     public void initialize(IEventBus modEventBus, IEventBus neoForgeEventBus) {
