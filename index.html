@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SGEX | Silent Gear 拡張ガイド</title>
+<meta name="description" content="Minecraft 1.21.1向けSilent Gearアドオン。合金の作り方から抜刀剣や銃の再構築、防具の強化、装備整備台での回収まで、ゲーム画面と一緒に紹介します。">
+<link rel="icon" href="img/reconstruction_template.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body id="top">
+<header><nav>
+<a class="brand" href="#top"><img src="img/reconstruction_template.png" alt="">SGEX</a>
+<a href="#guide">遊び方</a><a href="#mods">連携MOD</a><a href="#setup">導入方法</a>
+<a class="git" href="https://github.com/hmjn023/sgex">GitHub ↗</a>
+</nav></header>
+<main>
+<div class="hero">
+<a class="scene" href="img/05_de_trace_and_rebuilt_gears.png"><img src="img/05_de_trace_and_rebuilt_gears.png" alt="雪山で防具を着て武器を構えるプレイヤー"></a>
+<div class="wrap">
+<small>MINECRAFT 1.21.1　 /　 NEOFORGE</small>
+<h1><svg viewBox="0 0 33 7" role="img" aria-label="SGEX"><path fill="currentColor" d="M0 0h7v1.6H2v1.1h5V7H0V5.4h5V4.3H0zM8.5 0h7v1.6h-5v3.8h3V4.3h-2V2.7h4V7h-7zM17 0h7v1.6h-5v1.1h4v1.6h-4v1.1h5V7h-7zM25.5 0h2.3v1.5H30V0h2.5v2h-1v1h-1v1h1v1h1v2H30V5.5h-2.2V7h-2.3V5h1V4h1V3h-1V2h-1z"/></svg>
+<span>素材から選ぶ、自分だけの装備。</span></h1>
+<p>Silent Gear の装備に、ほかのMODの力を。<br>刀身と鞘を別々に鍛えたり、ひとつの防具にメカと魔法の機能を組み合わせたりできます。</p>
+<div class="actions"><a class="button" href="#guide">遊び方を見る　↓</a><a href="https://github.com/hmjn023/sgex/releases/tag/v0.3.1">v0.3.1 を入手 ↗</a></div>
+</div></div>
+<div class="wrap">
+<section id="guide">
+<small>FIELD GUIDE</small><h2>SGEXでできること</h2>
+<div class="links"><a href="#alloy">01　合金</a><a href="#rebuild">02　再構築</a><a href="#armor">03　防具</a><a href="#fluid">04　液体変換</a><a href="#recover">05　整備</a></div>
+<p class="note">画像を選ぶと原寸で開きます。画面は開発中の英語版で、導入したMODによって表示されるアイテムが変わります。</p>
+<article id="alloy">
+<div><small>01　/　MATERIALS</small><h3>戦い方に合わせて合金を選ぶ</h3>
+<p>まず作業台で再構築コアを作ります。中央にアズールエレクトラム、四隅にアメジストの欠片、上下にブレイズパウダー、左右にシュルカーの殻を置きます。</p>
+<p>Silent Gear の合金作成で、再構築コア1個に次の材料を加えると、各合金のインゴットが3個できます。</p>
+<dl>
+<dt>エーテル ｜ クリティカルと防具貫通</dt><dd>クリムゾンスチール、アズールエレクトラム、金</dd>
+<dt>オド ｜ 騎乗中や地下での戦闘</dt><dd>クリムゾンスチール、アメジストの欠片2個、ブレイズロッド</dd>
+<dt>アストラル ｜ 晴れた夜の屋外戦</dt><dd>クリムゾンアイアン、アズールシルバー、マグマクリーム</dd>
+</dl>
+<p><strong>手持ちの装備に特性を刻む</strong>　作業台で装備・特性を持つパーツ・ダイヤモンドを組み合わせると、パーツの特性をまとめて転写できます。別のパーツでやり直すと、前に刻んだ特性は上書きされます。</p></div>
+<figure><a href="img/01_compat_creative_tab_top.png"><img src="img/01_compat_creative_tab_top.png" alt="SGEXのクリエイティブタブに並ぶインゴットや触媒"></a><figcaption>SGEXタブ上段に並ぶ素材・設計図・触媒</figcaption><table><caption>作業台 ｜ 再構築コア</caption><tr><td>アメジストの欠片</td><td>ブレイズパウダー</td><td>アメジストの欠片</td></tr><tr><td>シュルカーの殻</td><td>アズールエレクトラム</td><td>シュルカーの殻</td></tr><tr><td>アメジストの欠片</td><td>ブレイズパウダー</td><td>アメジストの欠片</td></tr></table></figure>
+</article>
+<article id="rebuild">
+<div><small>02　/　RECONSTRUCTION</small><h3>愛用の銃や魔導書を作り直す</h3>
+<p>鍛冶台に左から<strong>再構築テンプレート → 元の装備 → 再構築コア</strong>の順で置くと、元の装備の情報を持つ「触媒」ができます。テンプレートは設計図用の紙3枚、再構築コア、ダイヤモンドで作れます。</p>
+<p><strong>TaCZの銃は触媒を作ると消費されます。</strong>銃種や残弾を引き継ぎたい銃を選んでください。再鍛抜刀剣は刀身と鞘から新しく作れます。</p></div>
+<figure><a href="img/05_de_trace_and_rebuilt_gears.png"><img loading="lazy" src="img/05_de_trace_and_rebuilt_gears.png" alt="赤く光る武器を手にした正面視点"></a><figcaption>武器を持ったときの見た目。原寸では手持ち欄も確認できます。</figcaption></figure>
+</article>
+<div class="items">
+<div><img src="img/blitz_gun.png" alt=""><h4>ブリッツガン</h4><small>TaCZ</small><p>作業台で銃の触媒、専用設計図、盾板、道具棒を組み合わせます。射撃に素材の攻撃力と攻撃時の特性が乗ります。</p></div>
+<div><img src="img/revival_spellbook.png" alt=""><h4>リバイバル スペルブック</h4><small>Iron’s Spells ’n Spellbooks</small><p>魔導書の触媒、専用設計図、盾板、留め具で製作。元の呪文を引き継ぎ、魔法書スロットに装備すると素材の攻撃力で呪文が強くなります。</p></div>
+<div><img src="img/meka_edge.png" alt=""><h4>MekaEdge・メカツール</h4><small>Mekanism</small><p>メカツールの触媒と道具棒に、剣身を加えると剣、パクセルの頭を加えると複合ツールになります。どちらもモジュールに対応します。</p></div>
+<div><img src="img/reforged_slashblade.png" alt=""><h4>再鍛抜刀剣</h4><small>SlashBlade</small><p>専用設計図に剣の設計図と主素材2個で刀身、道具棒の設計図と棒素材2個で鞘を作り、道具棒と組み立てます。命名とエンチャントで妖刀化したら、金床で抜刀剣の触媒と合わせて拵を施せます。</p></div>
+</div>
+<article id="armor">
+<div><small>03　/　ARMOR</small><h3>防具に複数の能力を重ねる</h3>
+<p>たとえば、メカスーツのヘルメットから作った触媒をSilent Gearの兜に装着すると、Mekanismのモジュールを使えます。さらにProjectEのジェム防具の触媒に赤色物質と再構築コアを加え、部位に合うコアを作って重ねられます。装着順は自由です。</p>
+<dl><dt>兜・深淵コア</dt><dd>体力を回復し、暗視を切り替えます。</dd>
+<dt>胴・煉獄コア</dt><dd>満腹度を回復します。</dd>
+<dt>脚・重力コア</dt><dd>しゃがむと周囲の敵を押し返します。</dd>
+<dt>足・台風コア</dt><dd>落下ダメージを防ぎ、段差を登りやすくします。</dd></dl></div>
+<figure><a href="img/04_mekasuit_3d_and_hud.png"><img loading="lazy" src="img/04_mekasuit_3d_and_hud.png" alt="雪山を背景に防具一式を着用したプレイヤー"></a><figcaption>防具一式の着用例。モジュールの装着例はJEIで確認できます。</figcaption></figure>
+</article>
+<article id="fluid">
+<div><small>04　/　FLUIDS</small><h3>MODごとの液体を変換する</h3>
+<p>同じ金属の溶融液でも、別のMODの機械が受け付けないことがあります。液体変換器は、対象の共通タグに含まれる液体を、同じタグの次の液体へ同量ずつ変換します。</p>
+<p>銅インゴット4個、ガラス2個、クリムゾンアイアン2個、バケツで製作。対応する液体を本体か隣接する対応タンクに入れ、燃料または電力を供給します。動かないときは変換先の有無と出力の空きを確認しましょう。</p>
+<p>Productive Metalworks と一緒に使うと、焼成RF炉や焦熱RF炉で電力を熱に変えて金属を溶かし、合金を鋳造できます。</p></div>
+<figure><a href="img/06_fluid_transmuter_gui.png"><img loading="lazy" src="img/06_fluid_transmuter_gui.png" alt="液体変換器の入力がEmptyで、状態がIdleになっている画面"></a><figcaption>液体変換器の待機画面。左に入力と電力、右に出力を表示。</figcaption><table><caption>作業台 ｜ 液体変換器</caption><tr><td>銅</td><td>銅</td><td>銅</td></tr><tr><td>ガラス</td><td>銅</td><td>ガラス</td></tr><tr><td>クリムゾンアイアン</td><td>バケツ</td><td>クリムゾンアイアン</td></tr></table></figure>
+</article>
+<article id="recover">
+<div><small>05　/　WORKBENCH</small><h3>強化を外して、次の装備へ</h3>
+<p>装備整備台のレシピは、上段が鉄・ハサミ・鉄、中段が銅・作業台・銅、下段は左右に磨かれた深層岩です。鉄と銅はインゴットを使います。</p>
+<ol><li>左上の枠に装備を入れます。</li><li>コア、モジュール、追加パーツから回収したいものを選び、「取り外す」を押します。</li><li>回収品を受け取り、次の部品を選びます。回収したコアは対応する装備に使えます。</li></ol>
+<p>解体するときは先に強化を外し、Silent Gear の解体機に入れます。永久強化が残っていると解体できない場合があります。</p>
+<p><strong>JEIの使い方</strong>　装備整備台にカーソルを合わせて <kbd>U</kbd> を押すと、元の装備・残る装備・回収品を比較できます。コアの上で押すと装着例を確認できます。</p></div>
+<figure><a href="img/02_compat_creative_tab_scrolled.png"><img loading="lazy" src="img/02_compat_creative_tab_scrolled.png" alt="クリエイティブタブでオーバーライドコアを選択した画面"></a><figcaption>SGEXタブ下段のコア一覧。オーバーライドコアは取り外し不可。</figcaption><table><caption>作業台 ｜ 装備整備台</caption><tr><td>鉄</td><td>ハサミ</td><td>鉄</td></tr><tr><td>銅</td><td>作業台</td><td>銅</td></tr><tr><td>磨かれた深層岩</td><td>空欄</td><td>磨かれた深層岩</td></tr></table></figure>
+</article>
+</section>
+<section id="mods"><small>INTEGRATIONS</small><h2>連携MODで広がる遊び方</h2>
+<p>使いたい機能に対応するMODを追加してください。各項目を開くと強化の手順が読めます。</p>
+<article><div>
+<details open><summary>Re:Avaritia ｜ 空を飛ぶ</summary><p>天翔コアをブーツに装着すると飛行できます。コアの製作にはティア4の作業台、エリトラ2枚、ドラゴンの頭などが必要です。</p></details>
+<details><summary>Draconic Evolution ｜ 蓄電と拡張</summary><p>エボルトコアをドラコニウム → ワイバーン → ドラコニック → カオティックの順に装着。進化した装備にインジェクションコアを1個使うとモジュール枠が横に1列増えます。結晶は鍛冶台で防具の装飾にも使えます。</p></details>
+<details><summary>Ars Nouveau・Psi ｜ 呪文と術式</summary><p>リアクティブコアは書き込んだ呪文を自動発動します。Psiのサイオン特性コアは攻撃や採掘で術式を発動。基本CADソケットを最大5個足して計6枠にできます。</p></details>
+<details><summary>Botania・Apotheosis ｜ 修復と強化</summary><p>ネクタルコアはマナを使って防具を自動修復します。Apotheosisでは金床でオーバーロードコアやオーバーライドコアを使い、エンチャントの上限を超えられます。どちらも取り外せません。</p></details>
+<details><summary>CC:Tweaked・Create ｜ 防具の操作</summary><p>胴防具にモデムコアを付けるとコンピューターから装備の機能を制御できます。Createでは全身の防具にダンボールコアを付けてしゃがむと、箱に隠れられます。</p></details>
+<details><summary>Curios ｜ 投射物をストック</summary><p>疲れ果てたグローブを主素材に使えるインゴット8個で囲むと、レゾナンス・ガントレットが完成します。収納した投射物を順番に発射できます。</p></details>
+</div><figure><a href="img/03_celestial_wings_back.png"><img loading="lazy" src="img/03_celestial_wings_back.png" alt="雪原の上空でプレイヤーを背後から見た画面"></a><figcaption>飛行中の背面視点。装備の光り方は導入したMODや描画設定によって変わります。</figcaption></figure></article>
+</section>
+<section id="setup"><small>GET STARTED</small><h2>導入方法</h2>
+<p>Minecraft Java Edition 1.21.1 に NeoForge 21.1 系を用意します。</p>
+<ol><li>Silent Gear と Silent Lib の1.21.1用NeoForge版を用意します。必要なバージョンは Silent Gear 4.2.2 以上、Silent Lib 10.6.0 以上です。</li>
+<li>配布ページの Assets から <code>sgex-0.3.1.jar</code> を取得し、上記のMODと一緒にゲームの <code>mods</code> フォルダーに入れます。</li>
+<li>必要な連携MODとその前提MODを追加して起動します。JEIを入れると <code>@sgex</code> でアイテムを絞り込めます。</li></ol>
+<p class="warning"><strong>更新前にワールドのバックアップを取ってください。</strong> 旧MekaPlate・Singular Gem専用防具とSingular Gemの設計図は廃止されました。自動移行はなく、アイテムや保存データが失われる場合があります。</p>
+<a class="button" href="https://github.com/hmjn023/sgex/releases/tag/v0.3.1">GitHubで v0.3.1 を入手 ↗</a>
+</section>
+</div></main>
+<footer class="wrap"><a href="#top">SGEX　↑</a><a href="https://github.com/hmjn023/sgex/tree/v0.3.1">ソースコード</a><a href="https://github.com/hmjn023/sgex/blob/v0.3.1/THIRD_PARTY_NOTICES.md">ライセンス・クレジット</a></footer>
+</body></html>
