@@ -1,0 +1,844 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>レシピ図鑑 | SGEX</title>
+<meta name="description" content="Minecraft 1.21.1向けSilent Gearアドオン。合金の作り方から抜刀剣や銃の再構築、防具の強化、装備整備台での回収まで、ゲーム画面と一緒に紹介します。">
+<link rel="icon" href="img/reconstruction_template.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body id="top">
+<header><nav>
+<a class="brand" href="./#top"><img src="img/reconstruction_template.png" alt="">SGEX</a>
+<a href="./#guide">遊び方</a><a href="./#mods">連携MOD</a><a href="./#setup">導入方法</a>
+<a class="git" href="https://github.com/hmjn023/sgex">GitHub ↗</a>
+</nav></header>
+<main class="wrap catalog">
+<a class="back" href="./">← 遊び方に戻る</a>
+<h1>レシピ図鑑</h1>
+<p>SGEX v0.3.1 の製作・強化・回収を、日本語版のゲーム画面で確認できます。画像を選ぶと画面全体を表示します。装着・取り外しは装備ごとの例を掲載しています。JEIで材料が切り替わるレシピは、撮影時の組み合わせを掲載しています。</p>
+<form id="filters" role="search">
+<input type="search" aria-label="アイテムを検索" placeholder="名前やレシピIDで検索" name="q">
+<select aria-label="用途" name="group"><option value="">すべての用途</option><option value="0">基本・素材</option><option value="1">武器・魔導書</option><option value="2">触媒・コア</option><option value="3">鋳造・溶融</option><option value="4">装着・作業台</option><option value="5">装着・鍛冶台</option><option value="6">取り外し</option><option value="7">解体</option><option value="8">関連部品</option></select>
+<select aria-label="連携MOD" name="mod"><option value="">すべてのMOD</option><option>Apotheosis</option><option>Ars Nouveau</option><option>Botania</option><option>CC:Tweaked</option><option>Create</option><option>Curios</option><option>Draconic Evolution</option><option>Fantasy Ending</option><option>Iron’s Spells ’n Spellbooks</option><option>Mekanism</option><option>Mekanism Weapons</option><option>Productive Metalworks</option><option>ProjectE</option><option>Psi</option><option>Re:Avaritia</option><option>SGEX</option><option>Silent Gear</option><option>SlashBlade</option><option>TaCZ</option><option>魔法防具</option></select>
+<button type="reset">クリア</button>
+</form>
+<output aria-live="polite">274件</output>
+<section><h2>基本・素材</h2><div class="grid"><a class="recipe" href="recipes/core--reconstruction_core.webp" data-group="0" id="core--reconstruction_core">
+<span class="preview long"><img loading="lazy" decoding="async" src="recipes/core--reconstruction_core.webp" alt="再構築コアのゲーム画面"></span>
+<span class="caption"><b>再構築コア</b><span>SGEX ・ クラフト</span></span></a>
+<a class="recipe" href="recipes/core--reconstruction_template.webp" data-group="0" id="core--reconstruction_template">
+<span class="preview long"><img loading="lazy" decoding="async" src="recipes/core--reconstruction_template.webp" alt="再構築テンプレートのゲーム画面"></span>
+<span class="caption"><b>再構築テンプレート</b><span>SGEX ・ クラフト</span></span></a>
+<a class="recipe" href="recipes/gear_workbench.webp" data-group="0" id="gear_workbench">
+<span class="preview long"><img loading="lazy" decoding="async" src="recipes/gear_workbench.webp" alt="装備整備台のゲーム画面"></span>
+<span class="caption"><b>装備整備台</b><span>SGEX ・ クラフト</span></span></a>
+<a class="recipe" href="recipes/core--fluid_transmuter.webp" data-group="0" id="core--fluid_transmuter">
+<span class="preview long"><img loading="lazy" decoding="async" src="recipes/core--fluid_transmuter.webp" alt="液体変換器のゲーム画面"></span>
+<span class="caption"><b>液体変換器</b><span>SGEX ・ クラフト</span></span></a>
+<a class="recipe" href="recipes/core--alloying--etheric.webp" data-group="0" id="core--alloying--etheric">
+<span class="preview long large"><img loading="lazy" decoding="async" src="recipes/core--alloying--etheric.webp" alt="エーテルインゴットのゲーム画面"></span>
+<span class="caption"><b>エーテルインゴット</b><span>SGEX ・ 金属合金</span></span></a>
+<a class="recipe" href="recipes/core--alloying--od.webp" data-group="0" id="core--alloying--od">
+<span class="preview long large"><img loading="lazy" decoding="async" src="recipes/core--alloying--od.webp" alt="オドインゴットのゲーム画面"></span>
+<span class="caption"><b>オドインゴット</b><span>SGEX ・ 金属合金</span></span></a>
+<a class="recipe" href="recipes/core--alloying--astral.webp" data-group="0" id="core--alloying--astral">
+<span class="preview long large"><img loading="lazy" decoding="async" src="recipes/core--alloying--astral.webp" alt="アストラルインゴットのゲーム画面"></span>
+<span class="caption"><b>アストラルインゴット</b><span>SGEX ・ 金属合金</span></span></a>
+<a class="recipe" href="recipes/core--reconstruction_template_duplication.webp" data-group="0" id="core--reconstruction_template_duplication">
+<span class="preview long"><img loading="lazy" decoding="async" src="recipes/core--reconstruction_template_duplication.webp" alt="再構築テンプレートの複製のゲーム画面"></span>
+<span class="caption"><b>再構築テンプレートの複製</b><span>SGEX ・ クラフト</span></span></a>
+<a class="recipe" href="recipes/core--astral_ingots_from_block.webp" data-group="0" id="core--astral_ingots_from_block">
+<span class="preview long"><img loading="lazy" decoding="async" src="recipes/core--astral_ingots_from_block.webp" alt="アストラルインゴット（ブロックから）のゲーム画面"></span>
+<span class="caption"><b>アストラルインゴット（ブロックから）</b><span>SGEX ・ クラフト</span></span></a>
+<a class="recipe" href="recipes/core--astral_ingot_from_nuggets.webp" data-group="0" id="core--astral_ingot_from_nuggets">
+<span class="preview long"><img loading="lazy" decoding="async" src="recipes/core--astral_ingot_from_nuggets.webp" alt="アストラルインゴット（塊から）のゲーム画面"></span>
+<span class="caption"><b>アストラルインゴット（塊から）</b><span>SGEX ・ クラフト</span></span></a>
+<a class="recipe" href="recipes/core--astral_block.webp" data-group="0" id="core--astral_block">
+<span class="preview long"><img loading="lazy" decoding="async" src="recipes/core--astral_block.webp" alt="アストラルブロックのゲーム画面"></span>
+<span class="caption"><b>アストラルブロック</b><span>SGEX ・ クラフト</span></span></a>
+<a class="recipe" href="recipes/core--astral_nuggets.webp" data-group="0" id="core--astral_nuggets">
+<span class="preview long"><img loading="lazy" decoding="async" src="recipes/core--astral_nuggets.webp" alt="アストラル塊のゲーム画面"></span>
+<span class="caption"><b>アストラル塊</b><span>SGEX ・ クラフト</span></span></a>
+<a class="recipe" href="recipes/core--etheric_ingots_from_block.webp" data-group="0" id="core--etheric_ingots_from_block">
+<span class="preview long"><img loading="lazy" decoding="async" src="recipes/core--etheric_ingots_from_block.webp" alt="エーテルインゴット（ブロックから）のゲーム画面"></span>
+<span class="caption"><b>エーテルインゴット（ブロックから）</b><span>SGEX ・ クラフト</span></span></a>
+<a class="recipe" href="recipes/core--etheric_ingot_from_nuggets.webp" data-group="0" id="core--etheric_ingot_from_nuggets">
+<span class="preview long"><img loading="lazy" decoding="async" src="recipes/core--etheric_ingot_from_nuggets.webp" alt="エーテルインゴット（塊から）のゲーム画面"></span>
+<span class="caption"><b>エーテルインゴット（塊から）</b><span>SGEX ・ クラフト</span></span></a>
+<a class="recipe" href="recipes/core--etheric_block.webp" data-group="0" id="core--etheric_block">
+<span class="preview long"><img loading="lazy" decoding="async" src="recipes/core--etheric_block.webp" alt="エーテルブロックのゲーム画面"></span>
+<span class="caption"><b>エーテルブロック</b><span>SGEX ・ クラフト</span></span></a>
+<a class="recipe" href="recipes/core--etheric_nuggets.webp" data-group="0" id="core--etheric_nuggets">
+<span class="preview long"><img loading="lazy" decoding="async" src="recipes/core--etheric_nuggets.webp" alt="エーテル塊のゲーム画面"></span>
+<span class="caption"><b>エーテル塊</b><span>SGEX ・ クラフト</span></span></a>
+<a class="recipe" href="recipes/core--od_ingots_from_block.webp" data-group="0" id="core--od_ingots_from_block">
+<span class="preview long"><img loading="lazy" decoding="async" src="recipes/core--od_ingots_from_block.webp" alt="オドインゴット（ブロックから）のゲーム画面"></span>
+<span class="caption"><b>オドインゴット（ブロックから）</b><span>SGEX ・ クラフト</span></span></a>
+<a class="recipe" href="recipes/core--od_ingot_from_nuggets.webp" data-group="0" id="core--od_ingot_from_nuggets">
+<span class="preview long"><img loading="lazy" decoding="async" src="recipes/core--od_ingot_from_nuggets.webp" alt="オドインゴット（塊から）のゲーム画面"></span>
+<span class="caption"><b>オドインゴット（塊から）</b><span>SGEX ・ クラフト</span></span></a>
+<a class="recipe" href="recipes/core--od_block.webp" data-group="0" id="core--od_block">
+<span class="preview long"><img loading="lazy" decoding="async" src="recipes/core--od_block.webp" alt="オドブロックのゲーム画面"></span>
+<span class="caption"><b>オドブロック</b><span>SGEX ・ クラフト</span></span></a>
+<a class="recipe" href="recipes/core--od_nuggets.webp" data-group="0" id="core--od_nuggets">
+<span class="preview long"><img loading="lazy" decoding="async" src="recipes/core--od_nuggets.webp" alt="オド塊のゲーム画面"></span>
+<span class="caption"><b>オド塊</b><span>SGEX ・ クラフト</span></span></a></div></section><section><h2>武器・魔導書</h2><div class="grid"><a class="recipe" href="recipes/compat--curios--resonance_gauntlet.webp" data-group="1" id="compat--curios--resonance_gauntlet">
+<span class="preview long"><img loading="lazy" decoding="async" src="recipes/compat--curios--resonance_gauntlet.webp" alt="レゾナンス・ガントレットのゲーム画面"></span>
+<span class="caption"><b>レゾナンス・ガントレット</b><span>Curios ・ クラフト</span></span></a>
+<a class="recipe" href="recipes/compat--irons--spellbook_catalyst.webp" data-group="1" id="compat--irons--spellbook_catalyst">
+<span class="preview long"><img loading="lazy" decoding="async" src="recipes/compat--irons--spellbook_catalyst.webp" alt="セラムカタリスト - Iron&#x27;s スペルブックのゲーム画面"></span>
+<span class="caption"><b>セラムカタリスト - Iron&#x27;s スペルブック</b><span>Iron’s Spells ’n Spellbooks ・ 鍛冶台</span></span></a>
+<a class="recipe" href="recipes/compat--irons--revival_template.webp" data-group="1" id="compat--irons--revival_template">
+<span class="preview long"><img loading="lazy" decoding="async" src="recipes/compat--irons--revival_template.webp" alt="リバイバル スペルブックの設計図のゲーム画面"></span>
+<span class="caption"><b>リバイバル スペルブックの設計図</b><span>Iron’s Spells ’n Spellbooks ・ クラフト</span></span></a>
+<a class="recipe" href="recipes/compat--irons--revival_spellbook.webp" data-group="1" id="compat--irons--revival_spellbook">
+<span class="preview long"><img loading="lazy" decoding="async" src="recipes/compat--irons--revival_spellbook.webp" alt="リバイバルスペルブックのゲーム画面"></span>
+<span class="caption"><b>リバイバルスペルブック</b><span>Iron’s Spells ’n Spellbooks ・ クラフト</span></span></a>
+<a class="recipe" href="recipes/compat--mekanism--meka_edge.webp" data-group="1" id="compat--mekanism--meka_edge">
+<span class="preview long"><img loading="lazy" decoding="async" src="recipes/compat--mekanism--meka_edge.webp" alt="MekaEdgeのゲーム画面"></span>
+<span class="caption"><b>MekaEdge</b><span>Mekanism ・ クラフト</span></span></a>
+<a class="recipe" href="recipes/compat--mekanism--meka_tool.webp" data-group="1" id="compat--mekanism--meka_tool">
+<span class="preview long"><img loading="lazy" decoding="async" src="recipes/compat--mekanism--meka_tool.webp" alt="メカツールのゲーム画面"></span>
+<span class="caption"><b>メカツール</b><span>Mekanism ・ クラフト</span></span></a>
+<a class="recipe" href="recipes/compat--psi--socket.webp" data-group="1" id="compat--psi--socket">
+<span class="preview long"><img loading="lazy" decoding="async" src="recipes/compat--psi--socket.webp" alt="基本CADソケットの増設のゲーム画面"></span>
+<span class="caption"><b>基本CADソケットの増設</b><span>Psi ・ 金床</span></span></a>
+<a class="recipe" href="recipes/compat--slashblade--slashblade_catalyst.webp" data-group="1" id="compat--slashblade--slashblade_catalyst">
+<span class="preview short"><img loading="lazy" decoding="async" src="recipes/compat--slashblade--slashblade_catalyst.webp" alt="セラムカタリスト - 抜刀剣のゲーム画面"></span>
+<span class="caption"><b>セラムカタリスト - 抜刀剣</b><span>SlashBlade ・ 鍛冶台</span></span></a>
+<a class="recipe" href="recipes/compat--slashblade--reforged_slashblade.webp" data-group="1" id="compat--slashblade--reforged_slashblade">
+<span class="preview long"><img loading="lazy" decoding="async" src="recipes/compat--slashblade--reforged_slashblade.webp" alt="再鍛抜刀剣のゲーム画面"></span>
+<span class="caption"><b>再鍛抜刀剣</b><span>SlashBlade ・ クラフト</span></span></a>
+<a class="recipe" href="recipes/compat--slashblade--koshirae.webp" data-group="1" id="compat--slashblade--koshirae">
+<span class="preview long"><img loading="lazy" decoding="async" src="recipes/compat--slashblade--koshirae.webp" alt="再鍛抜刀剣の拵のゲーム画面"></span>
+<span class="caption"><b>再鍛抜刀剣の拵</b><span>SlashBlade ・ 金床</span></span></a>
+<a class="recipe" href="recipes/compat--slashblade--hidden_proud.webp" data-group="1" id="compat--slashblade--hidden_proud">
+<span class="preview long"><img loading="lazy" decoding="async" src="recipes/compat--slashblade--hidden_proud.webp" alt="再鍛抜刀剣の精錬のゲーム画面"></span>
+<span class="caption"><b>再鍛抜刀剣の精錬</b><span>SlashBlade ・ 金床</span></span></a>
+<a class="recipe" href="recipes/compat--slashblade--slashblade_template.webp" data-group="1" id="compat--slashblade--slashblade_template">
+<span class="preview long"><img loading="lazy" decoding="async" src="recipes/compat--slashblade--slashblade_template.webp" alt="再鍛抜刀剣の設計図のゲーム画面"></span>
+<span class="caption"><b>再鍛抜刀剣の設計図</b><span>SlashBlade ・ クラフト</span></span></a>
+<a class="recipe" href="recipes/compat--slashblade--slashblade_blade.webp" data-group="1" id="compat--slashblade--slashblade_blade">
+<span class="preview long"><img loading="lazy" decoding="async" src="recipes/compat--slashblade--slashblade_blade.webp" alt="刀身のゲーム画面"></span>
+<span class="caption"><b>刀身</b><span>SlashBlade ・ クラフト</span></span></a>
+<a class="recipe" href="recipes/compat--slashblade--slashblade_saya.webp" data-group="1" id="compat--slashblade--slashblade_saya">
+<span class="preview long"><img loading="lazy" decoding="async" src="recipes/compat--slashblade--slashblade_saya.webp" alt="鞘のゲーム画面"></span>
+<span class="caption"><b>鞘</b><span>SlashBlade ・ クラフト</span></span></a>
+<a class="recipe" href="recipes/compat--slashblade--konpaku_core.webp" data-group="1" id="compat--slashblade--konpaku_core">
+<span class="preview long"><img loading="lazy" decoding="async" src="recipes/compat--slashblade--konpaku_core.webp" alt="魂魄コアのゲーム画面"></span>
+<span class="caption"><b>魂魄コア</b><span>SlashBlade ・ クラフト</span></span></a>
+<a class="recipe" href="recipes/compat--slashblade--konpaku.webp" data-group="1" id="compat--slashblade--konpaku">
+<span class="preview long"><img loading="lazy" decoding="async" src="recipes/compat--slashblade--konpaku.webp" alt="魂魄コアでエンチャントを転写のゲーム画面"></span>
+<span class="caption"><b>魂魄コアでエンチャントを転写</b><span>SlashBlade ・ クラフト</span></span></a>
+<a class="recipe" href="recipes/compat--tacz--kinetic_gun_catalyst.webp" data-group="1" id="compat--tacz--kinetic_gun_catalyst">
+<span class="preview long"><img loading="lazy" decoding="async" src="recipes/compat--tacz--kinetic_gun_catalyst.webp" alt="セラムカタリスト - 現代式実体弾銃のゲーム画面"></span>
+<span class="caption"><b>セラムカタリスト - 現代式実体弾銃</b><span>TaCZ ・ 鍛冶台</span></span></a>
+<a class="recipe" href="recipes/compat--tacz--blitz_gun.webp" data-group="1" id="compat--tacz--blitz_gun">
+<span class="preview long"><img loading="lazy" decoding="async" src="recipes/compat--tacz--blitz_gun.webp" alt="ブリッツガンのゲーム画面"></span>
+<span class="caption"><b>ブリッツガン</b><span>TaCZ ・ クラフト</span></span></a>
+<a class="recipe" href="recipes/compat--tacz--blitz_template.webp" data-group="1" id="compat--tacz--blitz_template">
+<span class="preview long"><img loading="lazy" decoding="async" src="recipes/compat--tacz--blitz_template.webp" alt="ブリッツガンの設計図のゲーム画面"></span>
+<span class="caption"><b>ブリッツガンの設計図</b><span>TaCZ ・ クラフト</span></span></a></div></section><section><h2>触媒・コア</h2><div class="grid"><a class="recipe" href="recipes/compat--apotheosis--override_core.webp" data-group="2" id="compat--apotheosis--override_core">
+<span class="preview long"><img loading="lazy" decoding="async" src="recipes/compat--apotheosis--override_core.webp" alt="オーバーライドコアのゲーム画面"></span>
+<span class="caption"><b>オーバーライドコア</b><span>Apotheosis ・ クラフト</span></span></a>
+<a class="recipe" href="recipes/compat--apotheosis--overload_core.webp" data-group="2" id="compat--apotheosis--overload_core">
+<span class="preview long"><img loading="lazy" decoding="async" src="recipes/compat--apotheosis--overload_core.webp" alt="オーバーロードコアのゲーム画面"></span>
+<span class="caption"><b>オーバーロードコア</b><span>Apotheosis ・ クラフト</span></span></a>
+<a class="recipe" href="recipes/compat--arsnouveau--reactive_core.webp" data-group="2" id="compat--arsnouveau--reactive_core">
+<span class="preview short large"><img loading="lazy" decoding="async" src="recipes/compat--arsnouveau--reactive_core.webp" alt="リアクティブコアのゲーム画面"></span>
+<span class="caption"><b>リアクティブコア</b><span>Ars Nouveau ・ エンチャント装置</span></span></a>
+<a class="recipe" href="recipes/compat--arsnouveau--alterative_core.webp" data-group="2" id="compat--arsnouveau--alterative_core">
+<span class="preview short large"><img loading="lazy" decoding="async" src="recipes/compat--arsnouveau--alterative_core.webp" alt="代替コアのゲーム画面"></span>
+<span class="caption"><b>代替コア</b><span>Ars Nouveau ・ エンチャント装置</span></span></a>
+<a class="recipe" href="recipes/compat--botania--ahrim_core.webp" data-group="2" id="compat--botania--ahrim_core">
+<span class="preview long"><img loading="lazy" decoding="async" src="recipes/compat--botania--ahrim_core.webp" alt="アリムのコアのゲーム画面"></span>
+<span class="caption"><b>アリムのコア</b><span>Botania ・ クラフト</span></span></a>
+<a class="recipe" href="recipes/compat--botania--karil_core.webp" data-group="2" id="compat--botania--karil_core">
+<span class="preview long"><img loading="lazy" decoding="async" src="recipes/compat--botania--karil_core.webp" alt="カリルのコアのゲーム画面"></span>
+<span class="caption"><b>カリルのコア</b><span>Botania ・ クラフト</span></span></a>
+<a class="recipe" href="recipes/compat--botania--guthan_core.webp" data-group="2" id="compat--botania--guthan_core">
+<span class="preview long"><img loading="lazy" decoding="async" src="recipes/compat--botania--guthan_core.webp" alt="グーサンのコアのゲーム画面"></span>
+<span class="caption"><b>グーサンのコア</b><span>Botania ・ クラフト</span></span></a>
+<a class="recipe" href="recipes/compat--botania--dharok_core.webp" data-group="2" id="compat--botania--dharok_core">
+<span class="preview long"><img loading="lazy" decoding="async" src="recipes/compat--botania--dharok_core.webp" alt="ダロクのコアのゲーム画面"></span>
+<span class="caption"><b>ダロクのコア</b><span>Botania ・ クラフト</span></span></a>
+<a class="recipe" href="recipes/compat--botania--torag_core.webp" data-group="2" id="compat--botania--torag_core">
+<span class="preview long"><img loading="lazy" decoding="async" src="recipes/compat--botania--torag_core.webp" alt="トラグのコアのゲーム画面"></span>
+<span class="caption"><b>トラグのコア</b><span>Botania ・ クラフト</span></span></a>
+<a class="recipe" href="recipes/compat--botania--nectar_core.webp" data-group="2" id="compat--botania--nectar_core">
+<span class="preview long large"><img loading="lazy" decoding="async" src="recipes/compat--botania--nectar_core.webp" alt="ネクタルコアのゲーム画面"></span>
+<span class="caption"><b>ネクタルコア</b><span>Botania ・ マナ注入</span></span></a>
+<a class="recipe" href="recipes/compat--botania--verac_core.webp" data-group="2" id="compat--botania--verac_core">
+<span class="preview long"><img loading="lazy" decoding="async" src="recipes/compat--botania--verac_core.webp" alt="ベラックのコアのゲーム画面"></span>
+<span class="caption"><b>ベラックのコア</b><span>Botania ・ クラフト</span></span></a>
+<a class="recipe" href="recipes/compat--cctweaked--modem_template.webp" data-group="2" id="compat--cctweaked--modem_template">
+<span class="preview long"><img loading="lazy" decoding="async" src="recipes/compat--cctweaked--modem_template.webp" alt="モデムコアのゲーム画面"></span>
+<span class="caption"><b>モデムコア</b><span>CC:Tweaked ・ クラフト</span></span></a>
+<a class="recipe" href="recipes/compat--create--cardboard_core.webp" data-group="2" id="compat--create--cardboard_core">
+<span class="preview short large"><img loading="lazy" decoding="async" src="recipes/compat--create--cardboard_core.webp" alt="ダンボールコアのゲーム画面"></span>
+<span class="caption"><b>ダンボールコア</b><span>Create ・ メカニカルクラフト</span></span></a>
+<a class="recipe" href="recipes/compat--draconicevolution--inject_core.webp" data-group="2" id="compat--draconicevolution--inject_core">
+<span class="preview short large"><img loading="lazy" decoding="async" src="recipes/compat--draconicevolution--inject_core.webp" alt="インジェクションコアのゲーム画面"></span>
+<span class="caption"><b>インジェクションコア</b><span>Draconic Evolution ・ 融合クラフトコア</span></span></a>
+<a class="recipe" href="recipes/compat--draconicevolution--chaotic_crystal.webp" data-group="2" id="compat--draconicevolution--chaotic_crystal">
+<span class="preview long"><img loading="lazy" decoding="async" src="recipes/compat--draconicevolution--chaotic_crystal.webp" alt="カオティッククリスタルのゲーム画面"></span>
+<span class="caption"><b>カオティッククリスタル</b><span>Draconic Evolution ・ クラフト</span></span></a>
+<a class="recipe" href="recipes/compat--draconicevolution--chaotic_evolved_core.webp" data-group="2" id="compat--draconicevolution--chaotic_evolved_core">
+<span class="preview short large"><img loading="lazy" decoding="async" src="recipes/compat--draconicevolution--chaotic_evolved_core.webp" alt="カオティック・エボルトコアのゲーム画面"></span>
+<span class="caption"><b>カオティック・エボルトコア</b><span>Draconic Evolution ・ 融合クラフトコア</span></span></a>
+<a class="recipe" href="recipes/compat--draconicevolution--draconium_crystal.webp" data-group="2" id="compat--draconicevolution--draconium_crystal">
+<span class="preview long"><img loading="lazy" decoding="async" src="recipes/compat--draconicevolution--draconium_crystal.webp" alt="ドラコニウムクリスタルのゲーム画面"></span>
+<span class="caption"><b>ドラコニウムクリスタル</b><span>Draconic Evolution ・ クラフト</span></span></a>
+<a class="recipe" href="recipes/compat--draconicevolution--draconium_evolved_core.webp" data-group="2" id="compat--draconicevolution--draconium_evolved_core">
+<span class="preview short large"><img loading="lazy" decoding="async" src="recipes/compat--draconicevolution--draconium_evolved_core.webp" alt="ドラコニウム・エボルトコアのゲーム画面"></span>
+<span class="caption"><b>ドラコニウム・エボルトコア</b><span>Draconic Evolution ・ 融合クラフトコア</span></span></a>
+<a class="recipe" href="recipes/compat--draconicevolution--draconic_crystal.webp" data-group="2" id="compat--draconicevolution--draconic_crystal">
+<span class="preview long"><img loading="lazy" decoding="async" src="recipes/compat--draconicevolution--draconic_crystal.webp" alt="ドラコニッククリスタルのゲーム画面"></span>
+<span class="caption"><b>ドラコニッククリスタル</b><span>Draconic Evolution ・ クラフト</span></span></a>
+<a class="recipe" href="recipes/compat--draconicevolution--draconic_evolved_core.webp" data-group="2" id="compat--draconicevolution--draconic_evolved_core">
+<span class="preview short large"><img loading="lazy" decoding="async" src="recipes/compat--draconicevolution--draconic_evolved_core.webp" alt="ドラコニック・エボルトコアのゲーム画面"></span>
+<span class="caption"><b>ドラコニック・エボルトコア</b><span>Draconic Evolution ・ 融合クラフトコア</span></span></a>
+<a class="recipe" href="recipes/compat--draconicevolution--wyvern_crystal.webp" data-group="2" id="compat--draconicevolution--wyvern_crystal">
+<span class="preview long"><img loading="lazy" decoding="async" src="recipes/compat--draconicevolution--wyvern_crystal.webp" alt="ワイバーンクリスタルのゲーム画面"></span>
+<span class="caption"><b>ワイバーンクリスタル</b><span>Draconic Evolution ・ クラフト</span></span></a>
+<a class="recipe" href="recipes/compat--draconicevolution--wyvern_evolved_core.webp" data-group="2" id="compat--draconicevolution--wyvern_evolved_core">
+<span class="preview short large"><img loading="lazy" decoding="async" src="recipes/compat--draconicevolution--wyvern_evolved_core.webp" alt="ワイバーン・エボルトコアのゲーム画面"></span>
+<span class="caption"><b>ワイバーン・エボルトコア</b><span>Draconic Evolution ・ 融合クラフトコア</span></span></a>
+<a class="recipe" href="recipes/compat--fantasyending--fade_power_core.webp" data-group="2" id="compat--fantasyending--fade_power_core">
+<span class="preview long"><img loading="lazy" decoding="async" src="recipes/compat--fantasyending--fade_power_core.webp" alt="フェードパワーコアのゲーム画面"></span>
+<span class="caption"><b>フェードパワーコア</b><span>Fantasy Ending ・ クラフト</span></span></a>
+<a class="recipe" href="recipes/compat--fantasyending--last_stand_core.webp" data-group="2" id="compat--fantasyending--last_stand_core">
+<span class="preview long"><img loading="lazy" decoding="async" src="recipes/compat--fantasyending--last_stand_core.webp" alt="ラストスタンドコアのゲーム画面"></span>
+<span class="caption"><b>ラストスタンドコア</b><span>Fantasy Ending ・ クラフト</span></span></a>
+<a class="recipe" href="recipes/compat--fantasyending--runic_shield_core.webp" data-group="2" id="compat--fantasyending--runic_shield_core">
+<span class="preview long"><img loading="lazy" decoding="async" src="recipes/compat--fantasyending--runic_shield_core.webp" alt="ルーンシールドコアのゲーム画面"></span>
+<span class="caption"><b>ルーンシールドコア</b><span>Fantasy Ending ・ クラフト</span></span></a>
+<a class="recipe" href="recipes/compat--fantasyending--fantasy_ending_damage_core.webp" data-group="2" id="compat--fantasyending--fantasy_ending_damage_core">
+<span class="preview long"><img loading="lazy" decoding="async" src="recipes/compat--fantasyending--fantasy_ending_damage_core.webp" alt="夢幻終焉ダメージコアのゲーム画面"></span>
+<span class="caption"><b>夢幻終焉ダメージコア</b><span>Fantasy Ending ・ クラフト</span></span></a>
+<a class="recipe" href="recipes/compat--mekanism--catalyst_mekaplate_chestplate.webp" data-group="2" id="compat--mekanism--catalyst_mekaplate_chestplate">
+<span class="preview long"><img loading="lazy" decoding="async" src="recipes/compat--mekanism--catalyst_mekaplate_chestplate.webp" alt="セラムカタリスト - Mekaプレート チェストプレートのゲーム画面"></span>
+<span class="caption"><b>セラムカタリスト - Mekaプレート チェストプレート</b><span>Mekanism ・ 鍛冶台</span></span></a>
+<a class="recipe" href="recipes/compat--mekanism--catalyst_mekaplate_boots.webp" data-group="2" id="compat--mekanism--catalyst_mekaplate_boots">
+<span class="preview long"><img loading="lazy" decoding="async" src="recipes/compat--mekanism--catalyst_mekaplate_boots.webp" alt="セラムカタリスト - Mekaプレート ブーツのゲーム画面"></span>
+<span class="caption"><b>セラムカタリスト - Mekaプレート ブーツ</b><span>Mekanism ・ 鍛冶台</span></span></a>
+<a class="recipe" href="recipes/compat--mekanism--catalyst_mekaplate_helmet.webp" data-group="2" id="compat--mekanism--catalyst_mekaplate_helmet">
+<span class="preview long"><img loading="lazy" decoding="async" src="recipes/compat--mekanism--catalyst_mekaplate_helmet.webp" alt="セラムカタリスト - Mekaプレート ヘルメットのゲーム画面"></span>
+<span class="caption"><b>セラムカタリスト - Mekaプレート ヘルメット</b><span>Mekanism ・ 鍛冶台</span></span></a>
+<a class="recipe" href="recipes/compat--mekanism--catalyst_mekaplate_leggings.webp" data-group="2" id="compat--mekanism--catalyst_mekaplate_leggings">
+<span class="preview long"><img loading="lazy" decoding="async" src="recipes/compat--mekanism--catalyst_mekaplate_leggings.webp" alt="セラムカタリスト - Mekaプレート レギンスのゲーム画面"></span>
+<span class="caption"><b>セラムカタリスト - Mekaプレート レギンス</b><span>Mekanism ・ 鍛冶台</span></span></a>
+<a class="recipe" href="recipes/compat--mekanism--catalyst_meka_tool.webp" data-group="2" id="compat--mekanism--catalyst_meka_tool">
+<span class="preview long"><img loading="lazy" decoding="async" src="recipes/compat--mekanism--catalyst_meka_tool.webp" alt="セラムカタリスト - メカツールのゲーム画面"></span>
+<span class="caption"><b>セラムカタリスト - メカツール</b><span>Mekanism ・ 鍛冶台</span></span></a>
+<a class="recipe" href="recipes/compat--mekanism--radiation_shielding_core.webp" data-group="2" id="compat--mekanism--radiation_shielding_core">
+<span class="preview short large"><img loading="lazy" decoding="async" src="recipes/compat--mekanism--radiation_shielding_core.webp" alt="放射線防護コアのゲーム画面"></span>
+<span class="caption"><b>放射線防護コア</b><span>Mekanism ・ 加圧反応室</span></span></a>
+<a class="recipe" href="recipes/compat--mekanism--catalyst_meka_tana.webp" data-group="2" id="compat--mekanism--catalyst_meka_tana">
+<span class="preview short"><img loading="lazy" decoding="async" src="recipes/compat--mekanism--catalyst_meka_tana.webp" alt="セラムカタリスト - メカタナのゲーム画面"></span>
+<span class="caption"><b>セラムカタリスト - メカタナ</b><span>Mekanism Weapons ・ 鍛冶台</span></span></a>
+<a class="recipe" href="recipes/compat--mekanism--catalyst_meka_bow.webp" data-group="2" id="compat--mekanism--catalyst_meka_bow">
+<span class="preview short"><img loading="lazy" decoding="async" src="recipes/compat--mekanism--catalyst_meka_bow.webp" alt="セラムカタリスト - メカボウのゲーム画面"></span>
+<span class="caption"><b>セラムカタリスト - メカボウ</b><span>Mekanism Weapons ・ 鍛冶台</span></span></a>
+<a class="recipe" href="recipes/compat--projecte--gem_helmet_catalyst.webp" data-group="2" id="compat--projecte--gem_helmet_catalyst">
+<span class="preview long"><img loading="lazy" decoding="async" src="recipes/compat--projecte--gem_helmet_catalyst.webp" alt="セラムカタリスト - ジェムの兜のゲーム画面"></span>
+<span class="caption"><b>セラムカタリスト - ジェムの兜</b><span>ProjectE ・ 鍛冶台</span></span></a>
+<a class="recipe" href="recipes/compat--projecte--gem_legs_catalyst.webp" data-group="2" id="compat--projecte--gem_legs_catalyst">
+<span class="preview long"><img loading="lazy" decoding="async" src="recipes/compat--projecte--gem_legs_catalyst.webp" alt="セラムカタリスト - ジェムの脛当てのゲーム画面"></span>
+<span class="caption"><b>セラムカタリスト - ジェムの脛当て</b><span>ProjectE ・ 鍛冶台</span></span></a>
+<a class="recipe" href="recipes/compat--projecte--gem_chest_catalyst.webp" data-group="2" id="compat--projecte--gem_chest_catalyst">
+<span class="preview long"><img loading="lazy" decoding="async" src="recipes/compat--projecte--gem_chest_catalyst.webp" alt="セラムカタリスト - ジェムの鎧のゲーム画面"></span>
+<span class="caption"><b>セラムカタリスト - ジェムの鎧</b><span>ProjectE ・ 鍛冶台</span></span></a>
+<a class="recipe" href="recipes/compat--projecte--gem_feet_catalyst.webp" data-group="2" id="compat--projecte--gem_feet_catalyst">
+<span class="preview long"><img loading="lazy" decoding="async" src="recipes/compat--projecte--gem_feet_catalyst.webp" alt="セラムカタリスト - ジェムの靴のゲーム画面"></span>
+<span class="caption"><b>セラムカタリスト - ジェムの靴</b><span>ProjectE ・ 鍛冶台</span></span></a>
+<a class="recipe" href="recipes/compat--projecte--hurricane_core.webp" data-group="2" id="compat--projecte--hurricane_core">
+<span class="preview long"><img loading="lazy" decoding="async" src="recipes/compat--projecte--hurricane_core.webp" alt="台風コアのゲーム画面"></span>
+<span class="caption"><b>台風コア</b><span>ProjectE ・ クラフト</span></span></a>
+<a class="recipe" href="recipes/compat--projecte--dark_cluster_core.webp" data-group="2" id="compat--projecte--dark_cluster_core">
+<span class="preview long"><img loading="lazy" decoding="async" src="recipes/compat--projecte--dark_cluster_core.webp" alt="暗黒クラスタコアのゲーム画面"></span>
+<span class="caption"><b>暗黒クラスタコア</b><span>ProjectE ・ クラフト</span></span></a>
+<a class="recipe" href="recipes/compat--projecte--abyssal_core.webp" data-group="2" id="compat--projecte--abyssal_core">
+<span class="preview long"><img loading="lazy" decoding="async" src="recipes/compat--projecte--abyssal_core.webp" alt="深淵コアのゲーム画面"></span>
+<span class="caption"><b>深淵コア</b><span>ProjectE ・ クラフト</span></span></a>
+<a class="recipe" href="recipes/compat--projecte--infernal_core.webp" data-group="2" id="compat--projecte--infernal_core">
+<span class="preview long"><img loading="lazy" decoding="async" src="recipes/compat--projecte--infernal_core.webp" alt="煉獄コアのゲーム画面"></span>
+<span class="caption"><b>煉獄コア</b><span>ProjectE ・ クラフト</span></span></a>
+<a class="recipe" href="recipes/compat--projecte--red_cluster_core.webp" data-group="2" id="compat--projecte--red_cluster_core">
+<span class="preview long"><img loading="lazy" decoding="async" src="recipes/compat--projecte--red_cluster_core.webp" alt="赤色クラスタコアのゲーム画面"></span>
+<span class="caption"><b>赤色クラスタコア</b><span>ProjectE ・ クラフト</span></span></a>
+<a class="recipe" href="recipes/compat--projecte--gravity_core.webp" data-group="2" id="compat--projecte--gravity_core">
+<span class="preview long"><img loading="lazy" decoding="async" src="recipes/compat--projecte--gravity_core.webp" alt="重力コアのゲーム画面"></span>
+<span class="caption"><b>重力コア</b><span>ProjectE ・ クラフト</span></span></a>
+<a class="recipe" href="recipes/compat--psi--psi_template.webp" data-group="2" id="compat--psi--psi_template">
+<span class="preview long"><img loading="lazy" decoding="async" src="recipes/compat--psi--psi_template.webp" alt="サイオン特性コアのゲーム画面"></span>
+<span class="caption"><b>サイオン特性コア</b><span>Psi ・ クラフト</span></span></a>
+<a class="recipe" href="recipes/compat--psi--sensor_core.webp" data-group="2" id="compat--psi--sensor_core">
+<span class="preview long"><img loading="lazy" decoding="async" src="recipes/compat--psi--sensor_core.webp" alt="センサーコアのゲーム画面"></span>
+<span class="caption"><b>センサーコア</b><span>Psi ・ クラフト</span></span></a>
+<a class="recipe" href="recipes/compat--avaritia--eternity_core.webp" data-group="2" id="compat--avaritia--eternity_core">
+<span class="preview short large"><img loading="lazy" decoding="async" src="recipes/compat--avaritia--eternity_core.webp" alt="エタニティコアのゲーム画面"></span>
+<span class="caption"><b>エタニティコア</b><span>Re:Avaritia ・ 至高のクラフト</span></span></a>
+<a class="recipe" href="recipes/compat--avaritia--molten_crystal_matrix_bucket.webp" data-group="2" id="compat--avaritia--molten_crystal_matrix_bucket">
+<span class="preview long"><img loading="lazy" decoding="async" src="recipes/compat--avaritia--molten_crystal_matrix_bucket.webp" alt="不定形クリスタルマトリックス入りバケツのゲーム画面"></span>
+<span class="caption"><b>不定形クリスタルマトリックス入りバケツ</b><span>Re:Avaritia ・ クラフト</span></span></a>
+<a class="recipe" href="recipes/compat--avaritia--celestial_core.webp" data-group="2" id="compat--avaritia--celestial_core">
+<span class="preview short large"><img loading="lazy" decoding="async" src="recipes/compat--avaritia--celestial_core.webp" alt="天翔コアのゲーム画面"></span>
+<span class="caption"><b>天翔コア</b><span>Re:Avaritia ・ 至高のクラフト</span></span></a>
+<a class="recipe" href="recipes/compat--avaritia--molten_blazing_bucket.webp" data-group="2" id="compat--avaritia--molten_blazing_bucket">
+<span class="preview long"><img loading="lazy" decoding="async" src="recipes/compat--avaritia--molten_blazing_bucket.webp" alt="灼熱ブレイズラヴァ入りバケツのゲーム画面"></span>
+<span class="caption"><b>灼熱ブレイズラヴァ入りバケツ</b><span>Re:Avaritia ・ クラフト</span></span></a>
+<a class="recipe" href="recipes/compat--avaritia--molten_infinity_bucket.webp" data-group="2" id="compat--avaritia--molten_infinity_bucket">
+<span class="preview long"><img loading="lazy" decoding="async" src="recipes/compat--avaritia--molten_infinity_bucket.webp" alt="無限の流れ入りバケツのゲーム画面"></span>
+<span class="caption"><b>無限の流れ入りバケツ</b><span>Re:Avaritia ・ クラフト</span></span></a>
+<a class="recipe" href="recipes/compat--avaritia--molten_neutron_bucket.webp" data-group="2" id="compat--avaritia--molten_neutron_bucket">
+<span class="preview long"><img loading="lazy" decoding="async" src="recipes/compat--avaritia--molten_neutron_bucket.webp" alt="超高密度中性子流体入りバケツのゲーム画面"></span>
+<span class="caption"><b>超高密度中性子流体入りバケツ</b><span>Re:Avaritia ・ クラフト</span></span></a>
+<a class="recipe" href="recipes/compat--arcane_armor_core.webp" data-group="2" id="compat--arcane_armor_core">
+<span class="preview short"><img loading="lazy" decoding="async" src="recipes/compat--arcane_armor_core.webp" alt="魔導防具コアのゲーム画面"></span>
+<span class="caption"><b>魔導防具コア</b><span>魔法防具 ・ 鍛冶台</span></span></a></div></section><section><h2>鋳造・溶融</h2><div class="grid"><a class="recipe" href="recipes/compat--productivemetalworks--alloying--astral.webp" data-group="3" id="compat--productivemetalworks--alloying--astral">
+<span class="preview short"><img loading="lazy" decoding="async" src="recipes/compat--productivemetalworks--alloying--astral.webp" alt="アストラルの涙のゲーム画面"></span>
+<span class="caption"><b>アストラルの涙</b><span>Productive Metalworks ・ 流体の合金化</span></span></a>
+<a class="recipe" href="recipes/compat--productivemetalworks--casting--astral_ingot.webp" data-group="3" id="compat--productivemetalworks--casting--astral_ingot">
+<span class="preview short"><img loading="lazy" decoding="async" src="recipes/compat--productivemetalworks--casting--astral_ingot.webp" alt="アストラルインゴットのゲーム画面"></span>
+<span class="caption"><b>アストラルインゴット</b><span>Productive Metalworks ・ アイテムの鋳造</span></span></a>
+<a class="recipe" href="recipes/compat--productivemetalworks--casting--astral_block.webp" data-group="3" id="compat--productivemetalworks--casting--astral_block">
+<span class="preview short"><img loading="lazy" decoding="async" src="recipes/compat--productivemetalworks--casting--astral_block.webp" alt="アストラルブロックのゲーム画面"></span>
+<span class="caption"><b>アストラルブロック</b><span>Productive Metalworks ・ ブロックの鋳造</span></span></a>
+<a class="recipe" href="recipes/compat--productivemetalworks--alloying--etheric.webp" data-group="3" id="compat--productivemetalworks--alloying--etheric">
+<span class="preview short"><img loading="lazy" decoding="async" src="recipes/compat--productivemetalworks--alloying--etheric.webp" alt="エーテルの涙のゲーム画面"></span>
+<span class="caption"><b>エーテルの涙</b><span>Productive Metalworks ・ 流体の合金化</span></span></a>
+<a class="recipe" href="recipes/compat--productivemetalworks--casting--etheric_ingot.webp" data-group="3" id="compat--productivemetalworks--casting--etheric_ingot">
+<span class="preview short"><img loading="lazy" decoding="async" src="recipes/compat--productivemetalworks--casting--etheric_ingot.webp" alt="エーテルインゴットのゲーム画面"></span>
+<span class="caption"><b>エーテルインゴット</b><span>Productive Metalworks ・ アイテムの鋳造</span></span></a>
+<a class="recipe" href="recipes/compat--productivemetalworks--casting--etheric_block.webp" data-group="3" id="compat--productivemetalworks--casting--etheric_block">
+<span class="preview short"><img loading="lazy" decoding="async" src="recipes/compat--productivemetalworks--casting--etheric_block.webp" alt="エーテルブロックのゲーム画面"></span>
+<span class="caption"><b>エーテルブロック</b><span>Productive Metalworks ・ ブロックの鋳造</span></span></a>
+<a class="recipe" href="recipes/compat--productivemetalworks--alloying--od.webp" data-group="3" id="compat--productivemetalworks--alloying--od">
+<span class="preview short"><img loading="lazy" decoding="async" src="recipes/compat--productivemetalworks--alloying--od.webp" alt="オドの涙のゲーム画面"></span>
+<span class="caption"><b>オドの涙</b><span>Productive Metalworks ・ 流体の合金化</span></span></a>
+<a class="recipe" href="recipes/compat--productivemetalworks--casting--od_ingot.webp" data-group="3" id="compat--productivemetalworks--casting--od_ingot">
+<span class="preview short"><img loading="lazy" decoding="async" src="recipes/compat--productivemetalworks--casting--od_ingot.webp" alt="オドインゴットのゲーム画面"></span>
+<span class="caption"><b>オドインゴット</b><span>Productive Metalworks ・ アイテムの鋳造</span></span></a>
+<a class="recipe" href="recipes/compat--productivemetalworks--casting--od_block.webp" data-group="3" id="compat--productivemetalworks--casting--od_block">
+<span class="preview short"><img loading="lazy" decoding="async" src="recipes/compat--productivemetalworks--casting--od_block.webp" alt="オドブロックのゲーム画面"></span>
+<span class="caption"><b>オドブロック</b><span>Productive Metalworks ・ ブロックの鋳造</span></span></a>
+<a class="recipe" href="recipes/compat--productivemetalworks--casting--chaotic_crystal.webp" data-group="3" id="compat--productivemetalworks--casting--chaotic_crystal">
+<span class="preview short"><img loading="lazy" decoding="async" src="recipes/compat--productivemetalworks--casting--chaotic_crystal.webp" alt="カオティッククリスタルのゲーム画面"></span>
+<span class="caption"><b>カオティッククリスタル</b><span>Productive Metalworks ・ アイテムの鋳造</span></span></a>
+<a class="recipe" href="recipes/compat--productivemetalworks--casting--irons_spellbook_catalyst.webp" data-group="3" id="compat--productivemetalworks--casting--irons_spellbook_catalyst">
+<span class="preview short"><img loading="lazy" decoding="async" src="recipes/compat--productivemetalworks--casting--irons_spellbook_catalyst.webp" alt="セラムカタリスト - Iron&#x27;s スペルブックのゲーム画面"></span>
+<span class="caption"><b>セラムカタリスト - Iron&#x27;s スペルブック</b><span>Productive Metalworks ・ アイテムの鋳造</span></span></a>
+<a class="recipe" href="recipes/compat--productivemetalworks--casting--catalyst_mekasuit_bodyarmor.webp" data-group="3" id="compat--productivemetalworks--casting--catalyst_mekasuit_bodyarmor">
+<span class="preview short"><img loading="lazy" decoding="async" src="recipes/compat--productivemetalworks--casting--catalyst_mekasuit_bodyarmor.webp" alt="セラムカタリスト - Mekaプレート チェストプレートのゲーム画面"></span>
+<span class="caption"><b>セラムカタリスト - Mekaプレート チェストプレート</b><span>Productive Metalworks ・ アイテムの鋳造</span></span></a>
+<a class="recipe" href="recipes/compat--productivemetalworks--casting--catalyst_mekasuit_boots.webp" data-group="3" id="compat--productivemetalworks--casting--catalyst_mekasuit_boots">
+<span class="preview short"><img loading="lazy" decoding="async" src="recipes/compat--productivemetalworks--casting--catalyst_mekasuit_boots.webp" alt="セラムカタリスト - Mekaプレート ブーツのゲーム画面"></span>
+<span class="caption"><b>セラムカタリスト - Mekaプレート ブーツ</b><span>Productive Metalworks ・ アイテムの鋳造</span></span></a>
+<a class="recipe" href="recipes/compat--productivemetalworks--casting--catalyst_mekasuit_helmet.webp" data-group="3" id="compat--productivemetalworks--casting--catalyst_mekasuit_helmet">
+<span class="preview short"><img loading="lazy" decoding="async" src="recipes/compat--productivemetalworks--casting--catalyst_mekasuit_helmet.webp" alt="セラムカタリスト - Mekaプレート ヘルメットのゲーム画面"></span>
+<span class="caption"><b>セラムカタリスト - Mekaプレート ヘルメット</b><span>Productive Metalworks ・ アイテムの鋳造</span></span></a>
+<a class="recipe" href="recipes/compat--productivemetalworks--casting--catalyst_mekasuit_pants.webp" data-group="3" id="compat--productivemetalworks--casting--catalyst_mekasuit_pants">
+<span class="preview short"><img loading="lazy" decoding="async" src="recipes/compat--productivemetalworks--casting--catalyst_mekasuit_pants.webp" alt="セラムカタリスト - Mekaプレート レギンスのゲーム画面"></span>
+<span class="caption"><b>セラムカタリスト - Mekaプレート レギンス</b><span>Productive Metalworks ・ アイテムの鋳造</span></span></a>
+<a class="recipe" href="recipes/compat--productivemetalworks--casting--projecte_gem_head_catalyst.webp" data-group="3" id="compat--productivemetalworks--casting--projecte_gem_head_catalyst">
+<span class="preview short"><img loading="lazy" decoding="async" src="recipes/compat--productivemetalworks--casting--projecte_gem_head_catalyst.webp" alt="セラムカタリスト - ジェムの兜のゲーム画面"></span>
+<span class="caption"><b>セラムカタリスト - ジェムの兜</b><span>Productive Metalworks ・ アイテムの鋳造</span></span></a>
+<a class="recipe" href="recipes/compat--productivemetalworks--casting--projecte_gem_legs_catalyst.webp" data-group="3" id="compat--productivemetalworks--casting--projecte_gem_legs_catalyst">
+<span class="preview short"><img loading="lazy" decoding="async" src="recipes/compat--productivemetalworks--casting--projecte_gem_legs_catalyst.webp" alt="セラムカタリスト - ジェムの脛当てのゲーム画面"></span>
+<span class="caption"><b>セラムカタリスト - ジェムの脛当て</b><span>Productive Metalworks ・ アイテムの鋳造</span></span></a>
+<a class="recipe" href="recipes/compat--productivemetalworks--casting--projecte_gem_chest_catalyst.webp" data-group="3" id="compat--productivemetalworks--casting--projecte_gem_chest_catalyst">
+<span class="preview short"><img loading="lazy" decoding="async" src="recipes/compat--productivemetalworks--casting--projecte_gem_chest_catalyst.webp" alt="セラムカタリスト - ジェムの鎧のゲーム画面"></span>
+<span class="caption"><b>セラムカタリスト - ジェムの鎧</b><span>Productive Metalworks ・ アイテムの鋳造</span></span></a>
+<a class="recipe" href="recipes/compat--productivemetalworks--casting--projecte_gem_feet_catalyst.webp" data-group="3" id="compat--productivemetalworks--casting--projecte_gem_feet_catalyst">
+<span class="preview short"><img loading="lazy" decoding="async" src="recipes/compat--productivemetalworks--casting--projecte_gem_feet_catalyst.webp" alt="セラムカタリスト - ジェムの靴のゲーム画面"></span>
+<span class="caption"><b>セラムカタリスト - ジェムの靴</b><span>Productive Metalworks ・ アイテムの鋳造</span></span></a>
+<a class="recipe" href="recipes/compat--productivemetalworks--casting--catalyst_meka_tana.webp" data-group="3" id="compat--productivemetalworks--casting--catalyst_meka_tana">
+<span class="preview short"><img loading="lazy" decoding="async" src="recipes/compat--productivemetalworks--casting--catalyst_meka_tana.webp" alt="セラムカタリスト - メカタナのゲーム画面"></span>
+<span class="caption"><b>セラムカタリスト - メカタナ</b><span>Productive Metalworks ・ アイテムの鋳造</span></span></a>
+<a class="recipe" href="recipes/compat--productivemetalworks--casting--catalyst_meka_tool.webp" data-group="3" id="compat--productivemetalworks--casting--catalyst_meka_tool">
+<span class="preview short"><img loading="lazy" decoding="async" src="recipes/compat--productivemetalworks--casting--catalyst_meka_tool.webp" alt="セラムカタリスト - メカツールのゲーム画面"></span>
+<span class="caption"><b>セラムカタリスト - メカツール</b><span>Productive Metalworks ・ アイテムの鋳造</span></span></a>
+<a class="recipe" href="recipes/compat--productivemetalworks--casting--catalyst_meka_bow.webp" data-group="3" id="compat--productivemetalworks--casting--catalyst_meka_bow">
+<span class="preview short"><img loading="lazy" decoding="async" src="recipes/compat--productivemetalworks--casting--catalyst_meka_bow.webp" alt="セラムカタリスト - メカボウのゲーム画面"></span>
+<span class="caption"><b>セラムカタリスト - メカボウ</b><span>Productive Metalworks ・ アイテムの鋳造</span></span></a>
+<a class="recipe" href="recipes/compat--productivemetalworks--casting--slashblade_catalyst.webp" data-group="3" id="compat--productivemetalworks--casting--slashblade_catalyst">
+<span class="preview short"><img loading="lazy" decoding="async" src="recipes/compat--productivemetalworks--casting--slashblade_catalyst.webp" alt="セラムカタリスト - 抜刀剣のゲーム画面"></span>
+<span class="caption"><b>セラムカタリスト - 抜刀剣</b><span>Productive Metalworks ・ アイテムの鋳造</span></span></a>
+<a class="recipe" href="recipes/compat--productivemetalworks--casting--tacz_kinetic_gun_catalyst.webp" data-group="3" id="compat--productivemetalworks--casting--tacz_kinetic_gun_catalyst">
+<span class="preview short"><img loading="lazy" decoding="async" src="recipes/compat--productivemetalworks--casting--tacz_kinetic_gun_catalyst.webp" alt="セラムカタリスト - 現代式実体弾銃のゲーム画面"></span>
+<span class="caption"><b>セラムカタリスト - 現代式実体弾銃</b><span>Productive Metalworks ・ アイテムの鋳造</span></span></a>
+<a class="recipe" href="recipes/compat--productivemetalworks--casting--draconium_crystal.webp" data-group="3" id="compat--productivemetalworks--casting--draconium_crystal">
+<span class="preview short"><img loading="lazy" decoding="async" src="recipes/compat--productivemetalworks--casting--draconium_crystal.webp" alt="ドラコニウムクリスタルのゲーム画面"></span>
+<span class="caption"><b>ドラコニウムクリスタル</b><span>Productive Metalworks ・ アイテムの鋳造</span></span></a>
+<a class="recipe" href="recipes/compat--productivemetalworks--casting--draconic_crystal.webp" data-group="3" id="compat--productivemetalworks--casting--draconic_crystal">
+<span class="preview short"><img loading="lazy" decoding="async" src="recipes/compat--productivemetalworks--casting--draconic_crystal.webp" alt="ドラコニッククリスタルのゲーム画面"></span>
+<span class="caption"><b>ドラコニッククリスタル</b><span>Productive Metalworks ・ アイテムの鋳造</span></span></a>
+<a class="recipe" href="recipes/compat--productivemetalworks--casting--resonance_gauntlet.webp" data-group="3" id="compat--productivemetalworks--casting--resonance_gauntlet">
+<span class="preview short"><img loading="lazy" decoding="async" src="recipes/compat--productivemetalworks--casting--resonance_gauntlet.webp" alt="レゾナンス・ガントレットのゲーム画面"></span>
+<span class="caption"><b>レゾナンス・ガントレット</b><span>Productive Metalworks ・ アイテムの鋳造</span></span></a>
+<a class="recipe" href="recipes/compat--productivemetalworks--casting--wyvern_crystal.webp" data-group="3" id="compat--productivemetalworks--casting--wyvern_crystal">
+<span class="preview short"><img loading="lazy" decoding="async" src="recipes/compat--productivemetalworks--casting--wyvern_crystal.webp" alt="ワイバーンクリスタルのゲーム画面"></span>
+<span class="caption"><b>ワイバーンクリスタル</b><span>Productive Metalworks ・ アイテムの鋳造</span></span></a>
+<a class="recipe" href="recipes/compat--productivemetalworks--melting--reconstruction_core.webp" data-group="3" id="compat--productivemetalworks--melting--reconstruction_core">
+<span class="preview short"><img loading="lazy" decoding="async" src="recipes/compat--productivemetalworks--melting--reconstruction_core.webp" alt="再構築のせせらぎのゲーム画面"></span>
+<span class="caption"><b>再構築のせせらぎ</b><span>Productive Metalworks ・ アイテムの溶融</span></span></a>
+<a class="recipe" href="recipes/compat--productivemetalworks--scorched_rf_furnace.webp" data-group="3" id="compat--productivemetalworks--scorched_rf_furnace">
+<span class="preview long"><img loading="lazy" decoding="async" src="recipes/compat--productivemetalworks--scorched_rf_furnace.webp" alt="焦熱RF炉のゲーム画面"></span>
+<span class="caption"><b>焦熱RF炉</b><span>Productive Metalworks ・ クラフト</span></span></a>
+<a class="recipe" href="recipes/compat--productivemetalworks--seared_rf_furnace.webp" data-group="3" id="compat--productivemetalworks--seared_rf_furnace">
+<span class="preview long"><img loading="lazy" decoding="async" src="recipes/compat--productivemetalworks--seared_rf_furnace.webp" alt="焼成RF炉のゲーム画面"></span>
+<span class="caption"><b>焼成RF炉</b><span>Productive Metalworks ・ クラフト</span></span></a></div></section><section><h2>装着・作業台</h2><p>エンボスは素材の特性を転写する例です。ほかのコアは対応する装備や前提となる強化を確認してください。</p><div class="grid"><a class="recipe" href="recipes/install--override_core.webp" data-group="4" id="install--override_core" data-alias="core_installation">
+<span class="preview long"><img loading="lazy" decoding="async" src="recipes/install--override_core.webp" alt="オーバーライドコアのゲーム画面"></span>
+<span class="caption"><b>オーバーライドコア</b><span>Apotheosis ・ クラフト</span></span></a>
+<a class="recipe" href="recipes/install--overload_core.webp" data-group="4" id="install--overload_core" data-alias="core_installation">
+<span class="preview long"><img loading="lazy" decoding="async" src="recipes/install--overload_core.webp" alt="オーバーロードコアのゲーム画面"></span>
+<span class="caption"><b>オーバーロードコア</b><span>Apotheosis ・ クラフト</span></span></a>
+<a class="recipe" href="recipes/install--reactive_core.webp" data-group="4" id="install--reactive_core" data-alias="core_installation">
+<span class="preview long"><img loading="lazy" decoding="async" src="recipes/install--reactive_core.webp" alt="リアクティブコアのゲーム画面"></span>
+<span class="caption"><b>リアクティブコア</b><span>Ars Nouveau ・ クラフト</span></span></a>
+<a class="recipe" href="recipes/install--alterative_core.webp" data-group="4" id="install--alterative_core" data-alias="core_installation">
+<span class="preview long"><img loading="lazy" decoding="async" src="recipes/install--alterative_core.webp" alt="代替コアのゲーム画面"></span>
+<span class="caption"><b>代替コア</b><span>Ars Nouveau ・ クラフト</span></span></a>
+<a class="recipe" href="recipes/install--ahrim_core.webp" data-group="4" id="install--ahrim_core" data-alias="core_installation">
+<span class="preview long"><img loading="lazy" decoding="async" src="recipes/install--ahrim_core.webp" alt="アリムのコアのゲーム画面"></span>
+<span class="caption"><b>アリムのコア</b><span>Botania ・ クラフト</span></span></a>
+<a class="recipe" href="recipes/install--karil_core.webp" data-group="4" id="install--karil_core" data-alias="core_installation">
+<span class="preview long"><img loading="lazy" decoding="async" src="recipes/install--karil_core.webp" alt="カリルのコアのゲーム画面"></span>
+<span class="caption"><b>カリルのコア</b><span>Botania ・ クラフト</span></span></a>
+<a class="recipe" href="recipes/install--guthan_core.webp" data-group="4" id="install--guthan_core" data-alias="core_installation">
+<span class="preview long"><img loading="lazy" decoding="async" src="recipes/install--guthan_core.webp" alt="グーサンのコアのゲーム画面"></span>
+<span class="caption"><b>グーサンのコア</b><span>Botania ・ クラフト</span></span></a>
+<a class="recipe" href="recipes/install--dharok_core.webp" data-group="4" id="install--dharok_core" data-alias="core_installation">
+<span class="preview long"><img loading="lazy" decoding="async" src="recipes/install--dharok_core.webp" alt="ダロクのコアのゲーム画面"></span>
+<span class="caption"><b>ダロクのコア</b><span>Botania ・ クラフト</span></span></a>
+<a class="recipe" href="recipes/install--torag_core.webp" data-group="4" id="install--torag_core" data-alias="core_installation">
+<span class="preview long"><img loading="lazy" decoding="async" src="recipes/install--torag_core.webp" alt="トラグのコアのゲーム画面"></span>
+<span class="caption"><b>トラグのコア</b><span>Botania ・ クラフト</span></span></a>
+<a class="recipe" href="recipes/install--nectar_core.webp" data-group="4" id="install--nectar_core" data-alias="core_installation">
+<span class="preview long"><img loading="lazy" decoding="async" src="recipes/install--nectar_core.webp" alt="ネクタルコアのゲーム画面"></span>
+<span class="caption"><b>ネクタルコア</b><span>Botania ・ クラフト</span></span></a>
+<a class="recipe" href="recipes/install--verac_core.webp" data-group="4" id="install--verac_core" data-alias="core_installation">
+<span class="preview long"><img loading="lazy" decoding="async" src="recipes/install--verac_core.webp" alt="ベラックのコアのゲーム画面"></span>
+<span class="caption"><b>ベラックのコア</b><span>Botania ・ クラフト</span></span></a>
+<a class="recipe" href="recipes/install--modem_core.webp" data-group="4" id="install--modem_core" data-alias="core_installation">
+<span class="preview long"><img loading="lazy" decoding="async" src="recipes/install--modem_core.webp" alt="モデムコアのゲーム画面"></span>
+<span class="caption"><b>モデムコア</b><span>CC:Tweaked ・ クラフト</span></span></a>
+<a class="recipe" href="recipes/install--cardboard_core.webp" data-group="4" id="install--cardboard_core" data-alias="core_installation">
+<span class="preview long"><img loading="lazy" decoding="async" src="recipes/install--cardboard_core.webp" alt="ダンボールコアのゲーム画面"></span>
+<span class="caption"><b>ダンボールコア</b><span>Create ・ クラフト</span></span></a>
+<a class="recipe" href="recipes/install--inject_core.webp" data-group="4" id="install--inject_core" data-alias="core_installation">
+<span class="preview long"><img loading="lazy" decoding="async" src="recipes/install--inject_core.webp" alt="インジェクションコアのゲーム画面"></span>
+<span class="caption"><b>インジェクションコア</b><span>Draconic Evolution ・ クラフト</span></span></a>
+<a class="recipe" href="recipes/install--chaotic_evolved_core.webp" data-group="4" id="install--chaotic_evolved_core" data-alias="core_installation">
+<span class="preview long"><img loading="lazy" decoding="async" src="recipes/install--chaotic_evolved_core.webp" alt="カオティック・エボルトコアのゲーム画面"></span>
+<span class="caption"><b>カオティック・エボルトコア</b><span>Draconic Evolution ・ クラフト</span></span></a>
+<a class="recipe" href="recipes/install--draconium_evolved_core.webp" data-group="4" id="install--draconium_evolved_core" data-alias="core_installation">
+<span class="preview long"><img loading="lazy" decoding="async" src="recipes/install--draconium_evolved_core.webp" alt="ドラコニウム・エボルトコアのゲーム画面"></span>
+<span class="caption"><b>ドラコニウム・エボルトコア</b><span>Draconic Evolution ・ クラフト</span></span></a>
+<a class="recipe" href="recipes/install--draconic_evolved_core.webp" data-group="4" id="install--draconic_evolved_core" data-alias="core_installation">
+<span class="preview long"><img loading="lazy" decoding="async" src="recipes/install--draconic_evolved_core.webp" alt="ドラコニック・エボルトコアのゲーム画面"></span>
+<span class="caption"><b>ドラコニック・エボルトコア</b><span>Draconic Evolution ・ クラフト</span></span></a>
+<a class="recipe" href="recipes/install--wyvern_evolved_core.webp" data-group="4" id="install--wyvern_evolved_core" data-alias="core_installation">
+<span class="preview long"><img loading="lazy" decoding="async" src="recipes/install--wyvern_evolved_core.webp" alt="ワイバーン・エボルトコアのゲーム画面"></span>
+<span class="caption"><b>ワイバーン・エボルトコア</b><span>Draconic Evolution ・ クラフト</span></span></a>
+<a class="recipe" href="recipes/install--fade_power_core.webp" data-group="4" id="install--fade_power_core" data-alias="core_installation">
+<span class="preview long"><img loading="lazy" decoding="async" src="recipes/install--fade_power_core.webp" alt="フェードパワーコアのゲーム画面"></span>
+<span class="caption"><b>フェードパワーコア</b><span>Fantasy Ending ・ クラフト</span></span></a>
+<a class="recipe" href="recipes/install--last_stand_core.webp" data-group="4" id="install--last_stand_core" data-alias="core_installation">
+<span class="preview long"><img loading="lazy" decoding="async" src="recipes/install--last_stand_core.webp" alt="ラストスタンドコアのゲーム画面"></span>
+<span class="caption"><b>ラストスタンドコア</b><span>Fantasy Ending ・ クラフト</span></span></a>
+<a class="recipe" href="recipes/install--runic_shield_core.webp" data-group="4" id="install--runic_shield_core" data-alias="core_installation">
+<span class="preview long"><img loading="lazy" decoding="async" src="recipes/install--runic_shield_core.webp" alt="ルーンシールドコアのゲーム画面"></span>
+<span class="caption"><b>ルーンシールドコア</b><span>Fantasy Ending ・ クラフト</span></span></a>
+<a class="recipe" href="recipes/install--fantasy_ending_damage_core.webp" data-group="4" id="install--fantasy_ending_damage_core" data-alias="core_installation">
+<span class="preview long"><img loading="lazy" decoding="async" src="recipes/install--fantasy_ending_damage_core.webp" alt="夢幻終焉ダメージコアのゲーム画面"></span>
+<span class="caption"><b>夢幻終焉ダメージコア</b><span>Fantasy Ending ・ クラフト</span></span></a>
+<a class="recipe" href="recipes/install--catalyst_mekaplate_chestplate.webp" data-group="4" id="install--catalyst_mekaplate_chestplate" data-alias="core_installation">
+<span class="preview long"><img loading="lazy" decoding="async" src="recipes/install--catalyst_mekaplate_chestplate.webp" alt="セラムカタリスト - Mekaプレート チェストプレートのゲーム画面"></span>
+<span class="caption"><b>セラムカタリスト - Mekaプレート チェストプレート</b><span>Mekanism ・ クラフト</span></span></a>
+<a class="recipe" href="recipes/install--catalyst_mekaplate_boots.webp" data-group="4" id="install--catalyst_mekaplate_boots" data-alias="core_installation">
+<span class="preview long"><img loading="lazy" decoding="async" src="recipes/install--catalyst_mekaplate_boots.webp" alt="セラムカタリスト - Mekaプレート ブーツのゲーム画面"></span>
+<span class="caption"><b>セラムカタリスト - Mekaプレート ブーツ</b><span>Mekanism ・ クラフト</span></span></a>
+<a class="recipe" href="recipes/install--catalyst_mekaplate_helmet.webp" data-group="4" id="install--catalyst_mekaplate_helmet" data-alias="core_installation">
+<span class="preview long"><img loading="lazy" decoding="async" src="recipes/install--catalyst_mekaplate_helmet.webp" alt="セラムカタリスト - Mekaプレート ヘルメットのゲーム画面"></span>
+<span class="caption"><b>セラムカタリスト - Mekaプレート ヘルメット</b><span>Mekanism ・ クラフト</span></span></a>
+<a class="recipe" href="recipes/install--catalyst_mekaplate_leggings.webp" data-group="4" id="install--catalyst_mekaplate_leggings" data-alias="core_installation">
+<span class="preview long"><img loading="lazy" decoding="async" src="recipes/install--catalyst_mekaplate_leggings.webp" alt="セラムカタリスト - Mekaプレート レギンスのゲーム画面"></span>
+<span class="caption"><b>セラムカタリスト - Mekaプレート レギンス</b><span>Mekanism ・ クラフト</span></span></a>
+<a class="recipe" href="recipes/install--catalyst_meka_tool.webp" data-group="4" id="install--catalyst_meka_tool" data-alias="core_installation">
+<span class="preview long"><img loading="lazy" decoding="async" src="recipes/install--catalyst_meka_tool.webp" alt="セラムカタリスト - メカツールのゲーム画面"></span>
+<span class="caption"><b>セラムカタリスト - メカツール</b><span>Mekanism ・ クラフト</span></span></a>
+<a class="recipe" href="recipes/install--radiation_shielding_core.webp" data-group="4" id="install--radiation_shielding_core" data-alias="core_installation">
+<span class="preview long"><img loading="lazy" decoding="async" src="recipes/install--radiation_shielding_core.webp" alt="放射線防護コアのゲーム画面"></span>
+<span class="caption"><b>放射線防護コア</b><span>Mekanism ・ クラフト</span></span></a>
+<a class="recipe" href="recipes/install--catalyst_meka_tana.webp" data-group="4" id="install--catalyst_meka_tana" data-alias="core_installation">
+<span class="preview long"><img loading="lazy" decoding="async" src="recipes/install--catalyst_meka_tana.webp" alt="セラムカタリスト - メカタナのゲーム画面"></span>
+<span class="caption"><b>セラムカタリスト - メカタナ</b><span>Mekanism Weapons ・ クラフト</span></span></a>
+<a class="recipe" href="recipes/install--catalyst_meka_bow.webp" data-group="4" id="install--catalyst_meka_bow" data-alias="core_installation">
+<span class="preview long"><img loading="lazy" decoding="async" src="recipes/install--catalyst_meka_bow.webp" alt="セラムカタリスト - メカボウのゲーム画面"></span>
+<span class="caption"><b>セラムカタリスト - メカボウ</b><span>Mekanism Weapons ・ クラフト</span></span></a>
+<a class="recipe" href="recipes/install--hurricane_core.webp" data-group="4" id="install--hurricane_core" data-alias="core_installation">
+<span class="preview long"><img loading="lazy" decoding="async" src="recipes/install--hurricane_core.webp" alt="台風コアのゲーム画面"></span>
+<span class="caption"><b>台風コア</b><span>ProjectE ・ クラフト</span></span></a>
+<a class="recipe" href="recipes/install--dark_cluster_core.webp" data-group="4" id="install--dark_cluster_core" data-alias="core_installation">
+<span class="preview long"><img loading="lazy" decoding="async" src="recipes/install--dark_cluster_core.webp" alt="暗黒クラスタコアのゲーム画面"></span>
+<span class="caption"><b>暗黒クラスタコア</b><span>ProjectE ・ クラフト</span></span></a>
+<a class="recipe" href="recipes/install--abyssal_core.webp" data-group="4" id="install--abyssal_core" data-alias="core_installation">
+<span class="preview long"><img loading="lazy" decoding="async" src="recipes/install--abyssal_core.webp" alt="深淵コアのゲーム画面"></span>
+<span class="caption"><b>深淵コア</b><span>ProjectE ・ クラフト</span></span></a>
+<a class="recipe" href="recipes/install--infernal_core.webp" data-group="4" id="install--infernal_core" data-alias="core_installation">
+<span class="preview long"><img loading="lazy" decoding="async" src="recipes/install--infernal_core.webp" alt="煉獄コアのゲーム画面"></span>
+<span class="caption"><b>煉獄コア</b><span>ProjectE ・ クラフト</span></span></a>
+<a class="recipe" href="recipes/install--red_cluster_core.webp" data-group="4" id="install--red_cluster_core" data-alias="core_installation">
+<span class="preview long"><img loading="lazy" decoding="async" src="recipes/install--red_cluster_core.webp" alt="赤色クラスタコアのゲーム画面"></span>
+<span class="caption"><b>赤色クラスタコア</b><span>ProjectE ・ クラフト</span></span></a>
+<a class="recipe" href="recipes/install--gravity_core.webp" data-group="4" id="install--gravity_core" data-alias="core_installation">
+<span class="preview long"><img loading="lazy" decoding="async" src="recipes/install--gravity_core.webp" alt="重力コアのゲーム画面"></span>
+<span class="caption"><b>重力コア</b><span>ProjectE ・ クラフト</span></span></a>
+<a class="recipe" href="recipes/install--psionizing_radiation_core.webp" data-group="4" id="install--psionizing_radiation_core" data-alias="core_installation">
+<span class="preview long"><img loading="lazy" decoding="async" src="recipes/install--psionizing_radiation_core.webp" alt="サイオン特性コアのゲーム画面"></span>
+<span class="caption"><b>サイオン特性コア</b><span>Psi ・ クラフト</span></span></a>
+<a class="recipe" href="recipes/install--sensor_core.webp" data-group="4" id="install--sensor_core" data-alias="core_installation">
+<span class="preview long"><img loading="lazy" decoding="async" src="recipes/install--sensor_core.webp" alt="センサーコアのゲーム画面"></span>
+<span class="caption"><b>センサーコア</b><span>Psi ・ クラフト</span></span></a>
+<a class="recipe" href="recipes/install--cad_socket_basic.webp" data-group="4" id="install--cad_socket_basic" data-alias="core_installation">
+<span class="preview long"><img loading="lazy" decoding="async" src="recipes/install--cad_socket_basic.webp" alt="基本CADソケットのゲーム画面"></span>
+<span class="caption"><b>基本CADソケット</b><span>Psi ・ クラフト</span></span></a>
+<a class="recipe" href="recipes/install--eternity_core.webp" data-group="4" id="install--eternity_core" data-alias="core_installation">
+<span class="preview long"><img loading="lazy" decoding="async" src="recipes/install--eternity_core.webp" alt="エタニティコアのゲーム画面"></span>
+<span class="caption"><b>エタニティコア</b><span>Re:Avaritia ・ クラフト</span></span></a>
+<a class="recipe" href="recipes/install--endest_pearl.webp" data-group="4" id="install--endest_pearl" data-alias="core_installation">
+<span class="preview long"><img loading="lazy" decoding="async" src="recipes/install--endest_pearl.webp" alt="エンデストパールのゲーム画面"></span>
+<span class="caption"><b>エンデストパール</b><span>Re:Avaritia ・ クラフト</span></span></a>
+<a class="recipe" href="recipes/install--celestial_core.webp" data-group="4" id="install--celestial_core" data-alias="core_installation">
+<span class="preview long"><img loading="lazy" decoding="async" src="recipes/install--celestial_core.webp" alt="天翔コアのゲーム画面"></span>
+<span class="caption"><b>天翔コア</b><span>Re:Avaritia ・ クラフト</span></span></a>
+<a class="recipe" href="recipes/install--embossment_core.webp" data-group="4" id="install--embossment_core" data-alias="core/embossment_installation">
+<span class="preview long"><img loading="lazy" decoding="async" src="recipes/install--embossment_core.webp" alt="エンボスコアのゲーム画面"></span>
+<span class="caption"><b>エンボスコア</b><span>SGEX ・ クラフト</span></span></a>
+<a class="recipe" href="recipes/install--embossment.webp" data-group="4" id="install--embossment" data-alias="core/embossment_installation">
+<span class="preview long"><img loading="lazy" decoding="async" src="recipes/install--embossment.webp" alt="素材特性の転写のゲーム画面"></span>
+<span class="caption"><b>素材特性の転写</b><span>SGEX ・ クラフト</span></span></a>
+<a class="recipe" href="recipes/install--arcane_armor_core.webp" data-group="4" id="install--arcane_armor_core" data-alias="core_installation">
+<span class="preview long"><img loading="lazy" decoding="async" src="recipes/install--arcane_armor_core.webp" alt="魔導防具コアのゲーム画面"></span>
+<span class="caption"><b>魔導防具コア</b><span>魔法防具 ・ クラフト</span></span></a></div></section><section><h2>装着・鍛冶台</h2><div class="grid"><a class="recipe" href="recipes/smith--override_core.webp" data-group="5" id="smith--override_core" data-alias="core_smithing">
+<span class="preview short"><img loading="lazy" decoding="async" src="recipes/smith--override_core.webp" alt="オーバーライドコアのゲーム画面"></span>
+<span class="caption"><b>オーバーライドコア</b><span>Apotheosis ・ 鍛冶台</span></span></a>
+<a class="recipe" href="recipes/smith--overload_core.webp" data-group="5" id="smith--overload_core" data-alias="core_smithing">
+<span class="preview short"><img loading="lazy" decoding="async" src="recipes/smith--overload_core.webp" alt="オーバーロードコアのゲーム画面"></span>
+<span class="caption"><b>オーバーロードコア</b><span>Apotheosis ・ 鍛冶台</span></span></a>
+<a class="recipe" href="recipes/smith--reactive_core.webp" data-group="5" id="smith--reactive_core" data-alias="core_smithing">
+<span class="preview short"><img loading="lazy" decoding="async" src="recipes/smith--reactive_core.webp" alt="リアクティブコアのゲーム画面"></span>
+<span class="caption"><b>リアクティブコア</b><span>Ars Nouveau ・ 鍛冶台</span></span></a>
+<a class="recipe" href="recipes/smith--alterative_core.webp" data-group="5" id="smith--alterative_core" data-alias="core_smithing">
+<span class="preview short"><img loading="lazy" decoding="async" src="recipes/smith--alterative_core.webp" alt="代替コアのゲーム画面"></span>
+<span class="caption"><b>代替コア</b><span>Ars Nouveau ・ 鍛冶台</span></span></a>
+<a class="recipe" href="recipes/smith--ahrim_core.webp" data-group="5" id="smith--ahrim_core" data-alias="core_smithing">
+<span class="preview short"><img loading="lazy" decoding="async" src="recipes/smith--ahrim_core.webp" alt="アリムのコアのゲーム画面"></span>
+<span class="caption"><b>アリムのコア</b><span>Botania ・ 鍛冶台</span></span></a>
+<a class="recipe" href="recipes/smith--karil_core.webp" data-group="5" id="smith--karil_core" data-alias="core_smithing">
+<span class="preview short"><img loading="lazy" decoding="async" src="recipes/smith--karil_core.webp" alt="カリルのコアのゲーム画面"></span>
+<span class="caption"><b>カリルのコア</b><span>Botania ・ 鍛冶台</span></span></a>
+<a class="recipe" href="recipes/smith--guthan_core.webp" data-group="5" id="smith--guthan_core" data-alias="core_smithing">
+<span class="preview short"><img loading="lazy" decoding="async" src="recipes/smith--guthan_core.webp" alt="グーサンのコアのゲーム画面"></span>
+<span class="caption"><b>グーサンのコア</b><span>Botania ・ 鍛冶台</span></span></a>
+<a class="recipe" href="recipes/smith--dharok_core.webp" data-group="5" id="smith--dharok_core" data-alias="core_smithing">
+<span class="preview short"><img loading="lazy" decoding="async" src="recipes/smith--dharok_core.webp" alt="ダロクのコアのゲーム画面"></span>
+<span class="caption"><b>ダロクのコア</b><span>Botania ・ 鍛冶台</span></span></a>
+<a class="recipe" href="recipes/smith--torag_core.webp" data-group="5" id="smith--torag_core" data-alias="core_smithing">
+<span class="preview short"><img loading="lazy" decoding="async" src="recipes/smith--torag_core.webp" alt="トラグのコアのゲーム画面"></span>
+<span class="caption"><b>トラグのコア</b><span>Botania ・ 鍛冶台</span></span></a>
+<a class="recipe" href="recipes/smith--nectar_core.webp" data-group="5" id="smith--nectar_core" data-alias="core_smithing">
+<span class="preview short"><img loading="lazy" decoding="async" src="recipes/smith--nectar_core.webp" alt="ネクタルコアのゲーム画面"></span>
+<span class="caption"><b>ネクタルコア</b><span>Botania ・ 鍛冶台</span></span></a>
+<a class="recipe" href="recipes/smith--verac_core.webp" data-group="5" id="smith--verac_core" data-alias="core_smithing">
+<span class="preview short"><img loading="lazy" decoding="async" src="recipes/smith--verac_core.webp" alt="ベラックのコアのゲーム画面"></span>
+<span class="caption"><b>ベラックのコア</b><span>Botania ・ 鍛冶台</span></span></a>
+<a class="recipe" href="recipes/smith--modem_core.webp" data-group="5" id="smith--modem_core" data-alias="core_smithing">
+<span class="preview short"><img loading="lazy" decoding="async" src="recipes/smith--modem_core.webp" alt="モデムコアのゲーム画面"></span>
+<span class="caption"><b>モデムコア</b><span>CC:Tweaked ・ 鍛冶台</span></span></a>
+<a class="recipe" href="recipes/smith--cardboard_core.webp" data-group="5" id="smith--cardboard_core" data-alias="core_smithing">
+<span class="preview short"><img loading="lazy" decoding="async" src="recipes/smith--cardboard_core.webp" alt="ダンボールコアのゲーム画面"></span>
+<span class="caption"><b>ダンボールコア</b><span>Create ・ 鍛冶台</span></span></a>
+<a class="recipe" href="recipes/smith--inject_core.webp" data-group="5" id="smith--inject_core" data-alias="core_smithing">
+<span class="preview short"><img loading="lazy" decoding="async" src="recipes/smith--inject_core.webp" alt="インジェクションコアのゲーム画面"></span>
+<span class="caption"><b>インジェクションコア</b><span>Draconic Evolution ・ 鍛冶台</span></span></a>
+<a class="recipe" href="recipes/smith--chaotic_evolved_core.webp" data-group="5" id="smith--chaotic_evolved_core" data-alias="core_smithing">
+<span class="preview short"><img loading="lazy" decoding="async" src="recipes/smith--chaotic_evolved_core.webp" alt="カオティック・エボルトコアのゲーム画面"></span>
+<span class="caption"><b>カオティック・エボルトコア</b><span>Draconic Evolution ・ 鍛冶台</span></span></a>
+<a class="recipe" href="recipes/smith--draconium_evolved_core.webp" data-group="5" id="smith--draconium_evolved_core" data-alias="core_smithing">
+<span class="preview short"><img loading="lazy" decoding="async" src="recipes/smith--draconium_evolved_core.webp" alt="ドラコニウム・エボルトコアのゲーム画面"></span>
+<span class="caption"><b>ドラコニウム・エボルトコア</b><span>Draconic Evolution ・ 鍛冶台</span></span></a>
+<a class="recipe" href="recipes/smith--draconic_evolved_core.webp" data-group="5" id="smith--draconic_evolved_core" data-alias="core_smithing">
+<span class="preview short"><img loading="lazy" decoding="async" src="recipes/smith--draconic_evolved_core.webp" alt="ドラコニック・エボルトコアのゲーム画面"></span>
+<span class="caption"><b>ドラコニック・エボルトコア</b><span>Draconic Evolution ・ 鍛冶台</span></span></a>
+<a class="recipe" href="recipes/smith--wyvern_evolved_core.webp" data-group="5" id="smith--wyvern_evolved_core" data-alias="core_smithing">
+<span class="preview short"><img loading="lazy" decoding="async" src="recipes/smith--wyvern_evolved_core.webp" alt="ワイバーン・エボルトコアのゲーム画面"></span>
+<span class="caption"><b>ワイバーン・エボルトコア</b><span>Draconic Evolution ・ 鍛冶台</span></span></a>
+<a class="recipe" href="recipes/smith--fade_power_core.webp" data-group="5" id="smith--fade_power_core" data-alias="core_smithing">
+<span class="preview short"><img loading="lazy" decoding="async" src="recipes/smith--fade_power_core.webp" alt="フェードパワーコアのゲーム画面"></span>
+<span class="caption"><b>フェードパワーコア</b><span>Fantasy Ending ・ 鍛冶台</span></span></a>
+<a class="recipe" href="recipes/smith--last_stand_core.webp" data-group="5" id="smith--last_stand_core" data-alias="core_smithing">
+<span class="preview short"><img loading="lazy" decoding="async" src="recipes/smith--last_stand_core.webp" alt="ラストスタンドコアのゲーム画面"></span>
+<span class="caption"><b>ラストスタンドコア</b><span>Fantasy Ending ・ 鍛冶台</span></span></a>
+<a class="recipe" href="recipes/smith--runic_shield_core.webp" data-group="5" id="smith--runic_shield_core" data-alias="core_smithing">
+<span class="preview short"><img loading="lazy" decoding="async" src="recipes/smith--runic_shield_core.webp" alt="ルーンシールドコアのゲーム画面"></span>
+<span class="caption"><b>ルーンシールドコア</b><span>Fantasy Ending ・ 鍛冶台</span></span></a>
+<a class="recipe" href="recipes/smith--fantasy_ending_damage_core.webp" data-group="5" id="smith--fantasy_ending_damage_core" data-alias="core_smithing">
+<span class="preview short"><img loading="lazy" decoding="async" src="recipes/smith--fantasy_ending_damage_core.webp" alt="夢幻終焉ダメージコアのゲーム画面"></span>
+<span class="caption"><b>夢幻終焉ダメージコア</b><span>Fantasy Ending ・ 鍛冶台</span></span></a>
+<a class="recipe" href="recipes/smith--catalyst_mekaplate_chestplate.webp" data-group="5" id="smith--catalyst_mekaplate_chestplate" data-alias="core_smithing">
+<span class="preview short"><img loading="lazy" decoding="async" src="recipes/smith--catalyst_mekaplate_chestplate.webp" alt="セラムカタリスト - Mekaプレート チェストプレートのゲーム画面"></span>
+<span class="caption"><b>セラムカタリスト - Mekaプレート チェストプレート</b><span>Mekanism ・ 鍛冶台</span></span></a>
+<a class="recipe" href="recipes/smith--catalyst_mekaplate_boots.webp" data-group="5" id="smith--catalyst_mekaplate_boots" data-alias="core_smithing">
+<span class="preview short"><img loading="lazy" decoding="async" src="recipes/smith--catalyst_mekaplate_boots.webp" alt="セラムカタリスト - Mekaプレート ブーツのゲーム画面"></span>
+<span class="caption"><b>セラムカタリスト - Mekaプレート ブーツ</b><span>Mekanism ・ 鍛冶台</span></span></a>
+<a class="recipe" href="recipes/smith--catalyst_mekaplate_helmet.webp" data-group="5" id="smith--catalyst_mekaplate_helmet" data-alias="core_smithing">
+<span class="preview short"><img loading="lazy" decoding="async" src="recipes/smith--catalyst_mekaplate_helmet.webp" alt="セラムカタリスト - Mekaプレート ヘルメットのゲーム画面"></span>
+<span class="caption"><b>セラムカタリスト - Mekaプレート ヘルメット</b><span>Mekanism ・ 鍛冶台</span></span></a>
+<a class="recipe" href="recipes/smith--catalyst_mekaplate_leggings.webp" data-group="5" id="smith--catalyst_mekaplate_leggings" data-alias="core_smithing">
+<span class="preview short"><img loading="lazy" decoding="async" src="recipes/smith--catalyst_mekaplate_leggings.webp" alt="セラムカタリスト - Mekaプレート レギンスのゲーム画面"></span>
+<span class="caption"><b>セラムカタリスト - Mekaプレート レギンス</b><span>Mekanism ・ 鍛冶台</span></span></a>
+<a class="recipe" href="recipes/smith--catalyst_meka_tool.webp" data-group="5" id="smith--catalyst_meka_tool" data-alias="core_smithing">
+<span class="preview short"><img loading="lazy" decoding="async" src="recipes/smith--catalyst_meka_tool.webp" alt="セラムカタリスト - メカツールのゲーム画面"></span>
+<span class="caption"><b>セラムカタリスト - メカツール</b><span>Mekanism ・ 鍛冶台</span></span></a>
+<a class="recipe" href="recipes/smith--radiation_shielding_core.webp" data-group="5" id="smith--radiation_shielding_core" data-alias="core_smithing">
+<span class="preview short"><img loading="lazy" decoding="async" src="recipes/smith--radiation_shielding_core.webp" alt="放射線防護コアのゲーム画面"></span>
+<span class="caption"><b>放射線防護コア</b><span>Mekanism ・ 鍛冶台</span></span></a>
+<a class="recipe" href="recipes/smith--catalyst_meka_tana.webp" data-group="5" id="smith--catalyst_meka_tana" data-alias="core_smithing">
+<span class="preview short"><img loading="lazy" decoding="async" src="recipes/smith--catalyst_meka_tana.webp" alt="セラムカタリスト - メカタナのゲーム画面"></span>
+<span class="caption"><b>セラムカタリスト - メカタナ</b><span>Mekanism Weapons ・ 鍛冶台</span></span></a>
+<a class="recipe" href="recipes/smith--catalyst_meka_bow.webp" data-group="5" id="smith--catalyst_meka_bow" data-alias="core_smithing">
+<span class="preview short"><img loading="lazy" decoding="async" src="recipes/smith--catalyst_meka_bow.webp" alt="セラムカタリスト - メカボウのゲーム画面"></span>
+<span class="caption"><b>セラムカタリスト - メカボウ</b><span>Mekanism Weapons ・ 鍛冶台</span></span></a>
+<a class="recipe" href="recipes/smith--hurricane_core.webp" data-group="5" id="smith--hurricane_core" data-alias="core_smithing">
+<span class="preview short"><img loading="lazy" decoding="async" src="recipes/smith--hurricane_core.webp" alt="台風コアのゲーム画面"></span>
+<span class="caption"><b>台風コア</b><span>ProjectE ・ 鍛冶台</span></span></a>
+<a class="recipe" href="recipes/smith--dark_cluster_core.webp" data-group="5" id="smith--dark_cluster_core" data-alias="core_smithing">
+<span class="preview short"><img loading="lazy" decoding="async" src="recipes/smith--dark_cluster_core.webp" alt="暗黒クラスタコアのゲーム画面"></span>
+<span class="caption"><b>暗黒クラスタコア</b><span>ProjectE ・ 鍛冶台</span></span></a>
+<a class="recipe" href="recipes/smith--abyssal_core.webp" data-group="5" id="smith--abyssal_core" data-alias="core_smithing">
+<span class="preview short"><img loading="lazy" decoding="async" src="recipes/smith--abyssal_core.webp" alt="深淵コアのゲーム画面"></span>
+<span class="caption"><b>深淵コア</b><span>ProjectE ・ 鍛冶台</span></span></a>
+<a class="recipe" href="recipes/smith--infernal_core.webp" data-group="5" id="smith--infernal_core" data-alias="core_smithing">
+<span class="preview short"><img loading="lazy" decoding="async" src="recipes/smith--infernal_core.webp" alt="煉獄コアのゲーム画面"></span>
+<span class="caption"><b>煉獄コア</b><span>ProjectE ・ 鍛冶台</span></span></a>
+<a class="recipe" href="recipes/smith--red_cluster_core.webp" data-group="5" id="smith--red_cluster_core" data-alias="core_smithing">
+<span class="preview short"><img loading="lazy" decoding="async" src="recipes/smith--red_cluster_core.webp" alt="赤色クラスタコアのゲーム画面"></span>
+<span class="caption"><b>赤色クラスタコア</b><span>ProjectE ・ 鍛冶台</span></span></a>
+<a class="recipe" href="recipes/smith--gravity_core.webp" data-group="5" id="smith--gravity_core" data-alias="core_smithing">
+<span class="preview short"><img loading="lazy" decoding="async" src="recipes/smith--gravity_core.webp" alt="重力コアのゲーム画面"></span>
+<span class="caption"><b>重力コア</b><span>ProjectE ・ 鍛冶台</span></span></a>
+<a class="recipe" href="recipes/smith--psionizing_radiation_core.webp" data-group="5" id="smith--psionizing_radiation_core" data-alias="core_smithing">
+<span class="preview short"><img loading="lazy" decoding="async" src="recipes/smith--psionizing_radiation_core.webp" alt="サイオン特性コアのゲーム画面"></span>
+<span class="caption"><b>サイオン特性コア</b><span>Psi ・ 鍛冶台</span></span></a>
+<a class="recipe" href="recipes/smith--sensor_core.webp" data-group="5" id="smith--sensor_core" data-alias="core_smithing">
+<span class="preview short"><img loading="lazy" decoding="async" src="recipes/smith--sensor_core.webp" alt="センサーコアのゲーム画面"></span>
+<span class="caption"><b>センサーコア</b><span>Psi ・ 鍛冶台</span></span></a>
+<a class="recipe" href="recipes/smith--cad_socket_basic.webp" data-group="5" id="smith--cad_socket_basic" data-alias="core_smithing">
+<span class="preview short"><img loading="lazy" decoding="async" src="recipes/smith--cad_socket_basic.webp" alt="基本CADソケットのゲーム画面"></span>
+<span class="caption"><b>基本CADソケット</b><span>Psi ・ 鍛冶台</span></span></a>
+<a class="recipe" href="recipes/smith--eternity_core.webp" data-group="5" id="smith--eternity_core" data-alias="core_smithing">
+<span class="preview short"><img loading="lazy" decoding="async" src="recipes/smith--eternity_core.webp" alt="エタニティコアのゲーム画面"></span>
+<span class="caption"><b>エタニティコア</b><span>Re:Avaritia ・ 鍛冶台</span></span></a>
+<a class="recipe" href="recipes/smith--endest_pearl.webp" data-group="5" id="smith--endest_pearl" data-alias="core_smithing">
+<span class="preview short"><img loading="lazy" decoding="async" src="recipes/smith--endest_pearl.webp" alt="エンデストパールのゲーム画面"></span>
+<span class="caption"><b>エンデストパール</b><span>Re:Avaritia ・ 鍛冶台</span></span></a>
+<a class="recipe" href="recipes/smith--celestial_core.webp" data-group="5" id="smith--celestial_core" data-alias="core_smithing">
+<span class="preview short"><img loading="lazy" decoding="async" src="recipes/smith--celestial_core.webp" alt="天翔コアのゲーム画面"></span>
+<span class="caption"><b>天翔コア</b><span>Re:Avaritia ・ 鍛冶台</span></span></a>
+<a class="recipe" href="recipes/smith--arcane_armor_core.webp" data-group="5" id="smith--arcane_armor_core" data-alias="core_smithing">
+<span class="preview short"><img loading="lazy" decoding="async" src="recipes/smith--arcane_armor_core.webp" alt="魔導防具コアのゲーム画面"></span>
+<span class="caption"><b>魔導防具コア</b><span>魔法防具 ・ 鍛冶台</span></span></a></div></section><section><h2>取り外し</h2><p>装備整備台の例は左が元の装備、中央が残る装備、右が回収品です。作業台では再構築テンプレートと装備を合わせると、外せるコアを先頭から1個回収します。</p><div class="grid"><a class="recipe" href="recipes/extract--core--sgex--reactive_core.webp" data-group="6" id="extract--core--sgex--reactive_core">
+<span class="preview short"><img loading="lazy" decoding="async" src="recipes/extract--core--sgex--reactive_core.webp" alt="リアクティブコアのゲーム画面"></span>
+<span class="caption"><b>リアクティブコア</b><span>Ars Nouveau ・ 装備整備台・取り外し</span></span></a>
+<a class="recipe" href="recipes/extract--core--sgex--alterative_core.webp" data-group="6" id="extract--core--sgex--alterative_core">
+<span class="preview short"><img loading="lazy" decoding="async" src="recipes/extract--core--sgex--alterative_core.webp" alt="代替コアのゲーム画面"></span>
+<span class="caption"><b>代替コア</b><span>Ars Nouveau ・ 装備整備台・取り外し</span></span></a>
+<a class="recipe" href="recipes/extract--thread--ars_nouveau--thread_repairing.webp" data-group="6" id="extract--thread--ars_nouveau--thread_repairing">
+<span class="preview short"><img loading="lazy" decoding="async" src="recipes/extract--thread--ars_nouveau--thread_repairing.webp" alt="修復の糸のゲーム画面"></span>
+<span class="caption"><b>修復の糸</b><span>Ars Nouveau ・ 装備整備台・取り外し</span></span></a>
+<a class="recipe" href="recipes/extract--core--sgex--ahrim_core.webp" data-group="6" id="extract--core--sgex--ahrim_core">
+<span class="preview short"><img loading="lazy" decoding="async" src="recipes/extract--core--sgex--ahrim_core.webp" alt="アリムのコアのゲーム画面"></span>
+<span class="caption"><b>アリムのコア</b><span>Botania ・ 装備整備台・取り外し</span></span></a>
+<a class="recipe" href="recipes/extract--core--sgex--karil_core.webp" data-group="6" id="extract--core--sgex--karil_core">
+<span class="preview short"><img loading="lazy" decoding="async" src="recipes/extract--core--sgex--karil_core.webp" alt="カリルのコアのゲーム画面"></span>
+<span class="caption"><b>カリルのコア</b><span>Botania ・ 装備整備台・取り外し</span></span></a>
+<a class="recipe" href="recipes/extract--core--sgex--guthan_core.webp" data-group="6" id="extract--core--sgex--guthan_core">
+<span class="preview short"><img loading="lazy" decoding="async" src="recipes/extract--core--sgex--guthan_core.webp" alt="グーサンのコアのゲーム画面"></span>
+<span class="caption"><b>グーサンのコア</b><span>Botania ・ 装備整備台・取り外し</span></span></a>
+<a class="recipe" href="recipes/extract--core--sgex--dharok_core.webp" data-group="6" id="extract--core--sgex--dharok_core">
+<span class="preview short"><img loading="lazy" decoding="async" src="recipes/extract--core--sgex--dharok_core.webp" alt="ダロクのコアのゲーム画面"></span>
+<span class="caption"><b>ダロクのコア</b><span>Botania ・ 装備整備台・取り外し</span></span></a>
+<a class="recipe" href="recipes/extract--core--sgex--torag_core.webp" data-group="6" id="extract--core--sgex--torag_core">
+<span class="preview short"><img loading="lazy" decoding="async" src="recipes/extract--core--sgex--torag_core.webp" alt="トラグのコアのゲーム画面"></span>
+<span class="caption"><b>トラグのコア</b><span>Botania ・ 装備整備台・取り外し</span></span></a>
+<a class="recipe" href="recipes/extract--core--sgex--nectar_core.webp" data-group="6" id="extract--core--sgex--nectar_core">
+<span class="preview short"><img loading="lazy" decoding="async" src="recipes/extract--core--sgex--nectar_core.webp" alt="ネクタルコアのゲーム画面"></span>
+<span class="caption"><b>ネクタルコア</b><span>Botania ・ 装備整備台・取り外し</span></span></a>
+<a class="recipe" href="recipes/extract--core--sgex--verac_core.webp" data-group="6" id="extract--core--sgex--verac_core">
+<span class="preview short"><img loading="lazy" decoding="async" src="recipes/extract--core--sgex--verac_core.webp" alt="ベラックのコアのゲーム画面"></span>
+<span class="caption"><b>ベラックのコア</b><span>Botania ・ 装備整備台・取り外し</span></span></a>
+<a class="recipe" href="recipes/extract--core--sgex--modem_core.webp" data-group="6" id="extract--core--sgex--modem_core">
+<span class="preview short"><img loading="lazy" decoding="async" src="recipes/extract--core--sgex--modem_core.webp" alt="モデムコアのゲーム画面"></span>
+<span class="caption"><b>モデムコア</b><span>CC:Tweaked ・ 装備整備台・取り外し</span></span></a>
+<a class="recipe" href="recipes/extract--core--sgex--cardboard_core.webp" data-group="6" id="extract--core--sgex--cardboard_core">
+<span class="preview short"><img loading="lazy" decoding="async" src="recipes/extract--core--sgex--cardboard_core.webp" alt="ダンボールコアのゲーム画面"></span>
+<span class="caption"><b>ダンボールコア</b><span>Create ・ 装備整備台・取り外し</span></span></a>
+<a class="recipe" href="recipes/extract--core--sgex--inject_core.webp" data-group="6" id="extract--core--sgex--inject_core">
+<span class="preview short"><img loading="lazy" decoding="async" src="recipes/extract--core--sgex--inject_core.webp" alt="インジェクションコアのゲーム画面"></span>
+<span class="caption"><b>インジェクションコア</b><span>Draconic Evolution ・ 装備整備台・取り外し</span></span></a>
+<a class="recipe" href="recipes/extract--core--sgex--chaotic_evolved_core.webp" data-group="6" id="extract--core--sgex--chaotic_evolved_core">
+<span class="preview short"><img loading="lazy" decoding="async" src="recipes/extract--core--sgex--chaotic_evolved_core.webp" alt="カオティック・エボルトコアのゲーム画面"></span>
+<span class="caption"><b>カオティック・エボルトコア</b><span>Draconic Evolution ・ 装備整備台・取り外し</span></span></a>
+<a class="recipe" href="recipes/extract--de--draconicevolution--item_draconium_energy.webp" data-group="6" id="extract--de--draconicevolution--item_draconium_energy">
+<span class="preview short"><img loading="lazy" decoding="async" src="recipes/extract--de--draconicevolution--item_draconium_energy.webp" alt="ドラコニウムのエネルギーモジュールのゲーム画面"></span>
+<span class="caption"><b>ドラコニウムのエネルギーモジュール</b><span>Draconic Evolution ・ 装備整備台・取り外し</span></span></a>
+<a class="recipe" href="recipes/extract--core--sgex--draconium_evolved_core.webp" data-group="6" id="extract--core--sgex--draconium_evolved_core">
+<span class="preview short"><img loading="lazy" decoding="async" src="recipes/extract--core--sgex--draconium_evolved_core.webp" alt="ドラコニウム・エボルトコアのゲーム画面"></span>
+<span class="caption"><b>ドラコニウム・エボルトコア</b><span>Draconic Evolution ・ 装備整備台・取り外し</span></span></a>
+<a class="recipe" href="recipes/extract--core--sgex--draconic_evolved_core.webp" data-group="6" id="extract--core--sgex--draconic_evolved_core">
+<span class="preview short"><img loading="lazy" decoding="async" src="recipes/extract--core--sgex--draconic_evolved_core.webp" alt="ドラコニック・エボルトコアのゲーム画面"></span>
+<span class="caption"><b>ドラコニック・エボルトコア</b><span>Draconic Evolution ・ 装備整備台・取り外し</span></span></a>
+<a class="recipe" href="recipes/extract--core--sgex--wyvern_evolved_core.webp" data-group="6" id="extract--core--sgex--wyvern_evolved_core">
+<span class="preview short"><img loading="lazy" decoding="async" src="recipes/extract--core--sgex--wyvern_evolved_core.webp" alt="ワイバーン・エボルトコアのゲーム画面"></span>
+<span class="caption"><b>ワイバーン・エボルトコア</b><span>Draconic Evolution ・ 装備整備台・取り外し</span></span></a>
+<a class="recipe" href="recipes/extract--core--sgex--fade_power_core.webp" data-group="6" id="extract--core--sgex--fade_power_core">
+<span class="preview short"><img loading="lazy" decoding="async" src="recipes/extract--core--sgex--fade_power_core.webp" alt="フェードパワーコアのゲーム画面"></span>
+<span class="caption"><b>フェードパワーコア</b><span>Fantasy Ending ・ 装備整備台・取り外し</span></span></a>
+<a class="recipe" href="recipes/extract--core--sgex--last_stand_core.webp" data-group="6" id="extract--core--sgex--last_stand_core">
+<span class="preview short"><img loading="lazy" decoding="async" src="recipes/extract--core--sgex--last_stand_core.webp" alt="ラストスタンドコアのゲーム画面"></span>
+<span class="caption"><b>ラストスタンドコア</b><span>Fantasy Ending ・ 装備整備台・取り外し</span></span></a>
+<a class="recipe" href="recipes/extract--core--sgex--runic_shield_core.webp" data-group="6" id="extract--core--sgex--runic_shield_core">
+<span class="preview short"><img loading="lazy" decoding="async" src="recipes/extract--core--sgex--runic_shield_core.webp" alt="ルーンシールドコアのゲーム画面"></span>
+<span class="caption"><b>ルーンシールドコア</b><span>Fantasy Ending ・ 装備整備台・取り外し</span></span></a>
+<a class="recipe" href="recipes/extract--core--sgex--fantasy_ending_damage_core.webp" data-group="6" id="extract--core--sgex--fantasy_ending_damage_core">
+<span class="preview short"><img loading="lazy" decoding="async" src="recipes/extract--core--sgex--fantasy_ending_damage_core.webp" alt="夢幻終焉ダメージコアのゲーム画面"></span>
+<span class="caption"><b>夢幻終焉ダメージコア</b><span>Fantasy Ending ・ 装備整備台・取り外し</span></span></a>
+<a class="recipe" href="recipes/extract--meka--mekanism--module_energy_unit.webp" data-group="6" id="extract--meka--mekanism--module_energy_unit">
+<span class="preview short"><img loading="lazy" decoding="async" src="recipes/extract--meka--mekanism--module_energy_unit.webp" alt="エネルギーユニットのゲーム画面"></span>
+<span class="caption"><b>エネルギーユニット</b><span>Mekanism ・ 装備整備台・取り外し</span></span></a>
+<a class="recipe" href="recipes/extract--core--sgex--catalyst_mekaplate_chestplate.webp" data-group="6" id="extract--core--sgex--catalyst_mekaplate_chestplate">
+<span class="preview short"><img loading="lazy" decoding="async" src="recipes/extract--core--sgex--catalyst_mekaplate_chestplate.webp" alt="セラムカタリスト - Mekaプレート チェストプレートのゲーム画面"></span>
+<span class="caption"><b>セラムカタリスト - Mekaプレート チェストプレート</b><span>Mekanism ・ 装備整備台・取り外し</span></span></a>
+<a class="recipe" href="recipes/extract--core--sgex--catalyst_mekaplate_boots.webp" data-group="6" id="extract--core--sgex--catalyst_mekaplate_boots">
+<span class="preview short"><img loading="lazy" decoding="async" src="recipes/extract--core--sgex--catalyst_mekaplate_boots.webp" alt="セラムカタリスト - Mekaプレート ブーツのゲーム画面"></span>
+<span class="caption"><b>セラムカタリスト - Mekaプレート ブーツ</b><span>Mekanism ・ 装備整備台・取り外し</span></span></a>
+<a class="recipe" href="recipes/extract--core--sgex--catalyst_mekaplate_helmet.webp" data-group="6" id="extract--core--sgex--catalyst_mekaplate_helmet">
+<span class="preview short"><img loading="lazy" decoding="async" src="recipes/extract--core--sgex--catalyst_mekaplate_helmet.webp" alt="セラムカタリスト - Mekaプレート ヘルメットのゲーム画面"></span>
+<span class="caption"><b>セラムカタリスト - Mekaプレート ヘルメット</b><span>Mekanism ・ 装備整備台・取り外し</span></span></a>
+<a class="recipe" href="recipes/extract--core--sgex--catalyst_mekaplate_leggings.webp" data-group="6" id="extract--core--sgex--catalyst_mekaplate_leggings">
+<span class="preview short"><img loading="lazy" decoding="async" src="recipes/extract--core--sgex--catalyst_mekaplate_leggings.webp" alt="セラムカタリスト - Mekaプレート レギンスのゲーム画面"></span>
+<span class="caption"><b>セラムカタリスト - Mekaプレート レギンス</b><span>Mekanism ・ 装備整備台・取り外し</span></span></a>
+<a class="recipe" href="recipes/extract--core--sgex--catalyst_meka_tool.webp" data-group="6" id="extract--core--sgex--catalyst_meka_tool">
+<span class="preview short"><img loading="lazy" decoding="async" src="recipes/extract--core--sgex--catalyst_meka_tool.webp" alt="セラムカタリスト - メカツールのゲーム画面"></span>
+<span class="caption"><b>セラムカタリスト - メカツール</b><span>Mekanism ・ 装備整備台・取り外し</span></span></a>
+<a class="recipe" href="recipes/extract--core--sgex--radiation_shielding_core.webp" data-group="6" id="extract--core--sgex--radiation_shielding_core">
+<span class="preview short"><img loading="lazy" decoding="async" src="recipes/extract--core--sgex--radiation_shielding_core.webp" alt="放射線防護コアのゲーム画面"></span>
+<span class="caption"><b>放射線防護コア</b><span>Mekanism ・ 装備整備台・取り外し</span></span></a>
+<a class="recipe" href="recipes/extract--core--sgex--catalyst_meka_tana.webp" data-group="6" id="extract--core--sgex--catalyst_meka_tana">
+<span class="preview short"><img loading="lazy" decoding="async" src="recipes/extract--core--sgex--catalyst_meka_tana.webp" alt="セラムカタリスト - メカタナのゲーム画面"></span>
+<span class="caption"><b>セラムカタリスト - メカタナ</b><span>Mekanism Weapons ・ 装備整備台・取り外し</span></span></a>
+<a class="recipe" href="recipes/extract--core--sgex--catalyst_meka_bow.webp" data-group="6" id="extract--core--sgex--catalyst_meka_bow">
+<span class="preview short"><img loading="lazy" decoding="async" src="recipes/extract--core--sgex--catalyst_meka_bow.webp" alt="セラムカタリスト - メカボウのゲーム画面"></span>
+<span class="caption"><b>セラムカタリスト - メカボウ</b><span>Mekanism Weapons ・ 装備整備台・取り外し</span></span></a>
+<a class="recipe" href="recipes/extract--core--sgex--hurricane_core.webp" data-group="6" id="extract--core--sgex--hurricane_core">
+<span class="preview short"><img loading="lazy" decoding="async" src="recipes/extract--core--sgex--hurricane_core.webp" alt="台風コアのゲーム画面"></span>
+<span class="caption"><b>台風コア</b><span>ProjectE ・ 装備整備台・取り外し</span></span></a>
+<a class="recipe" href="recipes/extract--core--sgex--dark_cluster_core.webp" data-group="6" id="extract--core--sgex--dark_cluster_core">
+<span class="preview short"><img loading="lazy" decoding="async" src="recipes/extract--core--sgex--dark_cluster_core.webp" alt="暗黒クラスタコアのゲーム画面"></span>
+<span class="caption"><b>暗黒クラスタコア</b><span>ProjectE ・ 装備整備台・取り外し</span></span></a>
+<a class="recipe" href="recipes/extract--core--sgex--abyssal_core.webp" data-group="6" id="extract--core--sgex--abyssal_core">
+<span class="preview short"><img loading="lazy" decoding="async" src="recipes/extract--core--sgex--abyssal_core.webp" alt="深淵コアのゲーム画面"></span>
+<span class="caption"><b>深淵コア</b><span>ProjectE ・ 装備整備台・取り外し</span></span></a>
+<a class="recipe" href="recipes/extract--core--sgex--infernal_core.webp" data-group="6" id="extract--core--sgex--infernal_core">
+<span class="preview short"><img loading="lazy" decoding="async" src="recipes/extract--core--sgex--infernal_core.webp" alt="煉獄コアのゲーム画面"></span>
+<span class="caption"><b>煉獄コア</b><span>ProjectE ・ 装備整備台・取り外し</span></span></a>
+<a class="recipe" href="recipes/extract--core--sgex--red_cluster_core.webp" data-group="6" id="extract--core--sgex--red_cluster_core">
+<span class="preview short"><img loading="lazy" decoding="async" src="recipes/extract--core--sgex--red_cluster_core.webp" alt="赤色クラスタコアのゲーム画面"></span>
+<span class="caption"><b>赤色クラスタコア</b><span>ProjectE ・ 装備整備台・取り外し</span></span></a>
+<a class="recipe" href="recipes/extract--core--sgex--gravity_core.webp" data-group="6" id="extract--core--sgex--gravity_core">
+<span class="preview short"><img loading="lazy" decoding="async" src="recipes/extract--core--sgex--gravity_core.webp" alt="重力コアのゲーム画面"></span>
+<span class="caption"><b>重力コア</b><span>ProjectE ・ 装備整備台・取り外し</span></span></a>
+<a class="recipe" href="recipes/extract--core--sgex--psionizing_radiation_core.webp" data-group="6" id="extract--core--sgex--psionizing_radiation_core">
+<span class="preview short"><img loading="lazy" decoding="async" src="recipes/extract--core--sgex--psionizing_radiation_core.webp" alt="サイオン特性コアのゲーム画面"></span>
+<span class="caption"><b>サイオン特性コア</b><span>Psi ・ 装備整備台・取り外し</span></span></a>
+<a class="recipe" href="recipes/extract--core--sgex--sensor_core.webp" data-group="6" id="extract--core--sgex--sensor_core">
+<span class="preview short"><img loading="lazy" decoding="async" src="recipes/extract--core--sgex--sensor_core.webp" alt="センサーコアのゲーム画面"></span>
+<span class="caption"><b>センサーコア</b><span>Psi ・ 装備整備台・取り外し</span></span></a>
+<a class="recipe" href="recipes/extract--core--psi--cad_socket_basic.webp" data-group="6" id="extract--core--psi--cad_socket_basic">
+<span class="preview short"><img loading="lazy" decoding="async" src="recipes/extract--core--psi--cad_socket_basic.webp" alt="基本CADソケットのゲーム画面"></span>
+<span class="caption"><b>基本CADソケット</b><span>Psi ・ 装備整備台・取り外し</span></span></a>
+<a class="recipe" href="recipes/extract--sensor--psi--exosuit_sensor_water.webp" data-group="6" id="extract--sensor--psi--exosuit_sensor_water">
+<span class="preview short"><img loading="lazy" decoding="async" src="recipes/extract--sensor--psi--exosuit_sensor_water.webp" alt="水センサーのゲーム画面"></span>
+<span class="caption"><b>水センサー</b><span>Psi ・ 装備整備台・取り外し</span></span></a>
+<a class="recipe" href="recipes/extract--core--sgex--eternity_core.webp" data-group="6" id="extract--core--sgex--eternity_core">
+<span class="preview short"><img loading="lazy" decoding="async" src="recipes/extract--core--sgex--eternity_core.webp" alt="エタニティコアのゲーム画面"></span>
+<span class="caption"><b>エタニティコア</b><span>Re:Avaritia ・ 装備整備台・取り外し</span></span></a>
+<a class="recipe" href="recipes/extract--core--avaritia--endest_pearl.webp" data-group="6" id="extract--core--avaritia--endest_pearl">
+<span class="preview short"><img loading="lazy" decoding="async" src="recipes/extract--core--avaritia--endest_pearl.webp" alt="エンデストパールのゲーム画面"></span>
+<span class="caption"><b>エンデストパール</b><span>Re:Avaritia ・ 装備整備台・取り外し</span></span></a>
+<a class="recipe" href="recipes/extract--core--sgex--celestial_core.webp" data-group="6" id="extract--core--sgex--celestial_core">
+<span class="preview short"><img loading="lazy" decoding="async" src="recipes/extract--core--sgex--celestial_core.webp" alt="天翔コアのゲーム画面"></span>
+<span class="caption"><b>天翔コア</b><span>Re:Avaritia ・ 装備整備台・取り外し</span></span></a>
+<a class="recipe" href="recipes/extract--core--sgex--embossment_core.webp" data-group="6" id="extract--core--sgex--embossment_core">
+<span class="preview short"><img loading="lazy" decoding="async" src="recipes/extract--core--sgex--embossment_core.webp" alt="エンボスコアのゲーム画面"></span>
+<span class="caption"><b>エンボスコア</b><span>SGEX ・ 装備整備台・取り外し</span></span></a>
+<a class="recipe" href="recipes/core_removal.webp" data-group="6" id="core_removal">
+<span class="preview table-view"><img loading="lazy" decoding="async" src="recipes/core_removal.webp" alt="再構築テンプレートでコアを外すのゲーム画面"></span>
+<span class="caption"><b>再構築テンプレートでコアを外す</b><span>SGEX ・ 作業台</span></span></a>
+<a class="recipe" href="recipes/extract--part--silentgear--grip.webp" data-group="6" id="extract--part--silentgear--grip">
+<span class="preview short"><img loading="lazy" decoding="async" src="recipes/extract--part--silentgear--grip.webp" alt="グリップのゲーム画面"></span>
+<span class="caption"><b>グリップ</b><span>Silent Gear ・ 装備整備台・取り外し</span></span></a>
+<a class="recipe" href="recipes/extract--part--silentgear--coating.webp" data-group="6" id="extract--part--silentgear--coating">
+<span class="preview short"><img loading="lazy" decoding="async" src="recipes/extract--part--silentgear--coating.webp" alt="コーティングのゲーム画面"></span>
+<span class="caption"><b>コーティング</b><span>Silent Gear ・ 装備整備台・取り外し</span></span></a>
+<a class="recipe" href="recipes/extract--part--silentgear--tip.webp" data-group="6" id="extract--part--silentgear--tip">
+<span class="preview short"><img loading="lazy" decoding="async" src="recipes/extract--part--silentgear--tip.webp" alt="先端のゲーム画面"></span>
+<span class="caption"><b>先端</b><span>Silent Gear ・ 装備整備台・取り外し</span></span></a>
+<a class="recipe" href="recipes/extract--part--silentgear--binding.webp" data-group="6" id="extract--part--silentgear--binding">
+<span class="preview short"><img loading="lazy" decoding="async" src="recipes/extract--part--silentgear--binding.webp" alt="留め具のゲーム画面"></span>
+<span class="caption"><b>留め具</b><span>Silent Gear ・ 装備整備台・取り外し</span></span></a>
+<a class="recipe" href="recipes/extract--part--silentgear--lining.webp" data-group="6" id="extract--part--silentgear--lining">
+<span class="preview short"><img loading="lazy" decoding="async" src="recipes/extract--part--silentgear--lining.webp" alt="裏地のゲーム画面"></span>
+<span class="caption"><b>裏地</b><span>Silent Gear ・ 装備整備台・取り外し</span></span></a>
+<a class="recipe" href="recipes/extract--core--sgex--arcane_armor_core.webp" data-group="6" id="extract--core--sgex--arcane_armor_core">
+<span class="preview short"><img loading="lazy" decoding="async" src="recipes/extract--core--sgex--arcane_armor_core.webp" alt="魔導防具コアのゲーム画面"></span>
+<span class="caption"><b>魔導防具コア</b><span>魔法防具 ・ 装備整備台・取り外し</span></span></a></div></section><section><h2>解体</h2><p>解体結果は装備の構成によって変わるため、JEIでは出力欄が空です。<a href="./#salvage">実際に取り出した部品を見る →</a></p><div class="grid"><a class="recipe" href="recipes/salvaging--revival_spellbook.webp" data-group="7" id="salvaging--revival_spellbook">
+<span class="preview long large"><img loading="lazy" decoding="async" src="recipes/salvaging--revival_spellbook.webp" alt="リバイバルスペルブックのゲーム画面"></span>
+<span class="caption"><b>リバイバルスペルブック</b><span>Iron’s Spells ’n Spellbooks ・ 回収</span></span></a>
+<a class="recipe" href="recipes/salvaging--meka_edge.webp" data-group="7" id="salvaging--meka_edge">
+<span class="preview long large"><img loading="lazy" decoding="async" src="recipes/salvaging--meka_edge.webp" alt="MekaEdgeのゲーム画面"></span>
+<span class="caption"><b>MekaEdge</b><span>Mekanism ・ 回収</span></span></a>
+<a class="recipe" href="recipes/salvaging--meka_tool.webp" data-group="7" id="salvaging--meka_tool">
+<span class="preview long large"><img loading="lazy" decoding="async" src="recipes/salvaging--meka_tool.webp" alt="メカツールのゲーム画面"></span>
+<span class="caption"><b>メカツール</b><span>Mekanism ・ 回収</span></span></a>
+<a class="recipe" href="recipes/salvaging--reforged_slashblade.webp" data-group="7" id="salvaging--reforged_slashblade">
+<span class="preview long large"><img loading="lazy" decoding="async" src="recipes/salvaging--reforged_slashblade.webp" alt="再鍛抜刀剣のゲーム画面"></span>
+<span class="caption"><b>再鍛抜刀剣</b><span>SlashBlade ・ 回収</span></span></a>
+<a class="recipe" href="recipes/salvaging--blitz_gun.webp" data-group="7" id="salvaging--blitz_gun">
+<span class="preview long large"><img loading="lazy" decoding="async" src="recipes/salvaging--blitz_gun.webp" alt="ブリッツガンのゲーム画面"></span>
+<span class="caption"><b>ブリッツガン</b><span>TaCZ ・ 回収</span></span></a></div></section><section><h2>関連部品</h2><p>Silent Gear の部品は使用できる素材の一例です。</p><div class="grid"><a class="recipe" href="recipes/parts--exhausted_glove.webp" data-group="8" id="parts--exhausted_glove">
+<span class="preview long large large"><img loading="lazy" decoding="async" src="recipes/parts--exhausted_glove.webp" alt="疲れ果てたグローブのゲーム画面"></span>
+<span class="caption"><b>疲れ果てたグローブ</b><span>Curios ・ 入手方法</span></span></a>
+<a class="recipe" href="recipes/parts--paxel_head.webp" data-group="8" id="parts--paxel_head">
+<span class="preview long large large"><img loading="lazy" decoding="async" src="recipes/parts--paxel_head.webp" alt="パクセルの頭のゲーム画面"></span>
+<span class="caption"><b>パクセルの頭</b><span>Silent Gear ・ 部品の製作例</span></span></a>
+<a class="recipe" href="recipes/parts--sword_blade.webp" data-group="8" id="parts--sword_blade">
+<span class="preview long large large"><img loading="lazy" decoding="async" src="recipes/parts--sword_blade.webp" alt="剣身のゲーム画面"></span>
+<span class="caption"><b>剣身</b><span>Silent Gear ・ 部品の製作例</span></span></a>
+<a class="recipe" href="recipes/parts--binding.webp" data-group="8" id="parts--binding">
+<span class="preview long large large"><img loading="lazy" decoding="async" src="recipes/parts--binding.webp" alt="留め具のゲーム画面"></span>
+<span class="caption"><b>留め具</b><span>Silent Gear ・ 部品の製作例</span></span></a>
+<a class="recipe" href="recipes/parts--shield_plate.webp" data-group="8" id="parts--shield_plate">
+<span class="preview long large large"><img loading="lazy" decoding="async" src="recipes/parts--shield_plate.webp" alt="盾板のゲーム画面"></span>
+<span class="caption"><b>盾板</b><span>Silent Gear ・ 部品の製作例</span></span></a>
+<a class="recipe" href="recipes/parts--rod.webp" data-group="8" id="parts--rod">
+<span class="preview long large large"><img loading="lazy" decoding="async" src="recipes/parts--rod.webp" alt="道具棒のゲーム画面"></span>
+<span class="caption"><b>道具棒</b><span>Silent Gear ・ 部品の製作例</span></span></a></div></section>
+</main>
+<footer class="wrap"><a href="#top">先頭へ ↑</a><a href="./">SGEX ガイド</a></footer>
+<script src="guide.js"></script></body></html>
