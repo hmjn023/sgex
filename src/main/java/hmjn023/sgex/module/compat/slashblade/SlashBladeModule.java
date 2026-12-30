@@ -431,8 +431,9 @@ public final class SlashBladeModule implements SGEXModule {
             return ItemStack.EMPTY;
         }
         int enchantability = Math.max(0, right.getItem().getEnchantmentValue());
-        int currentProud = Math.max(CompatReflection.getCustomInt(output, "slashblade", "proud_soul", 0),
-                BladeStateAccess.of(output).map(ISlashBladeState::getProudSoulCount).orElse(0));
+        // SlashBlade spends souls directly from its native state between refinements.
+        int currentProud = BladeStateAccess.of(output).map(ISlashBladeState::getProudSoulCount)
+                .orElseGet(() -> CompatReflection.getCustomInt(output, "slashblade", "proud_soul", 0));
         int currentRefine = getEffectiveRefine(output);
         int newProud = (int) Math.min(Integer.MAX_VALUE,
                 (long) currentProud + (long) Math.min(5000, enchantability * 10L) * count);
@@ -472,7 +473,8 @@ public final class SlashBladeModule implements SGEXModule {
                         int current = enchantments.getLevel(entry.getKey());
                         int incoming = entry.getIntValue();
                         int combined = current == incoming ? current + 1 : Math.max(current, incoming);
-                        enchantments.set(entry.getKey(), Math.min(combined, entry.getKey().value().getMaxLevel()));
+                        enchantments.upgrade(entry.getKey(),
+                                Math.min(combined, entry.getKey().value().getMaxLevel()));
                     }
                 }
             }
@@ -554,7 +556,7 @@ public final class SlashBladeModule implements SGEXModule {
             int existing = merged.getLevel(entry.getKey());
             int incoming = entry.getIntValue();
             int combined = existing == incoming ? existing + 1 : Math.max(existing, incoming);
-            merged.set(entry.getKey(), Math.min(combined, entry.getKey().value().getMaxLevel()));
+            merged.upgrade(entry.getKey(), Math.min(combined, entry.getKey().value().getMaxLevel()));
         });
         EnchantmentHelper.setEnchantments(target, merged.toImmutable());
     }

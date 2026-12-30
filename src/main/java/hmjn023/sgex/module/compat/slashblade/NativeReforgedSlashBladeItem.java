@@ -44,16 +44,26 @@ public class NativeReforgedSlashBladeItem extends ItemSlashBlade implements Gear
 
     @Override
     public boolean onEntityItemUpdate(ItemStack stack, ItemEntity entity) {
-        if (!(entity instanceof SBToolItemEntity) && !entity.level().isClientSide) {
-            SBToolItemEntity bladeEntity = new SBToolItemEntity(SlashBladeModule.SB_TOOL_ENTITY.get(), entity.level());
-            bladeEntity.restoreFrom(entity);
-            bladeEntity.init();
-            bladeEntity.setPickUpDelay(40);
-            bladeEntity.setDeltaMovement(entity.getDeltaMovement());
-            entity.level().addFreshEntity(bladeEntity);
-            entity.discard();
-            return true;
+        if (entity instanceof SBToolItemEntity) {
+            return super.onEntityItemUpdate(stack, entity);
         }
-        return super.onEntityItemUpdate(stack, entity);
+        // Only the server replaces the drop. The parent would also replace it on the client.
+        if (entity.level().isClientSide) {
+            return false;
+        }
+
+        SBToolItemEntity bladeEntity = new SBToolItemEntity(SlashBladeModule.SB_TOOL_ENTITY.get(), entity.level());
+        // restoreFrom copies the UUID of the still-registered drop.
+        var bladeId = bladeEntity.getUUID();
+        bladeEntity.restoreFrom(entity);
+        bladeEntity.setUUID(bladeId);
+        bladeEntity.init();
+        bladeEntity.setPickUpDelay(40);
+        bladeEntity.setDeltaMovement(entity.getDeltaMovement());
+        if (!entity.level().addFreshEntity(bladeEntity)) {
+            return false;
+        }
+        entity.discard();
+        return true;
     }
 }

@@ -4,6 +4,9 @@ import hmjn023.sgex.SGEX;
 import hmjn023.sgex.config.SGEXConfig;
 import hmjn023.sgex.item.SGEXItems;
 import hmjn023.sgex.registry.SGEXDataComponents;
+import mods.flammpfeil.slashblade.capability.slashblade.BladeStateAccess;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import hmjn023.sgex.module.compat.slashblade.SGEXSBRenderContext;
@@ -99,6 +102,44 @@ public final class SlashBladePartsGameTests {
                 "Wrong source consumption for " + expected + ", remaining: " + remaining);
         helper.assertTrue(result.is(item("sgex", expected).getItem()), "Unexpected catalyst: " + result);
         return result;
+    }
+
+    @GameTest(template = "empty")
+    public static void refiningUsesUnspentProudSouls(GameTestHelper helper) {
+        if (!ModList.get().isLoaded("slashblade")) {
+            helper.succeed();
+            return;
+        }
+        var blade = item("sgex", "reforged_slashblade");
+        var soul = item("slashblade", "proudsoul");
+        var random = helper.getLevel().getRandom();
+        BladeStateAccess.of(blade).orElseThrow().setProudSoulCount(100);
+        var first = SlashBladeModule.refine(blade, soul, random);
+        var state = BladeStateAccess.of(first).orElseThrow();
+        int gain = state.getProudSoulCount() - 100;
+        state.setProudSoulCount(10);
+        var second = SlashBladeModule.refine(first, soul, random);
+        int actual = BladeStateAccess.of(second).orElseThrow().getProudSoulCount();
+        helper.assertTrue(actual == 10 + gain, "Spent souls restored: " + actual + " expected " + (10 + gain));
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty")
+    public static void konpakuPreservesHigherEnchantments(GameTestHelper helper) {
+        if (!ModList.get().isLoaded("slashblade")) {
+            helper.succeed();
+            return;
+        }
+        var sweeping = helper.getLevel().registryAccess().lookupOrThrow(Registries.ENCHANTMENT)
+                .getOrThrow(Enchantments.SWEEPING_EDGE);
+        var blade = item("sgex", "reforged_slashblade");
+        blade.enchant(sweeping, sweeping.value().getMaxLevel() + 1);
+        var book = item("minecraft", "enchanted_book");
+        book.enchant(sweeping, 1);
+        var input = CraftingInput.of(3, 1, List.of(blade, item("sgex", "konpaku_core"), book));
+        helper.assertTrue(SlashBladeModule.applyKonpaku(input).isEmpty(),
+                "A weaker book must not downgrade the blade or consume a core");
+        helper.succeed();
     }
 
     @GameTest(template = "empty")

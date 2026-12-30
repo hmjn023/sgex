@@ -109,7 +109,7 @@ public final class ApotheosisModule implements SGEXModule {
             } else {
                 continue;
             }
-            if (newLevel != oldLevel) {
+            if (newLevel > oldLevel) {
                 merged.set(enchantment, newLevel);
                 changed = true;
             }

@@ -331,6 +331,12 @@ public final class SGEXIntegrationGameTests {
         helper.assertTrue(out.getEnchantmentLevel(sharpness) == 11,
                 "Override core should combine Sharpness V + X to XI, got: " + out.getEnchantmentLevel(sharpness));
 
+        ItemStack weakerBook = new ItemStack(Items.ENCHANTED_BOOK);
+        weakerBook.enchant(sharpness, 5);
+        AnvilUpdateEvent downgrade = new AnvilUpdateEvent(out.copy(), weakerBook, "", 0, player);
+        NeoForge.EVENT_BUS.post(downgrade);
+        helper.assertTrue(downgrade.getOutput().isEmpty(), "Override must not downgrade Sharpness XI with V");
+
         ItemStack overrideOnly = buildSword("astral");
         overrideOnly = CoreHelper.installCore(overrideOnly, new ItemStack(ApotheosisModule.OVERRIDE_CORE.get()),
                 CoreInstallMode.PROGRESSION).orElseThrow();
