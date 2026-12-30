@@ -9,9 +9,12 @@ import hmjn023.sgex.config.SGEXConfig;
 import hmjn023.sgex.module.compat.slashblade.NativeReforgedSlashBladeItem;
 import hmjn023.sgex.module.compat.slashblade.SBToolItemEntity;
 import hmjn023.sgex.module.compat.slashblade.SlashBladeModule;
+import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.GameType;
 import net.minecraft.world.phys.Vec3;
 import net.silentchaos512.gear.api.item.GearItem;
 import net.silentchaos512.gear.api.util.DataResource;
@@ -72,10 +75,23 @@ public final class RealSlashBladeApotheosisChecks {
                     "Non-consuming catalyst must not copy refine or proud souls");
         }
 
-        SBToolItemEntity entity = new SBToolItemEntity(SlashBladeModule.SB_TOOL_ENTITY.get(), helper.getLevel());
-        entity.setItem(blade);
-        helper.assertTrue(entity.getItem().is(SlashBladeModule.REFORGED_SLASHBLADE.get()),
-                "SBToolItemEntity must hold Reforged SlashBlade item");
+        var level = helper.getLevel();
+        Vec3 pos = Vec3.atCenterOf(helper.absolutePos(new BlockPos(1, 1, 1)));
+        ItemEntity drop = new ItemEntity(level, pos.x, pos.y, pos.z, blade.copy());
+        helper.assertTrue(level.addFreshEntity(drop), "Failed to spawn dropped blade");
+        drop.tick();
+        var blades = level.getEntitiesOfClass(SBToolItemEntity.class, drop.getBoundingBox().inflate(1));
+        helper.assertTrue(drop.isRemoved() && blades.size() == 1,
+                "Dropping a Reforged SlashBlade must leave exactly one standing blade");
+        SBToolItemEntity entity = blades.getFirst();
+        entity.tick();
+        helper.assertTrue(entity.isAlive() && ItemStack.matches(blade, entity.getItem()),
+                "Dropped blade must survive its first tick with all components intact");
+        var player = helper.makeMockPlayer(GameType.SURVIVAL);
+        entity.setNoPickUpDelay();
+        entity.playerTouch(player);
+        helper.assertTrue(entity.isRemoved() && ItemStack.matches(blade, player.getInventory().getItem(0)),
+                "The player must be able to recover the original blade");
     }
 
     public static void runApotheosis(GameTestHelper helper) {

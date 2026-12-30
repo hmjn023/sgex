@@ -331,6 +331,12 @@ public final class SGEXIntegrationGameTests {
         helper.assertTrue(out.getEnchantmentLevel(sharpness) == 11,
                 "Override core should combine Sharpness V + X to XI, got: " + out.getEnchantmentLevel(sharpness));
 
+        ItemStack weakerBook = new ItemStack(Items.ENCHANTED_BOOK);
+        weakerBook.enchant(sharpness, 5);
+        AnvilUpdateEvent downgrade = new AnvilUpdateEvent(out.copy(), weakerBook, "", 0, player);
+        NeoForge.EVENT_BUS.post(downgrade);
+        helper.assertTrue(downgrade.getOutput().isEmpty(), "Override must not downgrade Sharpness XI with V");
+
         ItemStack overrideOnly = buildSword("astral");
         overrideOnly = CoreHelper.installCore(overrideOnly, new ItemStack(ApotheosisModule.OVERRIDE_CORE.get()),
                 CoreInstallMode.PROGRESSION).orElseThrow();
@@ -338,6 +344,22 @@ public final class SGEXIntegrationGameTests {
         NeoForge.EVENT_BUS.post(missingEnchantment);
         helper.assertTrue(missingEnchantment.getOutput().isEmpty(),
                 "Override must not add an enchantment that has not already reached the maximum");
+
+        // Use a compatible sword without Smite so the vanilla fallback can actually apply Sharpness.
+        overrideOnly.enchant(sharpness, 11);
+        var menu = new net.minecraft.world.inventory.AnvilMenu(1, player.getInventory());
+        menu.getSlot(0).set(overrideOnly);
+        menu.getSlot(1).set(weakerBook.copy());
+        var preview = menu.getSlot(2).getItem();
+        helper.assertTrue(preview.isEmpty() || preview.getEnchantmentLevel(sharpness) == 11,
+                "Vanilla fallback lowered Sharpness XI to " + preview.getEnchantmentLevel(sharpness));
+        var unbreaking = enchantRegistry.getHolderOrThrow(Enchantments.UNBREAKING);
+        weakerBook.enchant(unbreaking, 1);
+        menu.getSlot(1).set(weakerBook);
+        preview = menu.getSlot(2).getItem();
+        helper.assertTrue(preview.getEnchantmentLevel(sharpness) == 11
+                        && preview.getEnchantmentLevel(unbreaking) == 1,
+                "Anvil must keep Sharpness XI and apply the compatible book entry");
 
         helper.assertTrue(CoreHelper.prepareCoreRemoval(out).isEmpty(),
                 "Overload & Override cores must not be removable");
