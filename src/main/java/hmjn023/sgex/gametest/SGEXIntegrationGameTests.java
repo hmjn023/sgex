@@ -345,6 +345,22 @@ public final class SGEXIntegrationGameTests {
         helper.assertTrue(missingEnchantment.getOutput().isEmpty(),
                 "Override must not add an enchantment that has not already reached the maximum");
 
+        // Use a compatible sword without Smite so the vanilla fallback can actually apply Sharpness.
+        overrideOnly.enchant(sharpness, 11);
+        var menu = new net.minecraft.world.inventory.AnvilMenu(1, player.getInventory());
+        menu.getSlot(0).set(overrideOnly);
+        menu.getSlot(1).set(weakerBook.copy());
+        var preview = menu.getSlot(2).getItem();
+        helper.assertTrue(preview.isEmpty() || preview.getEnchantmentLevel(sharpness) == 11,
+                "Vanilla fallback lowered Sharpness XI to " + preview.getEnchantmentLevel(sharpness));
+        var unbreaking = enchantRegistry.getHolderOrThrow(Enchantments.UNBREAKING);
+        weakerBook.enchant(unbreaking, 1);
+        menu.getSlot(1).set(weakerBook);
+        preview = menu.getSlot(2).getItem();
+        helper.assertTrue(preview.getEnchantmentLevel(sharpness) == 11
+                        && preview.getEnchantmentLevel(unbreaking) == 1,
+                "Anvil must keep Sharpness XI and apply the compatible book entry");
+
         helper.assertTrue(CoreHelper.prepareCoreRemoval(out).isEmpty(),
                 "Overload & Override cores must not be removable");
 

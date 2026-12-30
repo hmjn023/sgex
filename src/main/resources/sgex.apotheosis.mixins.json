@@ -5,6 +5,7 @@
     "compatibilityLevel": "JAVA_21",
     "plugin": "hmjn023.sgex.mixin.apotheosis.ApotheosisMixinPlugin",
     "mixins": [
+        "AnvilMenuMixin",
         "LootCategoryMixin"
     ]
 }

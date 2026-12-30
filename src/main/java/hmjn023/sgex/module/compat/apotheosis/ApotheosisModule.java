@@ -56,6 +56,18 @@ public final class ApotheosisModule implements SGEXModule {
         return vanillaMax;
     }
 
+    /** Skip entries vanilla would clamp, leaving other book entries and renames available. */
+    public static ItemEnchantments filterAnvilBook(ItemStack gear, ItemStack book, ItemEnchantments incoming) {
+        if (!(book.getItem() instanceof EnchantedBookItem) || !CoreHelper.isSilentGearItem(gear)
+                || !(CoreHelper.hasCore(gear, id("overload")) || CoreHelper.hasCore(gear, id("override")))) {
+            return incoming;
+        }
+        var existing = gear.getOrDefault(DataComponents.ENCHANTMENTS, ItemEnchantments.EMPTY);
+        var filtered = new ItemEnchantments.Mutable(incoming);
+        filtered.removeIf(key -> existing.getLevel(key) > key.value().getMaxLevel());
+        return filtered.toImmutable();
+    }
+
     private static void onAnvilUpdate(AnvilUpdateEvent event) {
         ItemStack gear = event.getLeft();
         ItemStack book = event.getRight();
